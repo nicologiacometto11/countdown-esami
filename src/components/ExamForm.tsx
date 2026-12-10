@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { toDay } from '../lib/dates'
+import { examType } from '../lib/examType'
 import type { Exam } from '../lib/types'
 import { CfuInput, GradeSelect, validCfu } from './GradeFields'
 
@@ -12,7 +13,8 @@ export function ExamForm({ hasGrades, onAdd }: Props) {
   const [open, setOpen] = useState(false)
   const [title, setTitle] = useState('')
   const [date, setDate] = useState('')
-  const [notes, setNotes] = useState('')
+  const [written, setWritten] = useState(false)
+  const [oral, setOral] = useState(false)
   const [busy, setBusy] = useState(false)
   const [cfu, setCfu] = useState('')
   const [grade, setGrade] = useState('')
@@ -38,7 +40,7 @@ export function ExamForm({ hasGrades, onAdd }: Props) {
       await onAdd({
         title: title.trim(),
         date,
-        notes: notes.trim() || null,
+        notes: examType(written, oral),
         cfu: cfu ? Number(cfu) : null,
         grade: mark ? Number(mark) : null,
         done: !!mark,
@@ -47,7 +49,8 @@ export function ExamForm({ hasGrades, onAdd }: Props) {
       setGrade('')
       setTitle('')
       setDate('')
-      setNotes('')
+      setWritten(false)
+      setOral(false)
       setOpen(false)
     } finally {
       setBusy(false)
@@ -68,12 +71,16 @@ export function ExamForm({ hasGrades, onAdd }: Props) {
       <input aria-label="Data" type="date" value={date} onChange={(e) => setDate(e.target.value)} />
       {hasGrades && <CfuInput value={cfu} onChange={setCfu} />}
       {hasGrades && taken && <GradeSelect value={grade} onChange={setGrade} />}
-      <input
-        placeholder="Note (aula, orale/scritto…) — facoltativo"
-        value={notes}
-        onChange={(e) => setNotes(e.target.value)}
-        maxLength={120}
-      />
+      <div className="checks">
+        <label>
+          <input type="checkbox" checked={written} onChange={(e) => setWritten(e.target.checked)} />
+          Scritto
+        </label>
+        <label>
+          <input type="checkbox" checked={oral} onChange={(e) => setOral(e.target.checked)} />
+          Orale
+        </label>
+      </div>
       <div className="row">
         <button type="button" className="ghost" onClick={() => setOpen(false)}>
           Annulla

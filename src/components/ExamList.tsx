@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { countdownLabel, daysUntil, formatDate } from '../lib/dates'
+import { isExamType } from '../lib/examType'
 import { formatGrade } from '../lib/grades'
 import type { ExamResult } from '../lib/store'
 import type { Exam, Member } from '../lib/types'
@@ -74,7 +75,7 @@ export function ExamList({ exams, members, meId, showPast, hasGrades, onResult, 
                         {m?.emoji} {m?.name ?? '?'}
                       </span>
                       <span>· {formatDate(e.date)}</span>
-                      {e.notes && <span>· {e.notes}</span>}
+                      {isExamType(e.notes) && <span>· {e.notes}</span>}
                       {!!e.cfu && <span>· {e.cfu} CFU</span>}
                       {!!e.grade && <span>· voto {formatGrade(e.grade)}</span>}
                     </div>
