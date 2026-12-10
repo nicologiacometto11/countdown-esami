@@ -112,3 +112,13 @@ describe('icona sul telefono', () => {
     expect(existsSync('public/apple-touch-icon.png')).toBe(true)
   })
 })
+
+describe('pulsanti degli esami', () => {
+  it.each([
+    [false, ['Superato', 'Modifica', 'Elimina']],
+    [true, ['Ripristina', 'Modifica', 'Elimina']],
+  ])('hanno il nome scritto (esame superato: %s)', (done, names) => {
+    render(<ExamList hasGrades exams={[exam({ done })]} members={new Map()} meId="m1" showPast onResult={() => {}} onEdit={() => {}} onDelete={() => {}} />)
+    expect(screen.getAllByRole('button').map((b) => b.textContent)).toEqual(names)
+  })
+})

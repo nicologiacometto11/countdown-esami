@@ -109,12 +109,15 @@ export function ExamList({ exams, members, meId, showPast, hasGrades, onResult, 
                         onClick={() => toggle(e)}
                       >
                         {e.done ? <UndoIcon /> : <CheckIcon />}
+                        {e.done ? 'Ripristina' : 'Superato'}
                       </button>
                       <button className="icon" title="Modifica" onClick={() => setEditing(e.id)}>
                         <PencilIcon />
+                        Modifica
                       </button>
                       <button className="icon" title="Elimina" onClick={() => onDelete(e)}>
                         <TrashIcon />
+                        Elimina
                       </button>
                     </div>
                   )}

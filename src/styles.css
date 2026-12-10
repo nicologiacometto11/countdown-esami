@@ -278,11 +278,8 @@ input[type='date']::-webkit-date-and-time-value { text-align: left; }
   .add-buttons { flex-wrap: nowrap; gap: 6px; }
   .add-buttons button { font-size: .88rem; padding-inline: 10px; }
 
-  /* Icone in colonna: il nome della materia ha tutta la larghezza */
   .exam { gap: 10px; padding: 10px 6px 10px 10px; flex-wrap: wrap; }
   .countdown { width: 50px; height: 56px; }
-  .exam-actions { flex-direction: column; }
-  .icon { width: 32px; height: 28px; }
 }
 /* Il campo "Nuova data" su una riga intera: accanto ai pulsanti veniva tagliato */
 .how .result-form input[type=date] { flex-basis: 100%; }
@@ -326,10 +323,6 @@ button, input, select { touch-action: manipulation; }
 @media (hover: none) {
   .chip:not(.active):hover:not(:disabled) { border-color: transparent; }
 }
-/* bersagli più comodi per il dito */
-@media (max-width: 420px) {
-  .icon { width: 40px; height: 34px; }
-}
 
 .install {
   position: fixed; z-index: 20; left: 12px; right: 12px; bottom: calc(12px + env(safe-area-inset-bottom));
@@ -342,3 +335,8 @@ button, input, select { touch-action: manipulation; }
 /* Emoji e colori già presi */
 .swatch-emoji:disabled { opacity: .2; filter: grayscale(1); }
 .swatch-color:disabled { opacity: .18; }
+
+/* Pulsanti dell'esame: una riga sotto, con icona e nome */
+.exam-actions { flex-basis: 100%; display: flex; gap: 6px; }
+.exam-actions .icon { flex: 1; display: flex; align-items: center; justify-content: center; gap: 6px;
+  width: auto; height: 38px; background: var(--card-2); color: var(--text); opacity: 1; font-size: .85rem; font-weight: 700; }
