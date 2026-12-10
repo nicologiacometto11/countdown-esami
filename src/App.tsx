@@ -157,8 +157,8 @@ export default function App() {
         me={me}
         logs={data.logs}
         streak={myStats?.streak ?? 0}
-        onLog={(min) => run(() => store.logStudy(me.id, toDay(), min))}
-        onUnlog={() => run(() => store.unlogStudy(me.id, toDay()))}
+        onLog={(day, min) => run(() => store.logStudy(me.id, day, min))}
+        onUnlog={(day) => run(() => store.unlogStudy(me.id, day))}
       />
 
       <nav className="tabs">

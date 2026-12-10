@@ -6,8 +6,8 @@ interface Props {
   me: Member
   logs: StudyLog[]
   streak: number
-  onLog: (minutes: number) => Promise<void>
-  onUnlog: () => Promise<void>
+  onLog: (day: string, minutes: number) => Promise<void>
+  onUnlog: (day: string) => Promise<void>
 }
 
 const PRESETS = [30, 60, 120, 180]
@@ -15,10 +15,18 @@ const PRESETS = [30, 60, 120, 180]
 export function StudyToday({ me, logs, streak, onLog, onUnlog }: Props) {
   const today = toDay()
   const todayLog = logs.find((l) => l.member_id === me.id && l.day === today)
-  const studiedYesterday = logs.some((l) => l.member_id === me.id && l.day === addDays(today, -1))
-  const [custom, setCustom] = useState('')
+  const yesterday = addDays(today, -1)
+  const yesterdayLog = logs.find((l) => l.member_id === me.id && l.day === yesterday)
+  const [editYesterday, setEditYesterday] = useState(false)
 
-  const atRisk = !todayLog && streak > 0 && studiedYesterday
+  const atRisk = !todayLog && streak > 0 && !!yesterdayLog
+
+  const presets = (day: string, log: StudyLog | undefined) =>
+    PRESETS.map((m) => (
+      <button key={m} className={`chip ${log?.minutes === m ? 'active' : ''}`} onClick={() => onLog(day, m)}>
+        {formatMinutes(m)}
+      </button>
+    ))
 
   return (
     <section className="card study-today">
@@ -31,22 +39,35 @@ export function StudyToday({ me, logs, streak, onLog, onUnlog }: Props) {
       </div>
 
       <div className="study-actions">
-        {todayLog ? (
+        {editYesterday ? (
+          <>
+            <p>
+              {yesterdayLog ? (
+                <>
+                  Ieri hai studiato <b>{formatMinutes(yesterdayLog.minutes)}</b>
+                </>
+              ) : (
+                'Quanto hai studiato ieri?'
+              )}
+            </p>
+            <div className="chips">
+              {presets(yesterday, yesterdayLog)}
+              <CustomMinutes onSubmit={(m) => onLog(yesterday, m)} />
+              {yesterdayLog && (
+                <button className="chip ghost" onClick={() => onUnlog(yesterday)}>
+                  Togli
+                </button>
+              )}
+            </div>
+          </>
+        ) : todayLog ? (
           <>
             <p>
               ✅ Oggi hai studiato <b>{formatMinutes(todayLog.minutes)}</b>
             </p>
             <div className="chips">
-              {PRESETS.map((m) => (
-                <button
-                  key={m}
-                  className={`chip ${todayLog.minutes === m ? 'active' : ''}`}
-                  onClick={() => onLog(m)}
-                >
-                  {formatMinutes(m)}
-                </button>
-              ))}
-              <button className="chip ghost" onClick={onUnlog}>
+              {presets(today, todayLog)}
+              <button className="chip ghost" onClick={() => onUnlog(today)}>
                 Annulla
               </button>
             </div>
@@ -57,37 +78,43 @@ export function StudyToday({ me, logs, streak, onLog, onUnlog }: Props) {
               {atRisk ? '⚠️ Studia oggi per non perdere la streak!' : 'Hai studiato oggi?'}
             </p>
             <div className="chips">
-              {PRESETS.map((m) => (
-                <button key={m} className="chip" onClick={() => onLog(m)}>
-                  {formatMinutes(m)}
-                </button>
-              ))}
-              <form
-                className="custom-min"
-                onSubmit={(e) => {
-                  e.preventDefault()
-                  const n = parseInt(custom, 10)
-                  if (n > 0) {
-                    onLog(n)
-                    setCustom('')
-                  }
-                }}
-              >
-                <input
-                  inputMode="numeric"
-                  placeholder="min"
-                  value={custom}
-                  onChange={(e) => setCustom(e.target.value.replace(/\D/g, ''))}
-                />
-                <button className="chip" disabled={!custom}>
-                  +
-                </button>
-              </form>
+              {presets(today, undefined)}
+              <CustomMinutes onSubmit={(m) => onLog(today, m)} />
             </div>
           </>
         )}
+        <button className="link small muted" onClick={() => setEditYesterday(!editYesterday)}>
+          {editYesterday ? '← Torna a oggi' : yesterdayLog ? 'Modifica ieri' : 'Segna ieri'}
+        </button>
       </div>
     </section>
+  )
+}
+
+function CustomMinutes({ onSubmit }: { onSubmit: (minutes: number) => void }) {
+  const [custom, setCustom] = useState('')
+  return (
+    <form
+      className="custom-min"
+      onSubmit={(e) => {
+        e.preventDefault()
+        const n = parseInt(custom, 10)
+        if (n > 0) {
+          onSubmit(n)
+          setCustom('')
+        }
+      }}
+    >
+      <input
+        inputMode="numeric"
+        placeholder="min"
+        value={custom}
+        onChange={(e) => setCustom(e.target.value.replace(/\D/g, ''))}
+      />
+      <button className="chip" disabled={!custom}>
+        +
+      </button>
+    </form>
   )
 }
 

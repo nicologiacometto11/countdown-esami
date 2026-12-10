@@ -45,5 +45,8 @@ create policy "open members" on members for all using (true) with check (true);
 create policy "open exams" on exams for all using (true) with check (true);
 create policy "open study_logs" on study_logs for all using (true) with check (true);
 
+-- Permessi per la chiave pubblica (anon) usata dall'app
+grant select, insert, update, delete on members, exams, study_logs to anon, authenticated;
+
 -- Aggiornamenti in tempo reale
 alter publication supabase_realtime add table members, exams, study_logs;

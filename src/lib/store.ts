@@ -16,28 +16,46 @@ export interface Store {
 
 /* ---------------- Supabase (dati condivisi tra tutti) ---------------- */
 
-function supabaseStore(client: SupabaseClient): Store {
+export function supabaseStore(client: SupabaseClient): Store {
   const check = <T>(res: { data: T; error: { message: string } | null }): T => {
     if (res.error) throw new Error(res.error.message)
     return res.data
+  }
+
+  /**
+   * Supabase restituisce al massimo 1000 righe per richiesta: scarica a pagine fino in fondo.
+   * L'ordine per created_at + id tiene le pagine stabili: le righe nuove finiscono in coda.
+   */
+  const loadAll = async <T>(table: string, columns: string): Promise<T[]> => {
+    const rows: T[] = []
+    for (;;) {
+      const res = await client
+        .from(table)
+        .select(columns, { count: 'exact' })
+        .order('created_at')
+        .order('id')
+        .range(rows.length, rows.length + 999)
+      const page = check(res) as T[]
+      rows.push(...page)
+      if (page.length === 0 || rows.length >= (res.count ?? 0)) return rows
+    }
   }
 
   return {
     mode: 'supabase',
     async load() {
       const [members, exams, logs] = await Promise.all([
-        client.from('members').select('id,name,emoji,color').order('created_at'),
-        client.from('exams').select('id,member_id,title,date,notes,done').order('date'),
-        client.from('study_logs').select('id,member_id,day,minutes'),
+        loadAll<Member>('members', 'id,name,emoji,color'),
+        loadAll<Exam>('exams', 'id,member_id,title,date,notes,done'),
+        loadAll<StudyLog>('study_logs', 'id,member_id,day,minutes'),
       ])
-      return {
-        members: check(members) as Member[],
-        exams: check(exams) as Exam[],
-        logs: check(logs) as StudyLog[],
-      }
+      exams.sort((a, b) => a.date.localeCompare(b.date))
+      return { members, exams, logs }
     },
     async addMember(m) {
       const res = await client.from('members').insert(m).select('id,name,emoji,color').single()
+      // 23505 = violazione di unicità in Postgres: qui l'unico campo unico è il nome
+      if (res.error?.code === '23505') throw new Error('Esiste già qualcuno con questo nome')
       return check(res) as Member
     },
     async addExam(e) {

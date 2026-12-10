@@ -11,6 +11,7 @@ React + Vite + TypeScript, dati condivisi su **Supabase** (Postgres + realtime).
 - 🔎 Filtro per persona, esami passati nascosti di default
 - ✅ Segna un esame come passato, oppure eliminalo (solo i tuoi)
 - 🔥 "Hai studiato oggi?" → 30 min / 1h / 2h / 3h o minuti a mano
+- ⏪ Dimenticato di segnarlo? Puoi recuperare (o correggere) il giorno prima
 - 🏆 Classifica: streak, record, ore negli ultimi 7 giorni, prossimo esame di ognuno
 - ⚡ Aggiornamenti in tempo reale tra i telefoni di tutti
 
@@ -21,6 +22,7 @@ La streak non si azzera a mezzanotte: se ieri hai studiato e oggi non ancora, va
 ```bash
 npm install
 npm run dev
+npm test        # test automatici
 ```
 
 Senza configurazione parte in **modalità demo** (dati salvati solo nel browser), utile per provarla.
