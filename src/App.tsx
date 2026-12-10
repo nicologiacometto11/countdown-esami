@@ -179,7 +179,11 @@ export default function App() {
         <>
           <ExamForm
             hasGrades={data.hasGrades}
-            onAdd={(exam) => run(() => store.addExam({ ...exam, member_id: me.id }))}
+            onAdd={(exam) => {
+              // Un esame già dato finisce tra i "passati": li mostra, così si vede il voto
+              if (exam.done) setShowPast(true)
+              return run(() => store.addExam({ ...exam, member_id: me.id }))
+            }}
           />
 
           <div className="filters">

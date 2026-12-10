@@ -100,6 +100,8 @@ input[type='date'] { color-scheme: dark; }
 /* ---------- Exam form ---------- */
 .exam-form { display: flex; flex-direction: column; gap: 10px; }
 .exam-form h3 { margin: 0 0 4px; }
+.add-buttons { display: flex; flex-wrap: wrap; gap: 8px; }
+.add-buttons .primary { flex: 1; }
 .row { display: flex; justify-content: flex-end; gap: 8px; }
 
 /* ---------- Exam list ---------- */

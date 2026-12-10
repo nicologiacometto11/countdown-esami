@@ -45,17 +45,26 @@ describe('ExamForm', () => {
     click('Salva')
     expect(onAdd).toHaveBeenCalledWith(expect.objectContaining({ cfu: 9, grade: null, done: false }))
   })
-  it('permette di inserire un esame già dato col voto', () => {
+  it('ha un pulsante per gli esami già dati: voto subito, CFU obbligatori', () => {
     const onAdd = vi.fn(async () => {})
     render(<ExamForm hasGrades onAdd={onAdd} />)
-    click('+ Aggiungi un esame')
+    click('+ Esame già dato')
     type('Materia', 'Fisica')
-    type('Data', '2026-02-10')
     type('Voto', '28')
-    expect((screen.getByRole('button', { name: 'Salva' }) as HTMLButtonElement).disabled).toBe(true) // mancano i CFU
+    expect((screen.getByRole('button', { name: 'Salva' }) as HTMLButtonElement).disabled).toBe(true)
     type('CFU', '9')
     click('Salva')
-    expect(onAdd).toHaveBeenCalledWith(expect.objectContaining({ cfu: 9, grade: 28, done: true }))
+    expect(onAdd).toHaveBeenCalledWith(expect.objectContaining({ date: toDay(), cfu: 9, grade: 28, done: true }))
+  })
+  it('un’idoneità già data risulta passata anche senza voto', () => {
+    const onAdd = vi.fn(async () => {})
+    render(<ExamForm hasGrades onAdd={onAdd} />)
+    click('+ Esame già dato')
+    type('Materia', 'Inglese')
+    type('Data', '2026-02-10')
+    type('CFU', '3')
+    click('Salva')
+    expect(onAdd).toHaveBeenCalledWith(expect.objectContaining({ grade: null, done: true }))
   })
 })
 

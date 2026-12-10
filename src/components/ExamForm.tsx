@@ -10,7 +10,8 @@ interface Props {
 }
 
 export function ExamForm({ hasGrades, onAdd }: Props) {
-  const [open, setOpen] = useState(false)
+  // 'next' = esame da dare · 'passed' = esame già dato (con voto)
+  const [mode, setMode] = useState<'next' | 'passed' | null>(null)
   const [title, setTitle] = useState('')
   const [date, setDate] = useState('')
   const [written, setWritten] = useState(false)
@@ -19,16 +20,27 @@ export function ExamForm({ hasGrades, onAdd }: Props) {
   const [cfu, setCfu] = useState('')
   const [grade, setGrade] = useState('')
 
-  // Il voto ha senso solo per un esame di oggi o già passato
-  const taken = date !== '' && date <= toDay()
-  const mark = hasGrades && taken ? grade : ''
-  const ready = !!title.trim() && !!date && validCfu(cfu, mark)
+  const passed = mode === 'passed'
+  const ready = !!title.trim() && !!date && validCfu(cfu, grade) && (!passed || !!cfu)
 
-  if (!open) {
+  const open = (m: 'next' | 'passed') => {
+    setMode(m)
+    setDate(m === 'passed' ? toDay() : '')
+    setGrade('')
+  }
+
+  if (!mode) {
     return (
-      <button className="primary full" onClick={() => setOpen(true)}>
-        + Aggiungi un esame
-      </button>
+      <div className="add-buttons">
+        <button className="primary" onClick={() => open('next')}>
+          + Aggiungi un esame
+        </button>
+        {hasGrades && (
+          <button className="chip" onClick={() => open('passed')}>
+            + Esame già dato
+          </button>
+        )}
+      </div>
     )
   }
 
@@ -42,8 +54,8 @@ export function ExamForm({ hasGrades, onAdd }: Props) {
         date,
         notes: examType(written, oral),
         cfu: cfu ? Number(cfu) : null,
-        grade: mark ? Number(mark) : null,
-        done: !!mark,
+        grade: grade ? Number(grade) : null,
+        done: passed,
       })
       setCfu('')
       setGrade('')
@@ -51,7 +63,7 @@ export function ExamForm({ hasGrades, onAdd }: Props) {
       setDate('')
       setWritten(false)
       setOral(false)
-      setOpen(false)
+      setMode(null)
     } finally {
       setBusy(false)
     }
@@ -59,7 +71,7 @@ export function ExamForm({ hasGrades, onAdd }: Props) {
 
   return (
     <form className="card exam-form" onSubmit={submit}>
-      <h3>Nuovo esame</h3>
+      <h3>{passed ? 'Esame già dato' : 'Nuovo esame'}</h3>
       <input
         autoFocus
         aria-label="Materia"
@@ -68,9 +80,14 @@ export function ExamForm({ hasGrades, onAdd }: Props) {
         onChange={(e) => setTitle(e.target.value)}
         maxLength={60}
       />
-      <input aria-label="Data" type="date" value={date} onChange={(e) => setDate(e.target.value)} />
+      <input
+        aria-label="Data"
+        type="date"
+        min={passed ? undefined : toDay()}
+        max={passed ? toDay() : undefined}
+        value={date} onChange={(e) => setDate(e.target.value)} />
       {hasGrades && <CfuInput value={cfu} onChange={setCfu} />}
-      {hasGrades && taken && <GradeSelect value={grade} onChange={setGrade} />}
+      {passed && <GradeSelect value={grade} onChange={setGrade} />}
       <div className="chips">
         {(
           [
@@ -90,7 +107,7 @@ export function ExamForm({ hasGrades, onAdd }: Props) {
         ))}
       </div>
       <div className="row">
-        <button type="button" className="ghost" onClick={() => setOpen(false)}>
+        <button type="button" className="ghost" onClick={() => setMode(null)}>
           Annulla
         </button>
         <button className="primary" disabled={busy || !ready}>
