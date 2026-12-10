@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
+import { CalendarButton } from './components/CalendarButton'
 import { CfuProgress } from './components/CfuProgress'
 import { ExamForm } from './components/ExamForm'
 import { ExamList } from './components/ExamList'
@@ -196,6 +197,8 @@ export default function App() {
               return run(() => store.addExam({ ...exam, member_id: me.id }))
             }}
           />
+
+          <CalendarButton exams={data.exams.filter((e) => e.member_id === me.id)} />
 
           <div className="filters">
             <button className={`chip ${filter === 'all' ? 'active' : ''}`} onClick={() => setFilter('all')}>
