@@ -214,10 +214,13 @@ export default function App() {
               </button>
             ))}
             </div>
-            <label className="toggle">
-              <input type="checkbox" checked={showPast} onChange={(e) => setShowPast(e.target.checked)} />
-              passati
-            </label>
+            <button
+              className={`chip past-toggle ${showPast ? 'active' : ''}`}
+              aria-pressed={showPast}
+              onClick={() => setShowPast(!showPast)}
+            >
+              🕘 Passati
+            </button>
           </div>
 
           <ExamList
