@@ -246,11 +246,9 @@ export default function App() {
         <Leaderboard stats={stats} meId={me.id} />
       )}
 
-      <footer className="muted tiny">
-        {store.mode === 'demo'
-          ? 'Modalità demo: i dati restano su questo dispositivo.'
-          : 'Dati condivisi con il gruppo · si aggiornano da soli'}
-      </footer>
+      {store.mode === 'demo' && (
+        <footer className="muted tiny">Modalità demo: i dati restano su questo dispositivo.</footer>
+      )}
     </div>
   )
 
