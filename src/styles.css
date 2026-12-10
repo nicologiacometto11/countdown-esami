@@ -100,6 +100,13 @@ input[type='date'] { color-scheme: dark; }
 /* ---------- Exam form ---------- */
 .exam-form { display: flex; flex-direction: column; gap: 10px; }
 .exam-form h3 { margin: 0 0 4px; }
+.how { border-color: var(--warm); display: flex; flex-direction: column; gap: 8px; }
+.progress { padding: 14px 18px; }
+.progress-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+.progress-head input { width: 62px; padding: 2px 8px; text-align: center; }
+.bar { height: 8px; border-radius: 99px; background: var(--card-2); overflow: hidden; }
+.bar div { height: 100%; background: var(--me); transition: width .3s; }
+.exam-list .exam-form { border-color: var(--me); }
 .add-buttons { display: flex; flex-wrap: wrap; gap: 8px; }
 .add-buttons .primary { flex: 1; }
 .row { display: flex; justify-content: flex-end; gap: 8px; }

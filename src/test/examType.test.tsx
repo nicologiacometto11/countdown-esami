@@ -51,7 +51,7 @@ describe('scritto / orale', () => {
         meId="m1"
         showPast={false}
         onResult={() => {}}
-        onDelete={() => {}}
+        onEdit={() => {}} onDelete={() => {}}
       />,
     )
     expect(screen.getByText('· Orale')).toBeTruthy()

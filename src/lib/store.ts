@@ -2,6 +2,7 @@ import { createClient, type SupabaseClient } from '@supabase/supabase-js'
 import type { Exam, Member, Snapshot, StudyLog } from './types'
 
 export type ExamResult = Pick<Exam, 'done' | 'cfu' | 'grade'>
+export type ExamPatch = Partial<Omit<Exam, 'id' | 'member_id'>>
 export type PinResult = 'ok' | 'wrong' | 'locked'
 
 export interface Store {
@@ -13,7 +14,7 @@ export interface Store {
   /** Controlla il PIN; se il profilo non ne ha ancora uno, salva questo */
   enterPin(memberId: string, pin: string): Promise<PinResult>
   addExam(e: Omit<Exam, 'id'>): Promise<void>
-  setExamResult(id: string, result: ExamResult): Promise<void>
+  updateExam(id: string, patch: ExamPatch): Promise<void>
   deleteExam(id: string): Promise<void>
   logStudy(memberId: string, day: string, minutes: number): Promise<void>
   unlogStudy(memberId: string, day: string): Promise<void>
@@ -95,8 +96,9 @@ export function supabaseStore(client: SupabaseClient): Store {
       const row: Record<string, unknown> = hasGrades ? { ...e, cfu, grade } : e
       check(await client.from('exams').insert(row))
     },
-    async setExamResult(id, { done, cfu, grade }) {
-      check(await client.from('exams').update(hasGrades ? { done, cfu, grade } : { done }).eq('id', id))
+    async updateExam(id, { cfu, grade, ...patch }) {
+      const row: Record<string, unknown> = hasGrades ? { ...patch, cfu, grade } : patch
+      check(await client.from('exams').update(row).eq('id', id))
     },
     async deleteExam(id) {
       check(await client.from('exams').delete().eq('id', id))
@@ -184,9 +186,9 @@ function demoStore(): Store {
       s.exams.push({ ...e, id: id() })
       write(s)
     },
-    async setExamResult(examId, result) {
+    async updateExam(examId, patch) {
       const s = read()
-      s.exams = s.exams.map((e) => (e.id === examId ? { ...e, ...result } : e))
+      s.exams = s.exams.map((e) => (e.id === examId ? { ...e, ...patch } : e))
       write(s)
     },
     async deleteExam(examId) {

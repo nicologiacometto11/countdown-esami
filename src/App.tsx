@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
+import { CfuProgress } from './components/CfuProgress'
 import { ExamForm } from './components/ExamForm'
 import { ExamList } from './components/ExamList'
+import { HowDidItGo } from './components/HowDidItGo'
 import { Leaderboard, type MemberStats } from './components/Leaderboard'
 import { Onboarding } from './components/Onboarding'
 import { PinGate } from './components/PinGate'
@@ -134,6 +136,13 @@ export default function App() {
         </p>
       )}
 
+      <HowDidItGo
+        exams={data.exams.filter((e) => e.member_id === me.id)}
+        hasGrades={data.hasGrades}
+        onUpdate={(e, patch) => run(() => store.updateExam(e.id, patch))}
+        onDelete={(e) => run(() => store.deleteExam(e.id))}
+      />
+
       <section className="hero card">
         {myNext ? (
           <>
@@ -165,6 +174,8 @@ export default function App() {
         onLog={(day, min) => run(() => store.logStudy(me.id, day, min))}
         onUnlog={(day) => run(() => store.unlogStudy(me.id, day))}
       />
+
+      {data.hasGrades && <CfuProgress key={me.id} cfu={myStats?.cfu ?? 0} />}
 
       <nav className="tabs">
         <button className={tab === 'esami' ? 'active' : ''} onClick={() => setTab('esami')}>
@@ -212,7 +223,8 @@ export default function App() {
             meId={me.id}
             showPast={showPast}
             hasGrades={data.hasGrades}
-            onResult={(e, result) => run(() => store.setExamResult(e.id, result))}
+            onResult={(e, result) => run(() => store.updateExam(e.id, result))}
+            onEdit={(e, values) => run(() => store.updateExam(e.id, values))}
             onDelete={(e) => {
               if (confirm(`Eliminare "${e.title}"?`)) run(() => store.deleteExam(e.id))
             }}

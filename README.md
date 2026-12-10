@@ -9,6 +9,10 @@ React + Vite + TypeScript, dati condivisi su **Supabase** (Postgres + realtime).
 - 👤 Scegli il tuo nome (o aggiungiti) con un PIN di 4 cifre; il dispositivo se lo ricorda
 - 🗓️ Esami di tutti, raggruppati per mese, colorati per urgenza (rosso ≤ 3 giorni, giallo ≤ 10)
 - ➕ "Esame già dato" per inserire subito quelli passati, con CFU e voto
+- ❓ "Com'è andata?" per gli esami con la data passata: passato, non passato o spostato
+- ✏️ Modifica i tuoi esami (materia, data, CFU, scritto/orale, voto)
+- 📊 Barra dei CFU verso la laurea
+- 📱 Si aggiunge alla schermata Home e si apre come un'app
 - 📝 Per ogni esame puoi scegliere scritto, orale o entrambi
 - 🔎 Filtro per persona, esami passati nascosti di default
 - ✅ Segna un esame come passato (con CFU e voto), oppure eliminalo (solo i tuoi)

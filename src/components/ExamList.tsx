@@ -4,7 +4,8 @@ import { isExamType } from '../lib/examType'
 import { formatGrade } from '../lib/grades'
 import type { ExamResult } from '../lib/store'
 import type { Exam, Member } from '../lib/types'
-import { CfuInput, GradeSelect, validCfu } from './GradeFields'
+import { ExamEditor, type ExamValues } from './ExamEditor'
+import { ResultForm } from './ResultForm'
 
 interface Props {
   exams: Exam[]
@@ -13,6 +14,7 @@ interface Props {
   showPast: boolean
   hasGrades: boolean
   onResult: (e: Exam, result: ExamResult) => void
+  onEdit: (e: Exam, values: ExamValues) => void
   onDelete: (e: Exam) => void
 }
 
@@ -23,14 +25,15 @@ function urgency(n: number): string {
   return 'cool'
 }
 
-export function ExamList({ exams, members, meId, showPast, hasGrades, onResult, onDelete }: Props) {
+export function ExamList({ exams, members, meId, showPast, hasGrades, onResult, onEdit, onDelete }: Props) {
   // Esame di cui si stanno inserendo CFU e voto
-  const [passing, setPassing] = useState<{ id: string; cfu: string; grade: string } | null>(null)
+  const [passing, setPassing] = useState<string | null>(null)
+  const [editing, setEditing] = useState<string | null>(null)
 
   const toggle = (e: Exam) => {
     if (e.done) onResult(e, { done: false, cfu: e.cfu, grade: null })
     else if (!hasGrades) onResult(e, { done: true, cfu: null, grade: null })
-    else setPassing({ id: e.id, cfu: e.cfu ? String(e.cfu) : '', grade: '' })
+    else setPassing(e.id)
   }
 
   const visible = exams.filter((e) => showPast || daysUntil(e.date) >= 0)
@@ -58,6 +61,23 @@ export function ExamList({ exams, members, meId, showPast, hasGrades, onResult, 
               const m = members.get(e.member_id)
               const n = daysUntil(e.date)
               const mine = e.member_id === meId
+              if (editing === e.id) {
+                return (
+                  <li key={e.id}>
+                    <ExamEditor
+                      heading="Modifica esame"
+                      initial={e}
+                      passed={e.done}
+                      hasGrades={hasGrades}
+                      onSave={(values) => {
+                        onEdit(e, values)
+                        setEditing(null)
+                      }}
+                      onCancel={() => setEditing(null)}
+                    />
+                  </li>
+                )
+              }
               return (
                 <li
                   key={e.id}
@@ -89,33 +109,23 @@ export function ExamList({ exams, members, meId, showPast, hasGrades, onResult, 
                       >
                         {e.done ? '↩️' : '✅'}
                       </button>
+                      <button className="icon" title="Modifica" onClick={() => setEditing(e.id)}>
+                        ✏️
+                      </button>
                       <button className="icon" title="Elimina" onClick={() => onDelete(e)}>
                         🗑️
                       </button>
                     </div>
                   )}
-                  {passing?.id === e.id && (
-                    <form
-                      className="result-form"
-                      onSubmit={(ev) => {
-                        ev.preventDefault()
-                        onResult(e, {
-                          done: true,
-                          cfu: passing.cfu ? Number(passing.cfu) : null,
-                          grade: passing.grade ? Number(passing.grade) : null,
-                        })
+                  {passing === e.id && (
+                    <ResultForm
+                      exam={e}
+                      onSave={(result) => {
+                        onResult(e, result)
                         setPassing(null)
                       }}
-                    >
-                      <CfuInput value={passing.cfu} onChange={(cfu) => setPassing({ ...passing, cfu })} />
-                      <GradeSelect value={passing.grade} onChange={(grade) => setPassing({ ...passing, grade })} />
-                      <button className="primary" disabled={!validCfu(passing.cfu, passing.grade)}>
-                        Salva
-                      </button>
-                      <button type="button" className="ghost" onClick={() => setPassing(null)}>
-                        Annulla
-                      </button>
-                    </form>
+                      onCancel={() => setPassing(null)}
+                    />
                   )}
                 </li>
               )
