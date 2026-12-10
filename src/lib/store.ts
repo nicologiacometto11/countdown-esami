@@ -1,6 +1,7 @@
 import { createClient, type SupabaseClient } from '@supabase/supabase-js'
 import type { Exam, Member, Snapshot, StudyLog } from './types'
 
+export type ExamResult = Pick<Exam, 'done' | 'cfu' | 'grade'>
 export type PinResult = 'ok' | 'wrong' | 'locked'
 
 export interface Store {
@@ -11,8 +12,8 @@ export interface Store {
   hasPin(memberId: string): Promise<boolean | null>
   /** Controlla il PIN; se il profilo non ne ha ancora uno, salva questo */
   enterPin(memberId: string, pin: string): Promise<PinResult>
-  addExam(e: Omit<Exam, 'id' | 'done'>): Promise<void>
-  setExamDone(id: string, done: boolean): Promise<void>
+  addExam(e: Omit<Exam, 'id'>): Promise<void>
+  setExamResult(id: string, result: ExamResult): Promise<void>
   deleteExam(id: string): Promise<void>
   logStudy(memberId: string, day: string, minutes: number): Promise<void>
   unlogStudy(memberId: string, day: string): Promise<void>
@@ -23,8 +24,8 @@ export interface Store {
 /* ---------------- Supabase (dati condivisi tra tutti) ---------------- */
 
 export function supabaseStore(client: SupabaseClient): Store {
-  const check = <T>(res: { data: T; error: { message: string } | null }): T => {
-    if (res.error) throw new Error(res.error.message)
+  const check = <T>(res: { data: T; error: { message: string; code?: string } | null }): T => {
+    if (res.error) throw Object.assign(new Error(res.error.message), { code: res.error.code })
     return res.data
   }
 
@@ -47,16 +48,33 @@ export function supabaseStore(client: SupabaseClient): Store {
     }
   }
 
+  const EXAM_COLUMNS = 'id,member_id,title,date,notes,done'
+  let hasGrades = true
+
+  /** Se voti.sql non è ancora stato eseguito le colonne mancano: si carica senza. */
+  const loadExams = async () => {
+    try {
+      const exams = await loadAll<Exam>('exams', `${EXAM_COLUMNS},cfu,grade`)
+      hasGrades = true
+      return exams
+    } catch (e) {
+      // 42703 = colonna inesistente
+      if ((e as { code?: string }).code !== '42703') throw e
+      hasGrades = false
+      return loadAll<Exam>('exams', EXAM_COLUMNS)
+    }
+  }
+
   return {
     mode: 'supabase',
     async load() {
       const [members, exams, logs] = await Promise.all([
         loadAll<Member>('members', 'id,name,emoji,color'),
-        loadAll<Exam>('exams', 'id,member_id,title,date,notes,done'),
+        loadExams(),
         loadAll<StudyLog>('study_logs', 'id,member_id,day,minutes'),
       ])
       exams.sort((a, b) => a.date.localeCompare(b.date))
-      return { members, exams, logs }
+      return { members, exams, logs, hasGrades }
     },
     async addMember(m) {
       const res = await client.from('members').insert(m).select('id,name,emoji,color').single()
@@ -73,11 +91,12 @@ export function supabaseStore(client: SupabaseClient): Store {
     async enterPin(memberId, pin) {
       return check(await client.rpc('enter_with_pin', { p_member: memberId, p_pin: pin })) as PinResult
     },
-    async addExam(e) {
-      check(await client.from('exams').insert(e))
+    async addExam({ cfu, grade, ...e }) {
+      const row: Record<string, unknown> = hasGrades ? { ...e, cfu, grade } : e
+      check(await client.from('exams').insert(row))
     },
-    async setExamDone(id, done) {
-      check(await client.from('exams').update({ done }).eq('id', id))
+    async setExamResult(id, { done, cfu, grade }) {
+      check(await client.from('exams').update(hasGrades ? { done, cfu, grade } : { done }).eq('id', id))
     },
     async deleteExam(id) {
       check(await client.from('exams').delete().eq('id', id))
@@ -117,11 +136,11 @@ function demoStore(): Store {
   const read = (): Snapshot => {
     try {
       const raw = localStorage.getItem(KEY)
-      if (raw) return JSON.parse(raw) as Snapshot
+      if (raw) return { ...(JSON.parse(raw) as Snapshot), hasGrades: true }
     } catch {
       /* storage non disponibile */
     }
-    return { members: [], exams: [], logs: [] }
+    return { members: [], exams: [], logs: [], hasGrades: true }
   }
   const listeners = new Set<() => void>()
   const write = (s: Snapshot) => {
@@ -162,12 +181,12 @@ function demoStore(): Store {
     },
     async addExam(e) {
       const s = read()
-      s.exams.push({ ...e, id: id(), done: false })
+      s.exams.push({ ...e, id: id() })
       write(s)
     },
-    async setExamDone(examId, done) {
+    async setExamResult(examId, result) {
       const s = read()
-      s.exams = s.exams.map((e) => (e.id === examId ? { ...e, done } : e))
+      s.exams = s.exams.map((e) => (e.id === examId ? { ...e, ...result } : e))
       write(s)
     },
     async deleteExam(examId) {

@@ -1,4 +1,5 @@
 import { addDays, countdownLabel, daysUntil, formatDate, toDay } from '../lib/dates'
+import { formatAverage } from '../lib/grades'
 import type { Exam, Member } from '../lib/types'
 import { formatMinutes } from './StudyToday'
 
@@ -10,6 +11,8 @@ export interface MemberStats {
   days: Set<string>
   nextExam: Exam | undefined
   upcomingCount: number
+  average: number | null
+  cfu: number
 }
 
 interface Props {
@@ -51,6 +54,12 @@ export function Leaderboard({ stats, meId }: Props) {
                 : 'Nessun esame in programma'}
               {s.upcomingCount > 1 && ` (+${s.upcomingCount - 1})`}
             </div>
+            {s.cfu > 0 && (
+              <div className="small">
+                🎓 {s.average !== null && <>media <b>{formatAverage(s.average)}</b> · </>}
+                {s.cfu} CFU
+              </div>
+            )}
           </div>
           <div className="board-stats">
             <div className="streak-pill">🔥 {s.streak}</div>

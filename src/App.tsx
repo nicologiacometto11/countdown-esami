@@ -6,6 +6,7 @@ import { Onboarding } from './components/Onboarding'
 import { PinGate } from './components/PinGate'
 import { StudyToday } from './components/StudyToday'
 import { addDays, bestStreak, computeStreak, countdownLabel, daysUntil, formatDate, toDay } from './lib/dates'
+import { career } from './lib/grades'
 import { getMe, setMe, store } from './lib/store'
 import type { Exam, Snapshot } from './lib/types'
 
@@ -72,6 +73,7 @@ export default function App() {
         weekMinutes: mine.filter((l) => l.day >= weekStart && l.day <= today).reduce((s, l) => s + l.minutes, 0),
         nextExam: upcoming[0],
         upcomingCount: upcoming.length,
+        ...career(data.exams.filter((e) => e.member_id === member.id)),
       }
     })
   }, [data])
@@ -176,9 +178,8 @@ export default function App() {
       {tab === 'esami' ? (
         <>
           <ExamForm
-            onAdd={(title, date, notes) =>
-              run(() => store.addExam({ member_id: me.id, title, date, notes: notes || null }))
-            }
+            hasGrades={data.hasGrades}
+            onAdd={(exam) => run(() => store.addExam({ ...exam, member_id: me.id }))}
           />
 
           <div className="filters">
@@ -206,7 +207,8 @@ export default function App() {
             members={membersById}
             meId={me.id}
             showPast={showPast}
-            onToggleDone={(e) => run(() => store.setExamDone(e.id, !e.done))}
+            hasGrades={data.hasGrades}
+            onResult={(e, result) => run(() => store.setExamResult(e.id, result))}
             onDelete={(e) => {
               if (confirm(`Eliminare "${e.title}"?`)) run(() => store.deleteExam(e.id))
             }}

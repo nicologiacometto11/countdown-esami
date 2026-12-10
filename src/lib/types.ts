@@ -12,6 +12,8 @@ export interface Exam {
   date: string // YYYY-MM-DD
   notes: string | null
   done: boolean
+  cfu: number | null
+  grade: number | null // 31 = 30 e lode
 }
 
 export interface StudyLog {
@@ -25,4 +27,6 @@ export interface Snapshot {
   members: Member[]
   exams: Exam[]
   logs: StudyLog[]
+  /** false finché supabase/voti.sql non è stato eseguito */
+  hasGrades: boolean
 }

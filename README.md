@@ -9,7 +9,8 @@ React + Vite + TypeScript, dati condivisi su **Supabase** (Postgres + realtime).
 - 👤 Scegli il tuo nome (o aggiungiti) con un PIN di 4 cifre; il dispositivo se lo ricorda
 - 🗓️ Esami di tutti, raggruppati per mese, colorati per urgenza (rosso ≤ 3 giorni, giallo ≤ 10)
 - 🔎 Filtro per persona, esami passati nascosti di default
-- ✅ Segna un esame come passato, oppure eliminalo (solo i tuoi)
+- ✅ Segna un esame come passato (con CFU e voto), oppure eliminalo (solo i tuoi)
+- 🎓 Media dei voti pesata sui CFU in classifica (30L vale 30; le idoneità contano solo nei CFU)
 - 🔥 "Hai studiato oggi?" → 30 min / 1h / 2h / 3h o minuti a mano
 - ⏪ Dimenticato di segnarlo? Puoi recuperare (o correggere) il giorno prima
 - 🏆 Classifica: streak, record, ore negli ultimi 7 giorni, prossimo esame di ognuno
@@ -31,7 +32,7 @@ Senza configurazione parte in **modalità demo** (dati salvati solo nel browser)
 
 1. Crea un progetto gratuito su [supabase.com](https://supabase.com)
 2. **SQL Editor** → incolla il contenuto di [`supabase/schema.sql`](supabase/schema.sql) → **Run**
-   Poi fai lo stesso con [`supabase/pin.sql`](supabase/pin.sql) (attiva il PIN)
+   Poi fai lo stesso con [`supabase/pin.sql`](supabase/pin.sql) (attiva il PIN) e con [`supabase/voti.sql`](supabase/voti.sql) (CFU e voti)
 3. **Project Settings → API**: copia *Project URL* e *anon public key*
 4. Copia `.env.example` in `.env` e incollali:
    ```
@@ -79,4 +80,5 @@ src/
     types.ts
 supabase/schema.sql     tabelle e permessi
 supabase/pin.sql        PIN a 4 cifre
+supabase/voti.sql       CFU e voti
 ```

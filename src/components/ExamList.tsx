@@ -1,12 +1,17 @@
+import { useState } from 'react'
 import { countdownLabel, daysUntil, formatDate } from '../lib/dates'
+import { formatGrade } from '../lib/grades'
+import type { ExamResult } from '../lib/store'
 import type { Exam, Member } from '../lib/types'
+import { CfuInput, GradeSelect, validCfu } from './GradeFields'
 
 interface Props {
   exams: Exam[]
   members: Map<string, Member>
   meId: string
   showPast: boolean
-  onToggleDone: (e: Exam) => void
+  hasGrades: boolean
+  onResult: (e: Exam, result: ExamResult) => void
   onDelete: (e: Exam) => void
 }
 
@@ -17,7 +22,16 @@ function urgency(n: number): string {
   return 'cool'
 }
 
-export function ExamList({ exams, members, meId, showPast, onToggleDone, onDelete }: Props) {
+export function ExamList({ exams, members, meId, showPast, hasGrades, onResult, onDelete }: Props) {
+  // Esame di cui si stanno inserendo CFU e voto
+  const [passing, setPassing] = useState<{ id: string; cfu: string; grade: string } | null>(null)
+
+  const toggle = (e: Exam) => {
+    if (e.done) onResult(e, { done: false, cfu: e.cfu, grade: null })
+    else if (!hasGrades) onResult(e, { done: true, cfu: null, grade: null })
+    else setPassing({ id: e.id, cfu: e.cfu ? String(e.cfu) : '', grade: '' })
+  }
+
   const visible = exams.filter((e) => showPast || daysUntil(e.date) >= 0)
 
   if (visible.length === 0) {
@@ -61,6 +75,8 @@ export function ExamList({ exams, members, meId, showPast, onToggleDone, onDelet
                       </span>
                       <span>· {formatDate(e.date)}</span>
                       {e.notes && <span>· {e.notes}</span>}
+                      {!!e.cfu && <span>· {e.cfu} CFU</span>}
+                      {!!e.grade && <span>· voto {formatGrade(e.grade)}</span>}
                     </div>
                   </div>
                   {mine && (
@@ -68,7 +84,7 @@ export function ExamList({ exams, members, meId, showPast, onToggleDone, onDelet
                       <button
                         className="icon"
                         title={e.done ? 'Segna come da fare' : 'Passato! 🎉'}
-                        onClick={() => onToggleDone(e)}
+                        onClick={() => toggle(e)}
                       >
                         {e.done ? '↩️' : '✅'}
                       </button>
@@ -76,6 +92,29 @@ export function ExamList({ exams, members, meId, showPast, onToggleDone, onDelet
                         🗑️
                       </button>
                     </div>
+                  )}
+                  {passing?.id === e.id && (
+                    <form
+                      className="result-form"
+                      onSubmit={(ev) => {
+                        ev.preventDefault()
+                        onResult(e, {
+                          done: true,
+                          cfu: passing.cfu ? Number(passing.cfu) : null,
+                          grade: passing.grade ? Number(passing.grade) : null,
+                        })
+                        setPassing(null)
+                      }}
+                    >
+                      <CfuInput value={passing.cfu} onChange={(cfu) => setPassing({ ...passing, cfu })} />
+                      <GradeSelect value={passing.grade} onChange={(grade) => setPassing({ ...passing, grade })} />
+                      <button className="primary" disabled={!validCfu(passing.cfu, passing.grade)}>
+                        Salva
+                      </button>
+                      <button type="button" className="ghost" onClick={() => setPassing(null)}>
+                        Annulla
+                      </button>
+                    </form>
                   )}
                 </li>
               )

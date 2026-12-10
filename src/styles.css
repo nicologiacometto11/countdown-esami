@@ -19,14 +19,14 @@
 
 * { box-sizing: border-box; }
 body { margin: 0; min-height: 100vh; background: radial-gradient(ellipse at top, #1a1f30 0%, var(--bg) 55%); }
-button, input { font: inherit; color: inherit; }
+button, input, select { font: inherit; color: inherit; }
 button { cursor: pointer; border: none; background: none; }
 button:disabled { opacity: .45; cursor: not-allowed; }
-input {
+input, select {
   width: 100%; padding: 12px 14px; border-radius: 12px;
   border: 1px solid var(--line); background: var(--card-2); outline: none;
 }
-input:focus { border-color: var(--me); }
+input:focus, select:focus { border-color: var(--me); }
 input[type='date'] { color-scheme: dark; }
 
 .muted { color: var(--muted); }
@@ -106,7 +106,7 @@ input[type='date'] { color-scheme: dark; }
 .month { text-transform: capitalize; color: var(--muted); font-size: .8rem; letter-spacing: .05em; margin: 10px 4px 8px; }
 .exam-list { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 8px; }
 .exam {
-  display: flex; align-items: center; gap: 14px; padding: 12px 14px;
+  display: flex; flex-wrap: wrap; align-items: center; gap: 14px; padding: 12px 14px;
   background: var(--card); border: 1px solid var(--line); border-left: 4px solid var(--c);
   border-radius: 14px; animation: pop .25s ease-out;
 }
@@ -124,6 +124,9 @@ input[type='date'] { color-scheme: dark; }
 .exam-meta { font-size: .82rem; color: var(--muted); display: flex; flex-wrap: wrap; gap: 4px; margin-top: 2px; }
 .who { color: var(--c); font-weight: 600; }
 .exam-actions { display: flex; gap: 2px; }
+.result-form { flex-basis: 100%; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.result-form input { width: 80px; }
+.result-form select { width: auto; flex: 1; }
 .icon { padding: 6px; border-radius: 8px; opacity: .6; }
 .icon:hover { opacity: 1; background: var(--card-2); }
 .empty { text-align: center; padding: 30px 0; }

@@ -1,16 +1,26 @@
 import { useState } from 'react'
 import { toDay } from '../lib/dates'
+import type { Exam } from '../lib/types'
+import { CfuInput, GradeSelect, validCfu } from './GradeFields'
 
 interface Props {
-  onAdd: (title: string, date: string, notes: string) => Promise<void>
+  hasGrades: boolean
+  onAdd: (exam: Omit<Exam, 'id' | 'member_id'>) => Promise<void>
 }
 
-export function ExamForm({ onAdd }: Props) {
+export function ExamForm({ hasGrades, onAdd }: Props) {
   const [open, setOpen] = useState(false)
   const [title, setTitle] = useState('')
   const [date, setDate] = useState('')
   const [notes, setNotes] = useState('')
   const [busy, setBusy] = useState(false)
+  const [cfu, setCfu] = useState('')
+  const [grade, setGrade] = useState('')
+
+  // Il voto ha senso solo per un esame di oggi o già passato
+  const taken = date !== '' && date <= toDay()
+  const mark = hasGrades && taken ? grade : ''
+  const ready = !!title.trim() && !!date && validCfu(cfu, mark)
 
   if (!open) {
     return (
@@ -22,10 +32,19 @@ export function ExamForm({ onAdd }: Props) {
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault()
-    if (!title.trim() || !date) return
+    if (!ready) return
     setBusy(true)
     try {
-      await onAdd(title.trim(), date, notes.trim())
+      await onAdd({
+        title: title.trim(),
+        date,
+        notes: notes.trim() || null,
+        cfu: cfu ? Number(cfu) : null,
+        grade: mark ? Number(mark) : null,
+        done: !!mark,
+      })
+      setCfu('')
+      setGrade('')
       setTitle('')
       setDate('')
       setNotes('')
@@ -40,12 +59,15 @@ export function ExamForm({ onAdd }: Props) {
       <h3>Nuovo esame</h3>
       <input
         autoFocus
+        aria-label="Materia"
         placeholder="Materia (es. Basi di dati)"
         value={title}
         onChange={(e) => setTitle(e.target.value)}
         maxLength={60}
       />
-      <input type="date" min={toDay()} value={date} onChange={(e) => setDate(e.target.value)} />
+      <input aria-label="Data" type="date" value={date} onChange={(e) => setDate(e.target.value)} />
+      {hasGrades && <CfuInput value={cfu} onChange={setCfu} />}
+      {hasGrades && taken && <GradeSelect value={grade} onChange={setGrade} />}
       <input
         placeholder="Note (aula, orale/scritto…) — facoltativo"
         value={notes}
@@ -56,7 +78,7 @@ export function ExamForm({ onAdd }: Props) {
         <button type="button" className="ghost" onClick={() => setOpen(false)}>
           Annulla
         </button>
-        <button className="primary" disabled={busy || !title.trim() || !date}>
+        <button className="primary" disabled={busy || !ready}>
           Salva
         </button>
       </div>
