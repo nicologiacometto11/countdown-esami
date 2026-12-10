@@ -8,7 +8,7 @@ React + Vite + TypeScript, dati condivisi su **Supabase** (Postgres + realtime).
 
 - 👤 Scegli il tuo nome (o aggiungiti) con un PIN di 4 cifre; il dispositivo se lo ricorda
 - 🗓️ Esami di tutti, raggruppati per mese, colorati per urgenza (rosso ≤ 3 giorni, giallo ≤ 10)
-- 📝 Per ogni esame puoi spuntare scritto, orale o entrambi
+- 📝 Per ogni esame puoi scegliere scritto, orale o entrambi
 - 🔎 Filtro per persona, esami passati nascosti di default
 - ✅ Segna un esame come passato (con CFU e voto), oppure eliminalo (solo i tuoi)
 - 🎓 Media dei voti pesata sui CFU in classifica (30L vale 30; le idoneità contano solo nei CFU)

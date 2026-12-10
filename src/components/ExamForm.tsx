@@ -71,15 +71,23 @@ export function ExamForm({ hasGrades, onAdd }: Props) {
       <input aria-label="Data" type="date" value={date} onChange={(e) => setDate(e.target.value)} />
       {hasGrades && <CfuInput value={cfu} onChange={setCfu} />}
       {hasGrades && taken && <GradeSelect value={grade} onChange={setGrade} />}
-      <div className="checks">
-        <label>
-          <input type="checkbox" checked={written} onChange={(e) => setWritten(e.target.checked)} />
-          Scritto
-        </label>
-        <label>
-          <input type="checkbox" checked={oral} onChange={(e) => setOral(e.target.checked)} />
-          Orale
-        </label>
+      <div className="chips">
+        {(
+          [
+            ['Scritto', written, setWritten],
+            ['Orale', oral, setOral],
+          ] as const
+        ).map(([label, on, set]) => (
+          <button
+            type="button"
+            key={label}
+            aria-pressed={on}
+            className={`chip ${on ? 'active' : ''}`}
+            onClick={() => set(!on)}
+          >
+            {label}
+          </button>
+        ))}
       </div>
       <div className="row">
         <button type="button" className="ghost" onClick={() => setOpen(false)}>

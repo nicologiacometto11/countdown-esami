@@ -13,7 +13,11 @@ function add(...checks: string[]) {
   fireEvent.click(screen.getByRole('button', { name: '+ Aggiungi un esame' }))
   fireEvent.change(screen.getByLabelText('Materia'), { target: { value: 'Fisica' } })
   fireEvent.change(screen.getByLabelText('Data'), { target: { value: addDays(toDay(), 10) } })
-  for (const c of checks) fireEvent.click(screen.getByLabelText(c))
+  for (const name of checks) {
+    const button = screen.getByRole('button', { name })
+    fireEvent.click(button)
+    expect(button.getAttribute('aria-pressed')).toBe('true')
+  }
   fireEvent.click(screen.getByRole('button', { name: 'Salva' }))
   return onAdd
 }
