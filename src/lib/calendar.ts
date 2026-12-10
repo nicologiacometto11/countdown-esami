@@ -45,9 +45,8 @@ export function buildCalendar(exams: Exam[], now = new Date()): string {
       `DTSTART;VALUE=DATE:${compact(e.date)}`,
       `DTEND;VALUE=DATE:${compact(addDays(e.date, 1))}`,
       `SUMMARY:${title}`,
-      // Contati dalla mezzanotte del giorno d'esame
-      ...alarm('-P2DT15H', title), // 3 giorni prima alle 9
-      ...alarm('-PT6H', title), // la sera prima alle 18
+      // Il giorno prima alle 18 (6 ore prima della mezzanotte del giorno d'esame)
+      ...alarm('-PT6H', title),
       'END:VEVENT',
     ]
   })

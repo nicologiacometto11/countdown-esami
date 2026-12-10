@@ -27,9 +27,8 @@ describe('file del calendario', () => {
     expect(ics).toContain('SUMMARY:Esame: Analisi 2 (orale)\r\n')
     expect(ics).toContain('DTSTAMP:20261210T120000Z\r\n')
   })
-  it('ha i promemoria 3 giorni prima alle 9 e la sera prima alle 18', () => {
-    expect(ics.match(/BEGIN:VALARM/g)).toHaveLength(2)
-    expect(ics).toContain('TRIGGER:-P2DT15H\r\n')
+  it('ha un solo promemoria, il giorno prima alle 18', () => {
+    expect(ics.match(/BEGIN:VALARM/g)).toHaveLength(1)
     expect(ics).toContain('TRIGGER:-PT6H\r\n')
   })
   it('protegge anche il backslash', () => {

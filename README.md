@@ -13,7 +13,7 @@ React + Vite + TypeScript, dati condivisi su **Supabase** (Postgres + realtime).
 - ✏️ Modifica i tuoi esami (materia, data, CFU, scritto/orale, voto)
 - 📊 Barra dei CFU verso la laurea
 - 📱 Si aggiunge alla schermata Home e si apre come un'app
-- 📅 I tuoi esami nel calendario del telefono, con promemoria 3 giorni prima e la sera prima
+- 📅 I tuoi esami nel calendario del telefono, con un promemoria il giorno prima alle 18
 - 📝 Per ogni esame puoi scegliere scritto, orale o entrambi
 - 🔎 Filtro per persona, esami passati nascosti di default
 - ✅ Segna un esame come passato (con CFU e voto), oppure eliminalo (solo i tuoi)
