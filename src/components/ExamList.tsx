@@ -5,6 +5,7 @@ import { formatGrade } from '../lib/grades'
 import type { ExamResult } from '../lib/store'
 import type { Exam, Member } from '../lib/types'
 import { ExamEditor, type ExamValues } from './ExamEditor'
+import { CheckIcon, PencilIcon, TrashIcon, UndoIcon } from './Icons'
 import { ResultForm } from './ResultForm'
 
 interface Props {
@@ -107,13 +108,13 @@ export function ExamList({ exams, members, meId, showPast, hasGrades, onResult, 
                         title={e.done ? 'Segna come da fare' : 'Passato! 🎉'}
                         onClick={() => toggle(e)}
                       >
-                        {e.done ? '↩️' : '✅'}
+                        {e.done ? <UndoIcon /> : <CheckIcon />}
                       </button>
                       <button className="icon" title="Modifica" onClick={() => setEditing(e.id)}>
-                        ✏️
+                        <PencilIcon />
                       </button>
                       <button className="icon" title="Elimina" onClick={() => onDelete(e)}>
-                        🗑️
+                        <TrashIcon />
                       </button>
                     </div>
                   )}
