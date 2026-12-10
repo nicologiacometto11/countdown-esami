@@ -340,3 +340,10 @@ button, input, select { touch-action: manipulation; }
 .exam-actions { flex-basis: 100%; display: flex; gap: 6px; }
 .exam-actions .icon { flex: 1; display: flex; align-items: center; justify-content: center; gap: 6px;
   width: auto; height: 38px; background: var(--card-2); color: var(--text); opacity: 1; font-size: .85rem; font-weight: 700; }
+
+/* Notizie del gruppo */
+.news { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.news li { display: flex; align-items: center; gap: 8px; padding: 6px 6px 6px 14px; border-radius: 16px; font-size: .92rem;
+  background: color-mix(in srgb, var(--c) 16%, var(--card)); border: 1px solid color-mix(in srgb, var(--c) 40%, transparent); animation: pop .25s ease-out; }
+.news span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.news button { width: 36px; height: 36px; flex-shrink: 0; color: var(--muted); }

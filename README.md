@@ -14,6 +14,7 @@ React + Vite + TypeScript, dati condivisi su **Supabase** (Postgres + realtime).
 - 📊 Barra dei CFU verso la laurea
 - 📱 Si aggiunge alla schermata Home e si apre come un'app (su iPhone un avviso spiega come)
 - 📅 I tuoi esami nel calendario del telefono, con un promemoria il giorno prima alle 18
+- 🎉 In cima le notizie del gruppo: chi ha superato un esame negli ultimi 7 giorni (senza voto)
 - 📝 Per ogni esame puoi scegliere scritto, orale o entrambi
 - 🔎 Filtro per persona, esami passati nascosti di default
 - ✅ Segna un esame come passato (con CFU e voto), oppure eliminalo (solo i tuoi)

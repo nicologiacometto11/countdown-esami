@@ -3,6 +3,7 @@ import { CalendarButton } from './components/CalendarButton'
 import { CfuProgress } from './components/CfuProgress'
 import { ExamForm } from './components/ExamForm'
 import { ExamList } from './components/ExamList'
+import { GroupNews } from './components/GroupNews'
 import { HowDidItGo } from './components/HowDidItGo'
 import { Leaderboard, type MemberStats } from './components/Leaderboard'
 import { Onboarding } from './components/Onboarding'
@@ -136,6 +137,8 @@ export default function App() {
           ⚠️ {error}
         </p>
       )}
+
+      <GroupNews key={`news-${me.id}`} exams={data.exams} members={membersById} meId={me.id} />
 
       <HowDidItGo
         exams={data.exams.filter((e) => e.member_id === me.id)}
