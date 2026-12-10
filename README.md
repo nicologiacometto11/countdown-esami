@@ -12,7 +12,7 @@ React + Vite + TypeScript, dati condivisi su **Supabase** (Postgres + realtime).
 - ❓ "Com'è andata?" per gli esami con la data passata: passato, non passato o spostato
 - ✏️ Modifica i tuoi esami (materia, data, CFU, scritto/orale, voto)
 - 📊 Barra dei CFU verso la laurea
-- 📱 Si aggiunge alla schermata Home e si apre come un'app
+- 📱 Si aggiunge alla schermata Home e si apre come un'app (su iPhone un avviso spiega come)
 - 📅 I tuoi esami nel calendario del telefono, con un promemoria il giorno prima alle 18
 - 📝 Per ogni esame puoi scegliere scritto, orale o entrambi
 - 🔎 Filtro per persona, esami passati nascosti di default

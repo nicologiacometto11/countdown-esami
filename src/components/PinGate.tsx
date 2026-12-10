@@ -63,8 +63,11 @@ export function PinGate({ member, remembered, hasPin, enterPin, onEnter, onCance
     <input
       aria-label={label}
       placeholder={label}
-      type="password"
+      // Non type="password": iOS proporrebbe una "password sicura". I pallini li fa il CSS.
+      type="text"
+      className="pin"
       inputMode="numeric"
+      pattern="[0-9]*"
       autoComplete="off"
       autoFocus={autoFocus}
       maxLength={4}
