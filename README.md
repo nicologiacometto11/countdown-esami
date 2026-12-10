@@ -19,7 +19,7 @@ React + Vite + TypeScript, dati condivisi su **Supabase** (Postgres + realtime).
 - 🔎 Filtro per persona, esami passati nascosti di default
 - ✅ Segna un esame come passato (con CFU e voto), oppure eliminalo (solo i tuoi)
 - 🎓 Media dei voti pesata sui CFU in classifica (30L vale 30; le idoneità non contano). I CFU di ognuno si vedono solo nella sua barra
-- 🔥 "Hai studiato oggi?" → 30 min / 1h / 2h / 3h o minuti a mano
+- 🔥 "Hai studiato oggi?" → 30 min / 1h / 2h / 3h o minuti a mano (massimo 18 ore al giorno)
 - ⏪ Dimenticato di segnarlo? Puoi recuperare (o correggere) il giorno prima
 - 🏆 Classifica: streak, record, ore negli ultimi 7 giorni, prossimo esame di ognuno
 - ⚡ Aggiornamenti in tempo reale tra i telefoni di tutti
@@ -89,4 +89,5 @@ src/
 supabase/schema.sql     tabelle e permessi
 supabase/pin.sql        PIN a 4 cifre
 supabase/voti.sql       CFU e voti
+supabase/limite.sql     (facoltativo) massimo 18 ore anche nel database
 ```

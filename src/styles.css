@@ -347,3 +347,5 @@ button, input, select { touch-action: manipulation; }
   background: color-mix(in srgb, var(--c) 16%, var(--card)); border: 1px solid color-mix(in srgb, var(--c) 40%, transparent); animation: pop .25s ease-out; }
 .news span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
 .news button { width: 36px; height: 36px; flex-shrink: 0; color: var(--muted); }
+
+.custom-min { flex-wrap: wrap; align-items: center; }

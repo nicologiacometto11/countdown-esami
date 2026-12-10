@@ -12,6 +12,7 @@ import { StudyToday } from './components/StudyToday'
 import { addDays, bestStreak, computeStreak, countdownLabel, daysUntil, formatDate, toDay } from './lib/dates'
 import { career } from './lib/grades'
 import { getMe, setMe, store } from './lib/store'
+import { capMinutes } from './lib/study'
 import type { Exam, Snapshot } from './lib/types'
 
 type Tab = 'esami' | 'classifica'
@@ -74,7 +75,7 @@ export default function App() {
         days,
         streak: computeStreak(days, today),
         best: bestStreak(days),
-        weekMinutes: mine.filter((l) => l.day >= weekStart && l.day <= today).reduce((s, l) => s + l.minutes, 0),
+        weekMinutes: mine.filter((l) => l.day >= weekStart && l.day <= today).reduce((s, l) => s + capMinutes(l.minutes), 0),
         nextExam: upcoming[0],
         upcomingCount: upcoming.length,
         ...career(data.exams.filter((e) => e.member_id === member.id)),

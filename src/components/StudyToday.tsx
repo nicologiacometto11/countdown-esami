@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { addDays, toDay } from '../lib/dates'
+import { MAX_MINUTES, capMinutes } from '../lib/study'
 import type { Member, StudyLog } from '../lib/types'
 
 interface Props {
@@ -44,7 +45,7 @@ export function StudyToday({ me, logs, streak, onLog, onUnlog }: Props) {
             <p>
               {yesterdayLog ? (
                 <>
-                  Ieri hai studiato <b>{formatMinutes(yesterdayLog.minutes)}</b>
+                  Ieri hai studiato <b>{formatMinutes(capMinutes(yesterdayLog.minutes))}</b>
                 </>
               ) : (
                 'Quanto hai studiato ieri?'
@@ -63,7 +64,7 @@ export function StudyToday({ me, logs, streak, onLog, onUnlog }: Props) {
         ) : todayLog ? (
           <>
             <p>
-              ✅ Oggi hai studiato <b>{formatMinutes(todayLog.minutes)}</b>
+              ✅ Oggi hai studiato <b>{formatMinutes(capMinutes(todayLog.minutes))}</b>
             </p>
             <div className="chips">
               {presets(today, todayLog)}
@@ -93,13 +94,14 @@ export function StudyToday({ me, logs, streak, onLog, onUnlog }: Props) {
 
 function CustomMinutes({ onSubmit }: { onSubmit: (minutes: number) => void }) {
   const [custom, setCustom] = useState('')
+  const tooMuch = Number(custom) > MAX_MINUTES
   return (
     <form
       className="custom-min"
       onSubmit={(e) => {
         e.preventDefault()
         const n = parseInt(custom, 10)
-        if (n > 0) {
+        if (n > 0 && n <= MAX_MINUTES) {
           onSubmit(n)
           setCustom('')
         }
@@ -111,9 +113,10 @@ function CustomMinutes({ onSubmit }: { onSubmit: (minutes: number) => void }) {
         value={custom}
         onChange={(e) => setCustom(e.target.value.replace(/\D/g, ''))}
       />
-      <button className="chip" disabled={!custom}>
+      <button className="chip" disabled={!custom || tooMuch}>
         +
       </button>
+      {tooMuch && <span className="error small">Massimo 18 ore ({MAX_MINUTES} min) al giorno</span>}
     </form>
   )
 }
