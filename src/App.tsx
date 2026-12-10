@@ -198,9 +198,8 @@ export default function App() {
             }}
           />
 
-          <CalendarButton exams={data.exams.filter((e) => e.member_id === me.id)} />
-
           <div className="filters">
+            <div className="filter-chips">
             <button className={`chip ${filter === 'all' ? 'active' : ''}`} onClick={() => setFilter('all')}>
               Tutti
             </button>
@@ -214,6 +213,7 @@ export default function App() {
                 {m.emoji} {m.name}
               </button>
             ))}
+            </div>
             <label className="toggle">
               <input type="checkbox" checked={showPast} onChange={(e) => setShowPast(e.target.checked)} />
               passati
@@ -232,6 +232,8 @@ export default function App() {
               if (confirm(`Eliminare "${e.title}"?`)) run(() => store.deleteExam(e.id))
             }}
           />
+
+          <CalendarButton exams={data.exams.filter((e) => e.member_id === me.id)} />
         </>
       ) : (
         <Leaderboard stats={stats} meId={me.id} />

@@ -248,3 +248,44 @@ footer { text-align: center; margin-top: 10px; }
   .streak-big > div { display: flex; align-items: baseline; gap: 6px; }
   .study-today { gap: 12px; }
 }
+
+/* ---------- Telefono ---------- */
+/* iPhone ingrandisce la pagina se un campo ha il testo sotto i 16px */
+input, select, .custom-min input { font-size: 16px; }
+/* iPhone: senza questo il campo data esce dal bordo o resta schiacciato quando è vuoto */
+input[type='date'] { -webkit-appearance: none; appearance: none; min-width: 0; min-height: 49px; }
+input[type='date']::-webkit-date-and-time-value { text-align: left; }
+
+.filters { flex-wrap: nowrap; }
+.filter-chips { flex: 1; min-width: 0; display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; }
+.filter-chips::-webkit-scrollbar { display: none; }
+.filter-chips .chip { flex-shrink: 0; white-space: nowrap; }
+.toggle { flex-shrink: 0; }
+.calendar { align-self: center; margin-top: 4px; }
+
+@media (max-width: 420px) {
+  .app { padding-inline: 12px; gap: 10px; }
+  .brand { font-size: 1rem; gap: 6px; white-space: nowrap; }
+  .me-btn { padding: 6px 12px 6px 9px; min-width: 0; white-space: nowrap; }
+
+  .card { padding: 14px; }
+  .hero { padding: 14px 18px; }
+  .study-today { gap: 10px; }
+  .study-actions p { margin-bottom: 8px; }
+  .study-actions .chip { padding: 8px 12px; }
+  .custom-min input { padding-block: 6px; }
+  .link { margin-top: 8px; }
+  .progress { padding: 10px 14px; }
+  .progress-head { margin-bottom: 7px; }
+
+  .add-buttons { flex-wrap: nowrap; gap: 6px; }
+  .add-buttons button { font-size: .88rem; padding-inline: 10px; }
+
+  /* Icone in colonna: il nome della materia ha tutta la larghezza */
+  .exam { gap: 10px; padding: 10px 6px 10px 10px; flex-wrap: wrap; }
+  .countdown { width: 50px; height: 56px; }
+  .exam-actions { flex-direction: column; }
+  .icon { width: 32px; height: 28px; }
+}
+/* Il campo "Nuova data" su una riga intera: accanto ai pulsanti veniva tagliato */
+.how .result-form input[type=date] { flex-basis: 100%; }

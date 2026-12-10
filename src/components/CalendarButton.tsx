@@ -18,7 +18,7 @@ export function CalendarButton({ exams }: { exams: Exam[] }) {
   }
 
   return (
-    <button className="chip" onClick={download}>
+    <button className="chip calendar" onClick={download}>
       📅 Metti i miei esami nel calendario
     </button>
   )
