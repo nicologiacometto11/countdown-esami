@@ -289,3 +289,20 @@ input[type='date']::-webkit-date-and-time-value { text-align: left; }
 }
 /* Il campo "Nuova data" su una riga intera: accanto ai pulsanti veniva tagliato */
 .how .result-form input[type=date] { flex-basis: 100%; }
+
+/* ---------- Ingresso e PIN più grandi ---------- */
+.onboarding { grid-template-columns: minmax(0, 460px); justify-content: center; align-content: center; }
+.onboarding-card { max-width: none; }
+.big-emoji { font-size: 4.6rem; }
+.onboarding h1 { font-size: 2.2rem; }
+.onboarding p { font-size: 1.1rem; }
+.onboarding .new-member { gap: 14px; }
+.onboarding input { font-size: 19px; padding: 17px 18px; border-radius: 16px; }
+.onboarding .primary { font-size: 1.15rem; padding: 17px; border-radius: 16px; }
+.onboarding .pick { font-size: 1.15rem; padding: 22px 8px; }
+.pick-emoji { font-size: 3rem; }
+.swatches { gap: 8px; }
+.swatch-emoji { font-size: 1.9rem; }
+.swatch-color { width: 34px; height: 34px; }
+.onboarding input[type='password'] { font-size: 30px; text-align: center; letter-spacing: .5em; padding-block: 14px; }
+.onboarding input[type='password']::placeholder { font-size: 18px; letter-spacing: normal; }
