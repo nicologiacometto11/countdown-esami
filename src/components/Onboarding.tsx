@@ -1,8 +1,17 @@
 import { useState } from 'react'
 import type { Member } from '../lib/types'
 
-const EMOJIS = ['🦊', '🐼', '🐸', '🦁', '🐙', '🦄', '🐧', '🐯', '🐨', '🦉', '🐻', '🐝']
-const COLORS = ['#7c9cff', '#ff7c9c', '#5fd3a5', '#ffb86b', '#c58bff', '#4fd1e8', '#f6e05e', '#ff8f6b']
+export const EMOJIS = ['🦊', '🐼', '🐸', '🦁', '🐙', '🦄', '🐧', '🐯', '🐨', '🦉', '🐻', '🐝', '🐶', '🐱', '🐵', '🐰', '🐢', '🦖', '🐳', '🦋']
+export const COLORS = [
+  '#7c9cff', '#ff7c9c', '#5fd3a5', '#ffb86b', '#c58bff', '#4fd1e8', '#f6e05e', '#ff8f6b',
+  '#a3e635', '#f472d0', '#2dd4bf', '#ef6461', '#93c5fd', '#d4a373', '#b4b8c5', '#8b7cf6',
+]
+
+/** La scelta dell'utente se è libera, altrimenti la prima libera. Finite tutte, si può ripetere. */
+function available(options: string[], taken: string[], wanted: string) {
+  const used = new Set(options.every((o) => taken.includes(o)) ? [] : taken)
+  return { used, value: wanted && !used.has(wanted) ? wanted : options.find((o) => !used.has(o))! }
+}
 
 interface Props {
   members: Member[]
@@ -12,8 +21,10 @@ interface Props {
 
 export function Onboarding({ members, onPick, onCreate }: Props) {
   const [name, setName] = useState('')
-  const [emoji, setEmoji] = useState(EMOJIS[members.length % EMOJIS.length])
-  const [color, setColor] = useState(COLORS[members.length % COLORS.length])
+  const [wantedEmoji, setEmoji] = useState('')
+  const [wantedColor, setColor] = useState('')
+  const { used: usedEmojis, value: emoji } = available(EMOJIS, members.map((m) => m.emoji), wantedEmoji)
+  const { used: usedColors, value: color } = available(COLORS, members.map((m) => m.color), wantedColor)
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
 
@@ -68,6 +79,7 @@ export function Onboarding({ members, onPick, onCreate }: Props) {
                 type="button"
                 key={em}
                 className={`swatch-emoji ${em === emoji ? 'active' : ''}`}
+                disabled={usedEmojis.has(em)}
                 onClick={() => setEmoji(em)}
               >
                 {em}
@@ -82,6 +94,7 @@ export function Onboarding({ members, onPick, onCreate }: Props) {
                 aria-label={`Colore ${c}`}
                 className={`swatch-color ${c === color ? 'active' : ''}`}
                 style={{ background: c }}
+                disabled={usedColors.has(c)}
                 onClick={() => setColor(c)}
               />
             ))}

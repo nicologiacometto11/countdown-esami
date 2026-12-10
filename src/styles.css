@@ -338,3 +338,7 @@ button, input, select { touch-action: manipulation; }
 .install ol { margin: 10px 0; padding-left: 20px; line-height: 1.7; }
 .install p { margin: 0 0 12px; }
 .install svg { width: 18px; height: 18px; vertical-align: -3px; }
+
+/* Emoji e colori già presi */
+.swatch-emoji:disabled { opacity: .2; filter: grayscale(1); }
+.swatch-color:disabled { opacity: .18; }
