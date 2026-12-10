@@ -1,0 +1,76 @@
+# 📚 Countdown Esami
+
+Web app per il gruppo: ognuno inserisce i propri esami e si vede **chi ha cosa e quando**, con i **giorni mancanti** e una **streak di studio** (giorni di fila in cui hai studiato), più una classifica.
+
+React + Vite + TypeScript, dati condivisi su **Supabase** (Postgres + realtime).
+
+## Funzionalità
+
+- 👤 Nessun login: scegli il tuo nome (o aggiungiti) e il dispositivo se lo ricorda
+- 🗓️ Esami di tutti, raggruppati per mese, colorati per urgenza (rosso ≤ 3 giorni, giallo ≤ 10)
+- 🔎 Filtro per persona, esami passati nascosti di default
+- ✅ Segna un esame come passato, oppure eliminalo (solo i tuoi)
+- 🔥 "Hai studiato oggi?" → 30 min / 1h / 2h / 3h o minuti a mano
+- 🏆 Classifica: streak, record, ore negli ultimi 7 giorni, prossimo esame di ognuno
+- ⚡ Aggiornamenti in tempo reale tra i telefoni di tutti
+
+La streak non si azzera a mezzanotte: se ieri hai studiato e oggi non ancora, vale fino a fine giornata.
+
+## Avvio in locale
+
+```bash
+npm install
+npm run dev
+```
+
+Senza configurazione parte in **modalità demo** (dati salvati solo nel browser), utile per provarla.
+
+## Collegare Supabase (per condividere i dati col gruppo)
+
+1. Crea un progetto gratuito su [supabase.com](https://supabase.com)
+2. **SQL Editor** → incolla il contenuto di [`supabase/schema.sql`](supabase/schema.sql) → **Run**
+3. **Project Settings → API**: copia *Project URL* e *anon public key*
+4. Copia `.env.example` in `.env` e incollali:
+   ```
+   VITE_SUPABASE_URL=https://xxxx.supabase.co
+   VITE_SUPABASE_ANON_KEY=eyJ...
+   ```
+5. `npm run dev` → il badge "demo" sparisce
+
+> ⚠️ Non c'è login: chiunque abbia il link dell'app può leggere e scrivere. Va bene tra amici, non metterci dati sensibili.
+
+## Pubblicarla online (GitHub Pages)
+
+È tutto automatico con le GitHub Actions in `.github/workflows/`:
+
+- **deploy.yml**: a ogni push su `main` compila l'app e la pubblica su
+  `https://<utente>.github.io/countdown-esami/`
+- **keep-alive.yml**: ogni 3 giorni fa una lettura su Supabase, così il progetto gratuito non va in pausa
+
+Configurazione (una volta sola):
+
+1. Repo → **Settings → Pages** → Source: **GitHub Actions**
+2. Repo → **Settings → Secrets and variables → Actions** → **New repository secret**:
+   - `VITE_SUPABASE_URL`
+   - `VITE_SUPABASE_ANON_KEY`
+3. **Actions → Pubblica su GitHub Pages → Run workflow** (o fai un push)
+
+> GitHub disattiva le Action programmate dopo 60 giorni senza commit nel repo e manda una mail: in quel caso basta riattivare "Tieni sveglio Supabase" dalla tab Actions.
+
+## Struttura
+
+```
+src/
+  App.tsx               schermata principale e logica
+  components/
+    Onboarding.tsx      "chi sei?"
+    StudyToday.tsx      check-in di studio + streak
+    ExamForm.tsx        nuovo esame
+    ExamList.tsx        lista esami con countdown
+    Leaderboard.tsx     classifica
+  lib/
+    store.ts            dati: Supabase oppure demo (localStorage)
+    dates.ts            countdown e calcolo streak
+    types.ts
+supabase/schema.sql     tabelle e permessi
+```

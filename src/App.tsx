@@ -1,0 +1,223 @@
+import { useCallback, useEffect, useMemo, useState } from 'react'
+import { ExamForm } from './components/ExamForm'
+import { ExamList } from './components/ExamList'
+import { Leaderboard, type MemberStats } from './components/Leaderboard'
+import { Onboarding } from './components/Onboarding'
+import { StudyToday } from './components/StudyToday'
+import { addDays, bestStreak, computeStreak, countdownLabel, daysUntil, formatDate, toDay } from './lib/dates'
+import { getMe, setMe, store } from './lib/store'
+import type { Exam, Snapshot } from './lib/types'
+
+type Tab = 'esami' | 'classifica'
+
+export default function App() {
+  const [data, setData] = useState<Snapshot | null>(null)
+  const [meId, setMeId] = useState<string | null>(getMe())
+  const [tab, setTab] = useState<Tab>('esami')
+  const [filter, setFilter] = useState<string>('all')
+  const [showPast, setShowPast] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+
+  const refresh = useCallback(async () => {
+    try {
+      setData(await store.load())
+      setError(null)
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Errore di connessione')
+    }
+  }, [])
+
+  useEffect(() => {
+    refresh()
+    return store.subscribe(refresh)
+  }, [refresh])
+
+  const run = async (fn: () => Promise<unknown>) => {
+    try {
+      await fn()
+      await refresh()
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Qualcosa è andato storto')
+    }
+  }
+
+  const membersById = useMemo(
+    () => new Map((data?.members ?? []).map((m) => [m.id, m] as const)),
+    [data],
+  )
+  const me = meId ? membersById.get(meId) : undefined
+
+  const stats: MemberStats[] = useMemo(() => {
+    if (!data) return []
+    const today = toDay()
+    const weekStart = addDays(today, -6)
+    return data.members.map((member) => {
+      const mine = data.logs.filter((l) => l.member_id === member.id)
+      const days = new Set(mine.filter((l) => l.minutes > 0).map((l) => l.day))
+      const upcoming = data.exams.filter(
+        (e) => e.member_id === member.id && !e.done && daysUntil(e.date, today) >= 0,
+      )
+      return {
+        member,
+        days,
+        streak: computeStreak(days, today),
+        best: bestStreak(days),
+        weekMinutes: mine.filter((l) => l.day >= weekStart && l.day <= today).reduce((s, l) => s + l.minutes, 0),
+        nextExam: upcoming[0],
+        upcomingCount: upcoming.length,
+      }
+    })
+  }, [data])
+
+  if (!data) {
+    return (
+      <div className="loading">
+        {error ? <p className="error">⚠️ {error}</p> : <p className="muted">Caricamento…</p>}
+      </div>
+    )
+  }
+
+  if (!me) {
+    return (
+      <Onboarding
+        members={data.members}
+        onPick={(id) => {
+          setMe(id)
+          setMeId(id)
+        }}
+        onCreate={async (m) => {
+          const created = await store.addMember(m)
+          setMe(created.id)
+          setMeId(created.id)
+          await refresh()
+        }}
+      />
+    )
+  }
+
+  const myStats = stats.find((s) => s.member.id === me.id)
+  const myNext = myStats?.nextExam
+  const filtered: Exam[] =
+    filter === 'all' ? data.exams : data.exams.filter((e) => e.member_id === filter)
+
+  return (
+    <div className="app" style={{ '--me': me.color } as React.CSSProperties}>
+      <header className="top">
+        <div className="brand">
+          📚 <span>Countdown Esami</span>
+          {store.mode === 'demo' && (
+            <span className="badge" title="Dati salvati solo su questo browser. Configura Supabase per condividerli.">
+              demo
+            </span>
+          )}
+        </div>
+        <button
+          className="me-btn"
+          title="Cambia persona"
+          onClick={() => {
+            setMe(null)
+            setMeId(null)
+          }}
+        >
+          <span>{me.emoji}</span> {me.name}
+        </button>
+      </header>
+
+      {error && (
+        <p className="error banner" onClick={() => setError(null)}>
+          ⚠️ {error}
+        </p>
+      )}
+
+      <section className="hero card">
+        {myNext ? (
+          <>
+            <div className="muted small">Il tuo prossimo esame</div>
+            <div className="hero-title">{myNext.title}</div>
+            <div className="hero-count">
+              {daysUntil(myNext.date) > 1 ? (
+                <>
+                  <b>{daysUntil(myNext.date)}</b> giorni
+                </>
+              ) : (
+                <b>{countdownLabel(daysUntil(myNext.date))}</b>
+              )}
+              <span className="muted"> · {formatDate(myNext.date)}</span>
+            </div>
+          </>
+        ) : (
+          <>
+            <div className="hero-title">Nessun esame in vista 🎉</div>
+            <div className="muted">Aggiungine uno qui sotto quando hai le date.</div>
+          </>
+        )}
+      </section>
+
+      <StudyToday
+        me={me}
+        logs={data.logs}
+        streak={myStats?.streak ?? 0}
+        onLog={(min) => run(() => store.logStudy(me.id, toDay(), min))}
+        onUnlog={() => run(() => store.unlogStudy(me.id, toDay()))}
+      />
+
+      <nav className="tabs">
+        <button className={tab === 'esami' ? 'active' : ''} onClick={() => setTab('esami')}>
+          🗓️ Esami
+        </button>
+        <button className={tab === 'classifica' ? 'active' : ''} onClick={() => setTab('classifica')}>
+          🔥 Classifica
+        </button>
+      </nav>
+
+      {tab === 'esami' ? (
+        <>
+          <ExamForm
+            onAdd={(title, date, notes) =>
+              run(() => store.addExam({ member_id: me.id, title, date, notes: notes || null }))
+            }
+          />
+
+          <div className="filters">
+            <button className={`chip ${filter === 'all' ? 'active' : ''}`} onClick={() => setFilter('all')}>
+              Tutti
+            </button>
+            {data.members.map((m) => (
+              <button
+                key={m.id}
+                className={`chip ${filter === m.id ? 'active' : ''}`}
+                style={{ '--c': m.color } as React.CSSProperties}
+                onClick={() => setFilter(m.id)}
+              >
+                {m.emoji} {m.name}
+              </button>
+            ))}
+            <label className="toggle">
+              <input type="checkbox" checked={showPast} onChange={(e) => setShowPast(e.target.checked)} />
+              passati
+            </label>
+          </div>
+
+          <ExamList
+            exams={filtered}
+            members={membersById}
+            meId={me.id}
+            showPast={showPast}
+            onToggleDone={(e) => run(() => store.setExamDone(e.id, !e.done))}
+            onDelete={(e) => {
+              if (confirm(`Eliminare "${e.title}"?`)) run(() => store.deleteExam(e.id))
+            }}
+          />
+        </>
+      ) : (
+        <Leaderboard stats={stats} meId={me.id} />
+      )}
+
+      <footer className="muted tiny">
+        {store.mode === 'demo'
+          ? 'Modalità demo: i dati restano su questo dispositivo.'
+          : 'Dati condivisi con il gruppo · si aggiornano da soli'}
+      </footer>
+    </div>
+  )
+}
