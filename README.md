@@ -17,7 +17,7 @@ React + Vite + TypeScript, dati condivisi su **Supabase** (Postgres + realtime).
 - 📝 Per ogni esame puoi scegliere scritto, orale o entrambi
 - 🔎 Filtro per persona, esami passati nascosti di default
 - ✅ Segna un esame come passato (con CFU e voto), oppure eliminalo (solo i tuoi)
-- 🎓 Media dei voti pesata sui CFU in classifica (30L vale 30; le idoneità contano solo nei CFU)
+- 🎓 Media dei voti pesata sui CFU in classifica (30L vale 30; le idoneità non contano). I CFU di ognuno si vedono solo nella sua barra
 - 🔥 "Hai studiato oggi?" → 30 min / 1h / 2h / 3h o minuti a mano
 - ⏪ Dimenticato di segnarlo? Puoi recuperare (o correggere) il giorno prima
 - 🏆 Classifica: streak, record, ore negli ultimi 7 giorni, prossimo esame di ognuno

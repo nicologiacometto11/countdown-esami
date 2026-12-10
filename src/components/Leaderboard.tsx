@@ -54,10 +54,9 @@ export function Leaderboard({ stats, meId }: Props) {
                 : 'Nessun esame in programma'}
               {s.upcomingCount > 1 && ` (+${s.upcomingCount - 1})`}
             </div>
-            {s.cfu > 0 && (
+            {s.average !== null && (
               <div className="small">
-                🎓 {s.average !== null && <>media <b>{formatAverage(s.average)}</b> · </>}
-                {s.cfu} CFU
+                🎓 media <b>{formatAverage(s.average)}</b>
               </div>
             )}
           </div>
