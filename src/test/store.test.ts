@@ -46,3 +46,16 @@ describe('supabaseStore.addMember', () => {
     )
   })
 })
+
+describe('supabaseStore PIN', () => {
+  const missing = () =>
+    supabaseStore(
+      createClient('http://fake.local', 'key', {
+        global: { fetch: async () => Response.json({ code: 'PGRST202', message: 'not found' }, { status: 404 }) },
+      }),
+    )
+
+  it('senza pin.sql sul database il PIN risulta non disponibile', async () => {
+    expect(await missing().hasPin('m1')).toBeNull()
+  })
+})

@@ -1,10 +1,16 @@
 import { createClient, type SupabaseClient } from '@supabase/supabase-js'
 import type { Exam, Member, Snapshot, StudyLog } from './types'
 
+export type PinResult = 'ok' | 'wrong' | 'locked'
+
 export interface Store {
   mode: 'supabase' | 'demo'
   load(): Promise<Snapshot>
   addMember(m: Omit<Member, 'id'>): Promise<Member>
+  /** null = PIN non disponibile (supabase/pin.sql non ancora eseguito) */
+  hasPin(memberId: string): Promise<boolean | null>
+  /** Controlla il PIN; se il profilo non ne ha ancora uno, salva questo */
+  enterPin(memberId: string, pin: string): Promise<PinResult>
   addExam(e: Omit<Exam, 'id' | 'done'>): Promise<void>
   setExamDone(id: string, done: boolean): Promise<void>
   deleteExam(id: string): Promise<void>
@@ -57,6 +63,15 @@ export function supabaseStore(client: SupabaseClient): Store {
       // 23505 = violazione di unicità in Postgres: qui l'unico campo unico è il nome
       if (res.error?.code === '23505') throw new Error('Esiste già qualcuno con questo nome')
       return check(res) as Member
+    },
+    async hasPin(memberId) {
+      const res = await client.rpc('has_pin', { p_member: memberId })
+      // PGRST202 = la funzione non esiste ancora sul database
+      if (res.error?.code === 'PGRST202') return null
+      return check(res) as boolean
+    },
+    async enterPin(memberId, pin) {
+      return check(await client.rpc('enter_with_pin', { p_member: memberId, p_pin: pin })) as PinResult
     },
     async addExam(e) {
       check(await client.from('exams').insert(e))
@@ -135,6 +150,15 @@ function demoStore(): Store {
       s.members.push(member)
       write(s)
       return member
+    },
+    // In demo i dati sono solo su questo browser: il PIN è salvato così com'è
+    async hasPin(memberId) {
+      return localStorage.getItem(`${KEY}:pin:${memberId}`) !== null
+    },
+    async enterPin(memberId, pin) {
+      const saved = localStorage.getItem(`${KEY}:pin:${memberId}`)
+      if (saved === null) localStorage.setItem(`${KEY}:pin:${memberId}`, pin)
+      return saved === null || saved === pin ? 'ok' : 'wrong'
     },
     async addExam(e) {
       const s = read()

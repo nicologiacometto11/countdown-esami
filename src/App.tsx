@@ -3,6 +3,7 @@ import { ExamForm } from './components/ExamForm'
 import { ExamList } from './components/ExamList'
 import { Leaderboard, type MemberStats } from './components/Leaderboard'
 import { Onboarding } from './components/Onboarding'
+import { PinGate } from './components/PinGate'
 import { StudyToday } from './components/StudyToday'
 import { addDays, bestStreak, computeStreak, countdownLabel, daysUntil, formatDate, toDay } from './lib/dates'
 import { getMe, setMe, store } from './lib/store'
@@ -10,9 +11,15 @@ import type { Exam, Snapshot } from './lib/types'
 
 type Tab = 'esami' | 'classifica'
 
+// Fuori dal componente: devono restare le stesse funzioni a ogni render
+const hasPin = (id: string) => store.hasPin(id)
+const enterPin = (id: string, pin: string) => store.enterPin(id, pin)
+
 export default function App() {
   const [data, setData] = useState<Snapshot | null>(null)
   const [meId, setMeId] = useState<string | null>(getMe())
+  // Profilo scelto ma in attesa del PIN
+  const [pickedId, setPickedId] = useState<string | null>(null)
   const [tab, setTab] = useState<Tab>('esami')
   const [filter, setFilter] = useState<string>('all')
   const [showPast, setShowPast] = useState(false)
@@ -45,7 +52,7 @@ export default function App() {
     () => new Map((data?.members ?? []).map((m) => [m.id, m] as const)),
     [data],
   )
-  const me = meId ? membersById.get(meId) : undefined
+  const me = membersById.get(pickedId ?? meId ?? '')
 
   const stats: MemberStats[] = useMemo(() => {
     if (!data) return []
@@ -81,15 +88,11 @@ export default function App() {
     return (
       <Onboarding
         members={data.members}
-        onPick={(id) => {
-          setMe(id)
-          setMeId(id)
-        }}
+        onPick={setPickedId}
         onCreate={async (m) => {
           const created = await store.addMember(m)
-          setMe(created.id)
-          setMeId(created.id)
           await refresh()
+          setPickedId(created.id)
         }}
       />
     )
@@ -100,7 +103,7 @@ export default function App() {
   const filtered: Exam[] =
     filter === 'all' ? data.exams : data.exams.filter((e) => e.member_id === filter)
 
-  return (
+  const app = (
     <div className="app" style={{ '--me': me.color } as React.CSSProperties}>
       <header className="top">
         <div className="brand">
@@ -219,5 +222,27 @@ export default function App() {
           : 'Dati condivisi con il gruppo · si aggiornano da soli'}
       </footer>
     </div>
+  )
+
+  return (
+    <PinGate
+      key={me.id}
+      member={me}
+      remembered={pickedId === null}
+      hasPin={hasPin}
+      enterPin={enterPin}
+      onEnter={() => {
+        setMe(me.id)
+        setMeId(me.id)
+        setPickedId(null)
+      }}
+      onCancel={() => {
+        setMe(null)
+        setMeId(null)
+        setPickedId(null)
+      }}
+    >
+      {app}
+    </PinGate>
   )
 }
