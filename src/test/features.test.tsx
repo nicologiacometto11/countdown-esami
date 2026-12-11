@@ -89,11 +89,14 @@ describe('barra dei CFU', () => {
   it('parte da 180 e ricorda il totale scelto', () => {
     const { unmount } = render(<CfuProgress cfu={96} />)
     expect(screen.getByRole('progressbar').getAttribute('aria-valuemax')).toBe('180')
+    expect(screen.queryByLabelText('CFU totali del corso')).toBeNull() // solo una linea, senza campi
+    fireEvent.click(screen.getByRole('button', { name: /96 \/ 180 CFU/ }))
     type('CFU totali del corso', '120')
+    fireEvent.blur(screen.getByLabelText('CFU totali del corso'))
     unmount()
     render(<CfuProgress cfu={96} />)
     expect(screen.getByRole('progressbar').getAttribute('aria-valuemax')).toBe('120')
-    expect(screen.getByText('80%')).toBeTruthy()
+    expect(screen.getByRole('button', { name: '96 / 120 CFU · 80%' })).toBeTruthy()
   })
 })
 

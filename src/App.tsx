@@ -160,16 +160,19 @@ export default function App() {
             </span>
           )}
         </div>
-        <button
-          className="me-btn"
-          title="Cambia persona"
-          onClick={() => {
-            setMe(null)
-            setMeId(null)
-          }}
-        >
-          <span>{me.emoji}</span> {me.name}
-        </button>
+        <div className="me">
+          <button
+            className="me-btn"
+            title="Cambia persona"
+            onClick={() => {
+              setMe(null)
+              setMeId(null)
+            }}
+          >
+            <span>{me.emoji}</span> {me.name}
+          </button>
+          {data.hasGrades && <CfuProgress key={me.id} cfu={myStats?.cfu ?? 0} />}
+        </div>
       </header>
 
       {error && (
@@ -228,8 +231,6 @@ export default function App() {
         onLog={(day, min) => changeStudy(me.id, day, min)}
         onUnlog={(day) => changeStudy(me.id, day, null)}
       />
-
-      {data.hasGrades && <CfuProgress key={me.id} cfu={myStats?.cfu ?? 0} />}
 
       <nav className="tabs">
         <button className={tab === 'esami' ? 'active' : ''} onClick={() => setTab('esami')}>
