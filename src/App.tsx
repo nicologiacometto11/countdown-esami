@@ -14,6 +14,7 @@ import { PinGate } from './components/PinGate'
 import { StudyPanel } from './components/StudyPanel'
 import { StudyCard } from './components/StudyCard'
 import { useUndo } from './components/UndoBar'
+import { WeekWinner } from './components/WeekWinner'
 import { bestStreak, computeStreak, toDay, weekStart } from './lib/dates'
 import { betPoints, currentAttempt } from './lib/bets'
 import { isUpcoming } from './lib/exams'
@@ -23,7 +24,7 @@ import { readSnapshot, saveSnapshot } from './lib/offline'
 import { examKey } from './lib/studySets'
 import { cleanTitle } from './lib/title'
 import { getMe, setMe, store, type ExamPatch } from './lib/store'
-import { capMinutes } from './lib/study'
+import { capMinutes, lastWeekWinners } from './lib/study'
 import type { Exam, Snapshot, StudySet } from './lib/types'
 
 type Tab = 'oggi' | 'esami' | 'classifica'
@@ -205,6 +206,10 @@ export default function App() {
     if (key && !deleting.includes(set.id)) counts.set(key, (counts.get(key) ?? 0) + 1)
   }
 
+  // Serve almeno un'altra persona, se no non è una gara
+  const winners =
+    data.members.length > 1 ? lastWeekWinners(data.logs, data.members.map((m) => m.id), toDay()) : null
+
   const goTo = (next: Tab) => {
     setTab(next)
     window.scrollTo?.(0, 0)
@@ -269,14 +274,19 @@ export default function App() {
             </>
           }
           study={
-            <StudyCard
-              key={`study-${me.id}`}
-              me={me}
-              logs={data.logs}
-              streak={myStats?.streak ?? 0}
-              onLog={(day, min) => changeStudy(me.id, day, min)}
-              onUnlog={(day) => changeStudy(me.id, day, null)}
-            />
+            <>
+              <StudyCard
+                key={`study-${me.id}`}
+                me={me}
+                logs={data.logs}
+                streak={myStats?.streak ?? 0}
+                onLog={(day, min) => changeStudy(me.id, day, min)}
+                onUnlog={(day) => changeStudy(me.id, day, null)}
+              />
+              {winners && (
+                <WeekWinner winners={winners} members={membersById} meId={me.id} onOpen={() => goTo('classifica')} />
+              )}
+            </>
           }
           progress={
             data.hasGrades && (

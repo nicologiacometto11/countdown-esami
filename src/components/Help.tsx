@@ -79,7 +79,7 @@ const SECTIONS: [title: string, points: string[]][] = [
   [
     '🔥 Studio e serie',
     [
-      '🆕 “▶ Inizia a studiare” fa partire il timer, “■ Ho finito” aggiunge il tempo a oggi. Va avanti anche se chiudi l’app.',
+      '“▶ Inizia a studiare” fa partire il timer, “■ Ho finito” aggiunge il tempo a oggi. Va avanti anche se chiudi l’app.',
       '“Segna a mano”: 30 min, 1h, 2h, 3h (impostano il totale del giorno).',
       'Oppure “Dalle / Alle” e Aggiungi: calcola la durata e la somma a quanto già segnato. Massimo 18 ore al giorno.',
       '“Segna ieri” se te ne sei dimenticato.',
@@ -89,6 +89,7 @@ const SECTIONS: [title: string, points: string[]][] = [
   [
     '🏆 Classifica',
     [
+      '🆕 In “Oggi” vedi chi ha vinto la settimana scorsa (più ore da lunedì a domenica).',
       'Ordinata per serie di giorni, poi per ore studiate nella settimana, che va da lunedì a domenica.',
       'Per ognuno: i giorni di studio, il record, il prossimo esame, la media pesata sui CFU (30L vale 30) e i punti delle scommesse.',
     ],

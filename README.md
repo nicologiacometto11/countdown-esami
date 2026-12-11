@@ -28,6 +28,7 @@ React + Vite + TypeScript, dati condivisi su **Supabase** (Postgres + realtime).
 - 🎓 Media dei voti pesata sui CFU in classifica (30L vale 30; le idoneità non contano). I CFU di ognuno si vedono solo nella sua barra
 - 🔥 "Hai studiato oggi?" → 30 min / 1h / 2h / 3h oppure orario di inizio e fine: la durata la calcola l'app e più sessioni si sommano (massimo 18 ore al giorno)
 - ⏪ Dimenticato di segnarlo? Puoi recuperare (o correggere) il giorno prima
+- 🥇 In "Oggi", chi ha vinto la settimana scorsa
 - 🏆 Classifica: streak, record, giorni e ore della settimana (da lunedì a domenica), prossimo esame di ognuno
 - ❔ Guida a tutte le funzioni: si apre la prima volta e poi dal "?" in alto (`src/components/Help.tsx`, da aggiornare insieme alle funzioni)
 - 🧠 Studia con l'AI, gratis e fai da te: l'app prepara il prompt, tu lo usi nel tuo Claude/ChatGPT col PDF degli appunti e incolli la risposta. Diventa un quiz, delle flashcard (ripasso a scatole di Leitner) o una mappa, visibili a tutti e condivisi tra esami con lo stesso nome; li crea solo chi ha l'esame. L'app non chiama nessuna AI
@@ -68,7 +69,7 @@ Senza configurazione parte in **modalità demo** (dati salvati solo nel browser)
 
 È tutto automatico con le GitHub Actions in `.github/workflows/`:
 
-- **deploy.yml**: a ogni push su `main` compila l'app e la pubblica su
+- **deploy.yml**: a ogni push su `main` esegue i test, compila l'app e (solo se passano) la pubblica su
   `https://<utente>.github.io/countdown-esami/`
 - **keep-alive.yml**: ogni 3 giorni fa una lettura su Supabase, così il progetto gratuito non va in pausa
 

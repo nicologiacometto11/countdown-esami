@@ -603,3 +603,7 @@ button, input, select { touch-action: manipulation; }
 .undo-bar, .install { bottom: calc(78px + env(safe-area-inset-bottom)); }
 .update { bottom: calc(80px + env(safe-area-inset-bottom)); }
 .sheet-back ~ .undo-bar { bottom: calc(12px + env(safe-area-inset-bottom)); }
+
+.winner { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 52px; padding: 12px 16px; text-align: left;
+  border-radius: var(--radius); border: 1px solid color-mix(in srgb, #ffd84d 55%, var(--line)); background: color-mix(in srgb, #ffd84d 12%, var(--card)); font-weight: 700; }
+.winner > span:first-child { font-size: 1.5rem; }
