@@ -38,7 +38,7 @@ describe('guida', () => {
       'PIN', 'Aggiungi un esame', 'Esame già dato', 'Scritto', 'Idoneità', 'Parziale / esonero', 'Modifica', 'Elimina', 'Superato', 'Ripristina',
       'Com’è andata?', 'Non passato', 'Spostato', 'Rifiuto il voto', 'Annulla l’ultimo tentativo', 'consolare', 'Passati',
       'Libretto', 'Dalle', 'Segna ieri', '18 ore', 'lunedì', 'media', 'Scommetti', 'Notizie', 'calendario', 'Annulla',
-      'schermata Home', 'colore e la faccina', 'di nuovo', 'senza rete', 'Aggiorna', 'voti compresi', 'Studia con l’AI', 'Flashcard', 'Mappa',
+      'schermata Home', 'colore e la faccina', 'di nuovo', 'senza rete', 'Aggiorna', 'voti compresi', 'Inizia a studiare', 'Segna a mano', 'Oggi, Esami e Classifica', 'Studia con l’AI', 'Flashcard', 'Mappa',
     ]) {
       expect(text, word).toContain(word)
     }

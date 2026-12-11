@@ -6,6 +6,8 @@ React + Vite + TypeScript, dati condivisi su **Supabase** (Postgres + realtime).
 
 ## Funzionalità
 
+- 🏠 Menu in basso: **Oggi** (prossimo esame, studio, CFU, esami in arrivo, podio), **Esami** (lista completa) e **Classifica**
+- ⏱️ Timer di studio, che va avanti anche ad app chiusa
 - 👤 Scegli il tuo nome (o aggiungiti) con un PIN di 4 cifre; il dispositivo se lo ricorda. Emoji e colore sono unici per persona
 - 🗓️ Esami di tutti, raggruppati per mese, colorati per urgenza (verde da 14 giorni in su, giallo sotto i 14, arancione sotto i 7, rosso pulsante negli ultimi 3), con il colore e la faccina di chi lo dà
 - ➕ "Esame già dato" per inserire subito quelli passati, con CFU e voto
@@ -87,7 +89,9 @@ src/
   App.tsx               schermata principale e logica
   components/
     Onboarding.tsx      "chi sei?"
-    StudyToday.tsx      check-in di studio + streak
+    Home.tsx            la schermata "Oggi"
+    StudyCard.tsx       serie, settimana e timer
+    StudyToday.tsx      check-in di studio a mano
     ExamForm.tsx        nuovo esame
     ExamList.tsx        lista esami con countdown
     Leaderboard.tsx     classifica
@@ -104,3 +108,5 @@ supabase/tentativi-scommesse.sql  voti rifiutati e scommesse
 supabase/studio-ai.sql  materiali di studio e progressi
 supabase/limite.sql     (facoltativo) massimo 18 ore anche nel database
 ```
+
+In [`archivio/home-prima.html`](archivio/home-prima.html) c'è la versione precedente alla home "Oggi", con dati di prova: si apre con un doppio clic.

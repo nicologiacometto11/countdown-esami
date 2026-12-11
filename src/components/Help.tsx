@@ -14,10 +14,18 @@ const seen = () => {
 /** Tutto quello che si può fare. Va aggiornata insieme alle funzioni. */
 const SECTIONS: [title: string, points: string[]][] = [
   [
+    '🏠 Come è fatta l’app 🆕',
+    [
+      'In basso ci sono tre schermate: Oggi, Esami e Classifica.',
+      'Oggi: il tuo prossimo esame col tasto per ripassare, lo studio, i CFU, i prossimi esami del gruppo e il podio.',
+      'Esami: la lista completa, dove aggiungi, modifichi e scommetti.',
+    ],
+  ],
+  [
     '👤 Il tuo profilo',
     [
       'Scegli il tuo nome (o aggiungiti), con un’emoji e un colore solo tuoi, e un PIN di 4 cifre. Il telefono se lo ricorda.',
-      'Per cambiare persona tocca il tuo nome in alto.',
+      'Per cambiare persona tocca la tua faccina in alto.',
       'PIN dimenticato? Chiedi a chi gestisce l’app. Dopo troppi tentativi sbagliati si aspetta 15 minuti.',
     ],
   ],
@@ -26,14 +34,14 @@ const SECTIONS: [title: string, points: string[]][] = [
     [
       '“+ Aggiungi un esame”: materia, data, CFU e se è Scritto, Orale o tutti e due.',
       '“+ Esame già dato”: per quelli passati, con voto e CFU (servono per la media e il libretto).',
-      '🆕 Idoneità ✓: per gli esami senza voto (inglese, laboratori…). Contano nei CFU, non nella media.',
-      '🆕 Parziale / esonero: ha countdown, voto e scommesse ma non dà CFU e non entra in media. I CFU mettili solo sull’esame che chiude la materia.',
+      'Idoneità ✓: per gli esami senza voto (inglese, laboratori…). Contano nei CFU, non nella media.',
+      'Parziale / esonero: ha countdown, voto e scommesse ma non dà CFU e non entra in media. I CFU mettili solo sull’esame che chiude la materia.',
       'I nomi si sistemano da soli: niente emoji né tutto maiuscolo.',
       'Con Modifica ed Elimina cambi i tuoi esami (quelli degli altri non si toccano).',
     ],
   ],
   [
-    '🧠 Studia con l’AI 🆕',
+    '🧠 Studia con l’AI',
     [
       'Sui tuoi esami tocca “Studia con l’AI”: scegli Quiz, Flashcard o Mappa concettuale, copia il prompt, incollalo nel tuo Claude o ChatGPT insieme al PDF degli appunti, poi incolla qui la risposta e tocca Crea. L’app non manda niente a nessuna AI: fai tutto tu, gratis.',
       'Quiz: vedi subito se hai risposto giusto, con la spiegazione; alla fine il punteggio e “Rifai solo gli sbagliati”.',
@@ -46,8 +54,8 @@ const SECTIONS: [title: string, points: string[]][] = [
   [
     '🗓️ La lista e il countdown',
     [
-      'In alto il tuo prossimo esame. Il colore dice quanto manca: verde da 14 giorni in su, giallo sotto i 14, arancione sotto i 7, rosso che pulsa negli ultimi 3.',
-      'Sotto, gli esami di tutti mese per mese, ognuno col colore e la faccina di chi lo dà: tocca una faccina in alto alla lista per vedere solo i suoi.',
+      'In “Oggi” c’è il tuo prossimo esame. Il colore dice quanto manca: verde da 14 giorni in su, giallo sotto i 14, arancione sotto i 7, rosso che pulsa negli ultimi 3.',
+      'In “Esami”, quelli di tutti mese per mese, ognuno col colore e la faccina di chi lo dà: tocca una faccina in alto alla lista per vedere solo i suoi.',
       '“🕘 Passati” mostra solo quelli già fatti, col voto in grande. “In attesa” = data passata ma esito non ancora segnato.',
     ],
   ],
@@ -55,7 +63,7 @@ const SECTIONS: [title: string, points: string[]][] = [
     '✅ Dopo l’esame',
     [
       'Dal giorno dell’esame c’è il tasto Superato: metti CFU e voto. “Rifiuto il voto” ti chiede quando lo ridai.',
-      'Dal giorno dopo, in cima compare “Com’è andata?”: Ho il voto, Non passato o Spostato.',
+      'Dal giorno dopo, in cima a “Oggi” compare “Com’è andata?”: Ho il voto, Non passato o Spostato.',
       'Dopo “Non passato” scegli il nuovo appello oppure salti (resta “data da decidere”). Non avvisa nessuno, a meno che tocchi “Fammi consolare 🍺”.',
       'Resta lo storico dei tentativi. Se hai sbagliato: “Annulla l’ultimo tentativo”. Con Ripristina un esame superato torna da dare.',
     ],
@@ -63,14 +71,15 @@ const SECTIONS: [title: string, points: string[]][] = [
   [
     '🎓 CFU e Libretto',
     [
-      '🆕 La barra in alto mostra a che punto sei con la laurea. Toccala per aprire il Libretto: CFU fatti e mancanti, media ed esami per anno accademico.',
+      'In “Oggi” la barra dei CFU mostra a che punto sei con la laurea. Toccala per aprire il Libretto: CFU fatti e mancanti, media ed esami per anno accademico.',
       'In fondo al Libretto puoi cambiare i CFU totali del corso (di partenza 180).',
     ],
   ],
   [
     '🔥 Studio e serie',
     [
-      'Ogni giorno segna quanto hai studiato: 30 min, 1h, 2h, 3h (impostano il totale del giorno).',
+      '🆕 “▶ Inizia a studiare” fa partire il timer, “■ Ho finito” aggiunge il tempo a oggi. Va avanti anche se chiudi l’app.',
+      '“Segna a mano”: 30 min, 1h, 2h, 3h (impostano il totale del giorno).',
       'Oppure “Dalle / Alle” e Aggiungi: calcola la durata e la somma a quanto già segnato. Massimo 18 ore al giorno.',
       '“Segna ieri” se te ne sei dimenticato.',
       'La serie conta i giorni di fila: se oggi non hai ancora studiato, hai tempo fino a mezzanotte.',
@@ -79,7 +88,7 @@ const SECTIONS: [title: string, points: string[]][] = [
   [
     '🏆 Classifica',
     [
-      '🆕 Ordinata per serie di giorni, poi per ore studiate nella settimana, che va da lunedì a domenica.',
+      'Ordinata per serie di giorni, poi per ore studiate nella settimana, che va da lunedì a domenica.',
       'Per ognuno: i giorni di studio, il record, il prossimo esame, la media pesata sui CFU (30L vale 30) e i punti delle scommesse.',
     ],
   ],
@@ -94,7 +103,7 @@ const SECTIONS: [title: string, points: string[]][] = [
   [
     '🔔 Avvisi e calendario',
     [
-      'Notizie del gruppo in cima: chi ha superato un esame (senza voto), chi vuole essere consolato, come sono finite le tue scommesse. Si chiudono con ✕.',
+      'Notizie del gruppo in cima a “Oggi”: chi ha superato un esame (senza voto), chi vuole essere consolato, come sono finite le tue scommesse. Si chiudono con ✕.',
       '“📅 Metti i miei esami nel calendario” (in fondo alla lista): promemoria il giorno prima alle 18. Se cambi una data, ripremilo.',
       'Hai sbagliato a eliminare o a segnare qualcosa? Hai 5 secondi per toccare “Annulla”.',
     ],
