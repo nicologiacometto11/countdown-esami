@@ -2,6 +2,7 @@ import { useEffect } from 'react'
 import { monthYear } from '../lib/dates'
 import { academicYear, career, formatAverage, formatGrade } from '../lib/grades'
 import type { Exam } from '../lib/types'
+import { useScrollLock } from '../lib/useScrollLock'
 
 interface Props {
   /** i miei esami */
@@ -15,6 +16,7 @@ interface Props {
 }
 
 export function Libretto({ exams, cfu, total, text, onTotal, onClose }: Props) {
+  useScrollLock(true)
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose()
     window.addEventListener('keydown', onKey)

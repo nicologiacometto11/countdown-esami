@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { useScrollLock } from '../lib/useScrollLock'
 
 const KEY = 'countdown-esami:guide-seen'
 
@@ -105,6 +106,7 @@ const SECTIONS: [title: string, points: string[]][] = [
 /** Il "?" in alto; la prima volta la guida si apre da sola. */
 export function Help() {
   const [open, setOpen] = useState(() => !seen())
+  useScrollLock(open)
 
   const close = () => {
     try {
