@@ -143,7 +143,7 @@ export default function App() {
         </p>
       )}
 
-      <GroupNews key={`news-${me.id}`} exams={data.exams} members={membersById} meId={me.id} />
+      <GroupNews key={`news-${me.id}`} exams={data.exams} bets={data.bets} members={membersById} meId={me.id} />
 
       <HowDidItGo
         exams={data.exams.filter((e) => e.member_id === me.id)}

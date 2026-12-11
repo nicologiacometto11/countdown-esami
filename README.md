@@ -16,12 +16,12 @@ React + Vite + TypeScript, dati condivisi su **Supabase** (Postgres + realtime).
 - 📅 I tuoi esami nel calendario del telefono, con un promemoria il giorno prima alle 18
 - 🎉 In cima le notizie del gruppo: chi ha superato un esame negli ultimi 7 giorni (senza voto)
 - 🔁 Voto rifiutato o non passato: resta lo storico dei tentativi. Dopo un "non passato" scegli il nuovo appello o lo lasci con data da decidere. Un tentativo segnato per sbaglio si può annullare. Nessun annuncio al gruppo, a meno di toccare "Fammi consolare"
-- 🔮 Scommesse sul voto degli amici (segrete fino al risultato): 1 punto al più vicino, 3 se indovini
+- 🔮 Scommesse sul voto degli amici (segrete fino al risultato): 1 punto al più vicino, 3 se indovini. In cima all'app ti avvisa se hai vinto
 - 📝 Per ogni esame puoi scegliere scritto, orale o entrambi
 - 🔎 Filtro per persona, esami passati nascosti di default
 - ✅ Segna un esame come passato (con CFU e voto), oppure eliminalo (solo i tuoi)
 - 🎓 Media dei voti pesata sui CFU in classifica (30L vale 30; le idoneità non contano). I CFU di ognuno si vedono solo nella sua barra
-- 🔥 "Hai studiato oggi?" → 30 min / 1h / 2h / 3h o minuti a mano (massimo 18 ore al giorno)
+- 🔥 "Hai studiato oggi?" → 30 min / 1h / 2h / 3h oppure orario di inizio e fine: la durata la calcola l'app e più sessioni si sommano (massimo 18 ore al giorno)
 - ⏪ Dimenticato di segnarlo? Puoi recuperare (o correggere) il giorno prima
 - 🏆 Classifica: streak, record, ore negli ultimi 7 giorni, prossimo esame di ognuno
 - ⚡ Aggiornamenti in tempo reale tra i telefoni di tutti

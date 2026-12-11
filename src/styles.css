@@ -357,3 +357,9 @@ button, input, select { touch-action: manipulation; }
 .result-form p { flex-basis: 100%; margin: 0; }
 
 .undo-attempt { align-self: flex-start; padding: 6px 0; color: var(--text); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+
+/* Dalle / Alle */
+.time-range { flex-basis: 100%; display: flex; flex-wrap: wrap; align-items: flex-end; gap: 8px; margin-top: 4px; }
+.time-range label { display: flex; flex-direction: column; gap: 3px; font-size: .75rem; font-weight: 700; color: var(--muted); }
+.time-range input { -webkit-appearance: none; appearance: none; width: 104px; min-width: 0; min-height: 40px; padding: 8px 10px; border-radius: 12px; }
+.time-range input::-webkit-date-and-time-value { text-align: left; }

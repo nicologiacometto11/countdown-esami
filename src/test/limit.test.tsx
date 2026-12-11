@@ -10,21 +10,22 @@ import { MAX_MINUTES, capMinutes } from '../lib/study'
 afterEach(cleanup)
 
 const me = { id: 'm1', name: 'Anna', emoji: '🦊', color: '#fff' }
-const enter = (value: string) => {
+const enter = (from: string, to: string) => {
   const onLog = vi.fn(async () => {})
   render(<StudyToday me={me} logs={[]} streak={0} onLog={onLog} onUnlog={async () => {}} />)
-  fireEvent.change(screen.getByPlaceholderText('min'), { target: { value } })
-  fireEvent.click(screen.getByRole('button', { name: '+' }))
+  fireEvent.change(screen.getByLabelText('Dalle'), { target: { value: from } })
+  fireEvent.change(screen.getByLabelText('Alle'), { target: { value: to } })
+  fireEvent.click(screen.getByRole('button', { name: 'Aggiungi' }))
   return onLog
 }
 
 describe('massimo 18 ore al giorno', () => {
   it('accetta esattamente 18 ore', () => {
-    expect(enter('1080')).toHaveBeenCalledWith(toDay(), 1080)
+    expect(enter('05:00', '23:00')).toHaveBeenCalledWith(toDay(), 1080)
   })
   it('oltre non salva e lo spiega', () => {
-    expect(enter('9999')).not.toHaveBeenCalled()
-    expect(screen.getByText('Massimo 18 ore (1080 min) al giorno')).toBeTruthy()
+    expect(enter('05:00', '23:01')).not.toHaveBeenCalled()
+    expect(screen.getByText('Massimo 18 ore al giorno')).toBeTruthy()
   })
   it('i valori esagerati già salvati contano 18 ore', () => {
     expect(MAX_MINUTES).toBe(1080)

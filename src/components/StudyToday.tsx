@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { addDays, toDay } from '../lib/dates'
-import { MAX_MINUTES, capMinutes } from '../lib/study'
+import { MAX_MINUTES, capMinutes, minutesBetween } from '../lib/study'
 import type { Member, StudyLog } from '../lib/types'
 
 interface Props {
@@ -53,7 +53,7 @@ export function StudyToday({ me, logs, streak, onLog, onUnlog }: Props) {
             </p>
             <div className="chips">
               {presets(yesterday, yesterdayLog)}
-              <CustomMinutes onSubmit={(m) => onLog(yesterday, m)} />
+              <TimeRange already={yesterdayLog?.minutes ?? 0} onSubmit={(m) => onLog(yesterday, m)} />
               {yesterdayLog && (
                 <button className="chip ghost" onClick={() => onUnlog(yesterday)}>
                   Togli
@@ -71,6 +71,7 @@ export function StudyToday({ me, logs, streak, onLog, onUnlog }: Props) {
               <button className="chip ghost" onClick={() => onUnlog(today)}>
                 Annulla
               </button>
+              <TimeRange already={todayLog.minutes} onSubmit={(m) => onLog(today, m)} />
             </div>
           </>
         ) : (
@@ -80,7 +81,7 @@ export function StudyToday({ me, logs, streak, onLog, onUnlog }: Props) {
             </p>
             <div className="chips">
               {presets(today, undefined)}
-              <CustomMinutes onSubmit={(m) => onLog(today, m)} />
+              <TimeRange already={0} onSubmit={(m) => onLog(today, m)} />
             </div>
           </>
         )}
@@ -92,31 +93,38 @@ export function StudyToday({ me, logs, streak, onLog, onUnlog }: Props) {
   )
 }
 
-function CustomMinutes({ onSubmit }: { onSubmit: (minutes: number) => void }) {
-  const [custom, setCustom] = useState('')
-  const tooMuch = Number(custom) > MAX_MINUTES
+/** Inizio e fine di una sessione: la durata si somma a quanto già segnato quel giorno. */
+function TimeRange({ already, onSubmit }: { already: number; onSubmit: (total: number) => void }) {
+  const [from, setFrom] = useState('')
+  const [to, setTo] = useState('')
+  const minutes = minutesBetween(from, to)
+  const tooMuch = already + minutes > MAX_MINUTES
+
+  const field = (label: string, value: string, set: (v: string) => void) => (
+    <label>
+      {label}
+      <input type="time" value={value} onChange={(e) => set(e.target.value)} />
+    </label>
+  )
+
   return (
     <form
-      className="custom-min"
+      className="time-range"
       onSubmit={(e) => {
         e.preventDefault()
-        const n = parseInt(custom, 10)
-        if (n > 0 && n <= MAX_MINUTES) {
-          onSubmit(n)
-          setCustom('')
-        }
+        if (!minutes || tooMuch) return
+        onSubmit(already + minutes)
+        setFrom('')
+        setTo('')
       }}
     >
-      <input
-        inputMode="numeric"
-        placeholder="min"
-        value={custom}
-        onChange={(e) => setCustom(e.target.value.replace(/\D/g, ''))}
-      />
-      <button className="chip" disabled={!custom || tooMuch}>
-        +
+      {field('Dalle', from, setFrom)}
+      {field('Alle', to, setTo)}
+      <button className="chip" disabled={!minutes || tooMuch}>
+        Aggiungi
       </button>
-      {tooMuch && <span className="error small">Massimo 18 ore ({MAX_MINUTES} min) al giorno</span>}
+      {minutes > 0 && !tooMuch && <span className="small">= {formatMinutes(minutes)}</span>}
+      {tooMuch && <span className="error small">Massimo 18 ore al giorno</span>}
     </form>
   )
 }

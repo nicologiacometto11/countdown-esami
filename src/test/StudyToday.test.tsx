@@ -32,11 +32,12 @@ describe('StudyToday', () => {
     expect(onLog).toHaveBeenCalledWith(yesterday, 120)
   })
 
-  it('permette di recuperare ieri anche con i minuti a mano', () => {
+  it('permette di recuperare ieri anche con gli orari', () => {
     const { onLog } = setup()
     click('Segna ieri')
-    fireEvent.change(screen.getByPlaceholderText('min'), { target: { value: '45' } })
-    click('+')
+    fireEvent.change(screen.getByLabelText('Dalle'), { target: { value: '10:00' } })
+    fireEvent.change(screen.getByLabelText('Alle'), { target: { value: '10:45' } })
+    click('Aggiungi')
     expect(onLog).toHaveBeenCalledWith(yesterday, 45)
   })
 
