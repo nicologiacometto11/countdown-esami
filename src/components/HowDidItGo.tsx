@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { daysUntil, formatDate, toDay } from '../lib/dates'
-import type { Exam } from '../lib/types'
+import { isUndated } from '../lib/exams'
+import type { Attempt, Exam } from '../lib/types'
 import { ResultForm } from './ResultForm'
 
 interface Props {
@@ -14,20 +15,83 @@ interface Props {
 
 /** Per gli esami con la data passata e ancora da segnare. */
 export function HowDidItGo({ exams, ...actions }: Props) {
+  // Appena segnati "non passato": restano qui finché si risponde a "quando lo riprovi?"
+  const [retrying, setRetrying] = useState<string[]>([])
+
   return (
     <>
       {exams
-        .filter((e) => !e.done && daysUntil(e.date) < 0)
+        .filter((e) => retrying.includes(e.id) || (!e.done && !isUndated(e) && daysUntil(e.date) < 0))
         .map((e) => (
-          <Question key={e.id} exam={e} {...actions} />
+          <Question
+            key={e.id}
+            exam={e}
+            {...actions}
+            onRetry={(on) => setRetrying((ids) => (on ? [...ids, e.id] : ids.filter((id) => id !== e.id)))}
+          />
         ))}
     </>
   )
 }
 
-function Question({ exam, hasGrades, hasAttempts, onUpdate, onDelete }: Omit<Props, 'exams'> & { exam: Exam }) {
+function Question({ exam, hasGrades, hasAttempts, onUpdate, onDelete, onRetry }: Omit<Props, 'exams'> & { exam: Exam; onRetry: (on: boolean) => void }) {
   const [answer, setAnswer] = useState<'passed' | 'moved' | null>(null)
   const [date, setDate] = useState('')
+  // Storico com'era al "non passato" (null = non si è risposto così)
+  const [failed, setFailed] = useState<Attempt[] | null>(null)
+  const [consoled, setConsoled] = useState(false)
+
+  const notPassed = () => {
+    // Senza il database aggiornato non c'è dove salvare il tentativo: si toglie come prima
+    if (!hasAttempts) {
+      if (confirm(`Tolgo "${exam.title}" dalla lista?`)) onDelete(exam)
+      return
+    }
+    if (!confirm(`Segno "${exam.title}" come non passato?`)) return
+    const attempts = [...(exam.attempts ?? []), { date: exam.date, grade: null }]
+    setFailed(attempts)
+    onRetry(true)
+    onUpdate(exam, { attempts })
+  }
+
+  const askComfort = () => {
+    const on = !consoled
+    setConsoled(on)
+    const last = failed!.length - 1
+    onUpdate(exam, { attempts: failed!.map((a, i) => (i === last && on ? { ...a, console: true } : a)) })
+  }
+
+  if (failed) {
+    return (
+      <section className="card how">
+        <div className="exam-title">{exam.title}</div>
+        <form
+          className="result-form"
+          onSubmit={(e) => {
+            e.preventDefault()
+            if (!date) return
+            onUpdate(exam, { date })
+            onRetry(false)
+          }}
+        >
+          <p className="small">Quando lo riprovi?</p>
+          <input aria-label="Quando lo riprovi?" type="date" min={toDay()} value={date} onChange={(e) => setDate(e.target.value)} />
+          <button className="primary" disabled={!date}>
+            Salva
+          </button>
+          <button type="button" className="ghost" onClick={() => onRetry(false)}>
+            Salta
+          </button>
+        </form>
+        <div className="chips">
+          <button type="button" className={`chip ${consoled ? 'active' : ''}`} aria-pressed={consoled} onClick={askComfort}>
+            Fammi consolare 🍺
+          </button>
+          <span className="muted tiny">{consoled ? 'Gli amici lo vedranno' : 'Di suo nessuno viene avvisato'}</span>
+        </div>
+      </section>
+    )
+  }
 
   return (
     <section className="card how">
@@ -42,12 +106,7 @@ function Question({ exam, hasGrades, hasAttempts, onUpdate, onDelete }: Omit<Pro
           >
             {hasAttempts ? 'Ho il voto' : 'Passato'}
           </button>
-          <button
-            className="chip"
-            onClick={() => {
-              if (confirm(`Tolgo "${exam.title}" dalla lista?`)) onDelete(exam)
-            }}
-          >
+          <button className="chip" onClick={notPassed}>
             Non passato
           </button>
           <button className="chip" onClick={() => setAnswer('moved')}>

@@ -22,10 +22,12 @@ export function Bets({ exam, bets, members, meId, onBet }: Props) {
   const last = exam.done ? attempt : attempt - 1
   const result = last >= 0 ? resultOf(exam, last) : null
   const revealed = result !== null ? of(last) : []
+  // Non passato: le scommesse di quel tentativo si chiudono senza vincitori
+  const closed = !exam.done && attempt > 0 && exam.attempts![attempt - 1].grade === null && of(attempt - 1).length > 0
   const name = (b: Bet) => members.get(b.member_id)?.name ?? '?'
 
   const hidden = !exam.done && placed.length > 0
-  if (!(open && !mine) && !hidden && revealed.length === 0) return null
+  if (!(open && !mine) && !hidden && revealed.length === 0 && !closed) return null
 
   return (
     <div className="bets">
@@ -50,6 +52,7 @@ export function Bets({ exam, bets, members, meId, onBet }: Props) {
           {mine && ' sul tuo voto'}
         </span>
       )}
+      {closed && <span className="muted small">🔮 Scommesse chiuse: nessun punto</span>}
       {revealed.length > 0 && (
         <span className="small">
           🔮 {revealed.map((b) => `${name(b)} ${formatGrade(b.grade)}`).join(' · ')} → vince{' '}

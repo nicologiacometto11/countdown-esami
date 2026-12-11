@@ -22,11 +22,22 @@ interface Props {
 export function GroupNews({ exams, members, meId }: Props) {
   const [closed, setClosed] = useState(readClosed)
 
+  const recent = (date: string) => {
+    const n = daysUntil(date)
+    return n <= 0 && n >= -7
+  }
+
   const news = exams
-    .filter((e) => {
-      const n = daysUntil(e.date)
-      return e.done && e.member_id !== meId && n <= 0 && n >= -7 && !closed.includes(e.id)
+    .filter((e) => e.member_id !== meId)
+    .flatMap((e) => {
+      // Un "non passato" compare solo se chi l'ha dato ha chiesto di essere consolato
+      const comfort = e.attempts?.find((a) => a.console && recent(a.date))
+      return [
+        ...(e.done && recent(e.date) ? [{ id: e.id, date: e.date, exam: e, passed: true }] : []),
+        ...(comfort ? [{ id: `${e.id}:${comfort.date}`, date: comfort.date, exam: e, passed: false }] : []),
+      ]
     })
+    .filter((item) => !closed.includes(item.id))
     .sort((a, b) => b.date.localeCompare(a.date))
     .slice(0, 3)
 
@@ -40,14 +51,15 @@ export function GroupNews({ exams, members, meId }: Props) {
 
   return (
     <ul className="news">
-      {news.map((e) => {
+      {news.map(({ id, exam: e, passed }) => {
         const m = members.get(e.member_id)
         return (
-          <li key={e.id} style={{ '--c': m?.color } as React.CSSProperties}>
+          <li key={id} style={{ '--c': m?.color } as React.CSSProperties}>
             <span>
-              {m?.emoji} <b>{m?.name}</b> ha superato <b>{e.title}</b> 🎉
+              {m?.emoji} <b>{m?.name}</b> {passed ? 'ha superato' : 'cerca consolazione dopo'} <b>{e.title}</b>{' '}
+              {passed ? '🎉' : '🍺'}
             </span>
-            <button aria-label="Chiudi" onClick={() => close(e.id)}>
+            <button aria-label="Chiudi" onClick={() => close(id)}>
               ✕
             </button>
           </li>

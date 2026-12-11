@@ -1,4 +1,4 @@
-import { daysUntil } from './dates'
+import { isUpcoming } from './exams'
 import type { Bet, Exam } from './types'
 
 /** Il tentativo in corso: 0 la prima volta, +1 a ogni voto rifiutato. */
@@ -11,7 +11,7 @@ export function resultOf(e: Exam, attempt: number): number | null {
   return attempt === currentAttempt(e) && e.done ? e.grade : null
 }
 
-export const canBet = (e: Exam) => !e.done && daysUntil(e.date) >= 0
+export const canBet = (e: Exam) => isUpcoming(e)
 
 export function winners(bets: Bet[], result: number): Bet[] {
   const best = Math.min(...bets.map((b) => Math.abs(b.grade - result)))

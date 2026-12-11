@@ -9,13 +9,13 @@ React + Vite + TypeScript, dati condivisi su **Supabase** (Postgres + realtime).
 - 👤 Scegli il tuo nome (o aggiungiti) con un PIN di 4 cifre; il dispositivo se lo ricorda. Emoji e colore sono unici per persona
 - 🗓️ Esami di tutti, raggruppati per mese, colorati per urgenza (rosso ≤ 3 giorni, giallo ≤ 10)
 - ➕ "Esame già dato" per inserire subito quelli passati, con CFU e voto
-- ❓ "Com'è andata?" per gli esami con la data passata: passato, non passato o spostato
+- ❓ "Com'è andata?" per gli esami con la data passata: ho il voto, non passato o spostato
 - ✏️ Modifica i tuoi esami (materia, data, CFU, scritto/orale, voto)
 - 📊 Barra dei CFU verso la laurea
 - 📱 Si aggiunge alla schermata Home e si apre come un'app (su iPhone un avviso spiega come)
 - 📅 I tuoi esami nel calendario del telefono, con un promemoria il giorno prima alle 18
 - 🎉 In cima le notizie del gruppo: chi ha superato un esame negli ultimi 7 giorni (senza voto)
-- 🔁 Voto rifiutato: l'esame torna in lista con lo storico dei tentativi
+- 🔁 Voto rifiutato o non passato: resta lo storico dei tentativi. Dopo un "non passato" scegli il nuovo appello o lo lasci con data da decidere. Nessun annuncio al gruppo, a meno di toccare "Fammi consolare"
 - 🔮 Scommesse sul voto degli amici (segrete fino al risultato): 1 punto al più vicino, 3 se indovini
 - 📝 Per ogni esame puoi scegliere scritto, orale o entrambi
 - 🔎 Filtro per persona, esami passati nascosti di default

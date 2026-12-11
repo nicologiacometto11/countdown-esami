@@ -7,7 +7,8 @@ export interface Member {
 
 export interface Attempt {
   date: string
-  grade: number
+  grade: number | null // null = non passato; un numero = voto rifiutato
+  console?: boolean // ha chiesto di essere consolato
 }
 
 export interface Bet {

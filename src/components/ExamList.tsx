@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { countdownLabel, daysUntil, formatDate } from '../lib/dates'
 import { isExamType } from '../lib/examType'
+import { isUndated } from '../lib/exams'
 import { formatGrade } from '../lib/grades'
 import type { ExamPatch } from '../lib/store'
 import type { Bet, Exam, Member } from '../lib/types'
@@ -42,7 +43,7 @@ export function ExamList({ exams, members, meId, showPast, hasGrades, onResult, 
     else setPassing(e.id)
   }
 
-  const visible = exams.filter((e) => showPast || daysUntil(e.date) >= 0)
+  const visible = exams.filter((e) => showPast || isUndated(e) || daysUntil(e.date) >= 0)
 
   if (visible.length === 0) {
     return <p className="empty muted">Nessun esame in arrivo. Beati voi 😎</p>
@@ -50,9 +51,12 @@ export function ExamList({ exams, members, meId, showPast, hasGrades, onResult, 
 
   // Raggruppa per mese
   const groups = new Map<string, Exam[]>()
-  for (const e of visible) {
+  // quelli con la data da decidere in fondo
+  for (const e of [...visible].sort((a, b) => Number(isUndated(a)) - Number(isUndated(b)))) {
     const [y, m] = e.date.split('-').map(Number)
-    const label = new Date(y, m - 1, 1).toLocaleDateString('it-IT', { month: 'long', year: 'numeric' })
+    const label = isUndated(e)
+      ? 'Data da decidere'
+      : new Date(y, m - 1, 1).toLocaleDateString('it-IT', { month: 'long', year: 'numeric' })
     if (!groups.has(label)) groups.set(label, [])
     groups.get(label)!.push(e)
   }
@@ -67,6 +71,7 @@ export function ExamList({ exams, members, meId, showPast, hasGrades, onResult, 
               const m = members.get(e.member_id)
               const n = daysUntil(e.date)
               const mine = e.member_id === meId
+              const undated = isUndated(e)
               if (editing === e.id) {
                 return (
                   <li key={e.id}>
@@ -87,12 +92,12 @@ export function ExamList({ exams, members, meId, showPast, hasGrades, onResult, 
               return (
                 <li
                   key={e.id}
-                  className={`exam ${urgency(n)} ${e.done ? 'done' : ''}`}
+                  className={`exam ${undated ? '' : urgency(n)} ${e.done ? 'done' : ''}`}
                   style={{ '--c': m?.color ?? '#888' } as React.CSSProperties}
                 >
                   <div className="countdown">
-                    <span className="days">{n > 1 ? n : ''}</span>
-                    <span className="label">{n > 1 ? 'giorni' : countdownLabel(n)}</span>
+                    <span className="days">{undated ? '?' : n > 1 ? n : ''}</span>
+                    <span className="label">{undated ? 'data' : n > 1 ? 'giorni' : countdownLabel(n)}</span>
                   </div>
                   <div className="exam-body">
                     <div className="exam-title">{e.title}</div>
@@ -100,7 +105,7 @@ export function ExamList({ exams, members, meId, showPast, hasGrades, onResult, 
                       <span className="who">
                         {m?.emoji} {m?.name ?? '?'}
                       </span>
-                      <span>· {formatDate(e.date)}</span>
+                      <span>· {undated ? 'data da decidere' : formatDate(e.date)}</span>
                       {isExamType(e.notes) && <span>· {e.notes}</span>}
                       {!!e.cfu && <span>· {e.cfu} CFU</span>}
                       {!!e.grade && <span>· voto {formatGrade(e.grade)}</span>}
@@ -109,7 +114,8 @@ export function ExamList({ exams, members, meId, showPast, hasGrades, onResult, 
                       <div className="attempts">
                         {e.attempts.map((a) => (
                           <span key={a.date}>
-                            ✗ {formatGrade(a.grade)} rifiutato · {formatDate(a.date)}
+                            ✗ {a.grade === null ? 'non passato' : `${formatGrade(a.grade)} rifiutato`} ·{' '}
+                            {formatDate(a.date)}
                           </span>
                         ))}
                       </div>
@@ -121,7 +127,7 @@ export function ExamList({ exams, members, meId, showPast, hasGrades, onResult, 
                   {mine && (
                     <div className="exam-actions">
                       {/* Prima del giorno d'esame non c'è niente da segnare */}
-                      {(e.done || n <= 0) && (
+                      {(e.done || (n <= 0 && !undated)) && (
                         <button
                           className="icon"
                           title={e.done ? 'Segna come da fare' : 'Passato! 🎉'}

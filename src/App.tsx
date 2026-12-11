@@ -11,6 +11,7 @@ import { PinGate } from './components/PinGate'
 import { StudyToday } from './components/StudyToday'
 import { addDays, bestStreak, computeStreak, countdownLabel, daysUntil, formatDate, toDay } from './lib/dates'
 import { betPoints, currentAttempt } from './lib/bets'
+import { isUndated, isUpcoming } from './lib/exams'
 import { career } from './lib/grades'
 import { getMe, setMe, store } from './lib/store'
 import { capMinutes } from './lib/study'
@@ -70,7 +71,7 @@ export default function App() {
       const mine = data.logs.filter((l) => l.member_id === member.id)
       const days = new Set(mine.filter((l) => l.minutes > 0).map((l) => l.day))
       const upcoming = data.exams.filter(
-        (e) => e.member_id === member.id && !e.done && daysUntil(e.date, today) >= 0,
+        (e) => e.member_id === member.id && isUpcoming(e, today),
       )
       return {
         member,
@@ -170,8 +171,17 @@ export default function App() {
           </>
         ) : (
           <>
-            <div className="hero-title">Nessun esame in vista 🎉</div>
-            <div className="muted">Aggiungine uno qui sotto quando hai le date.</div>
+            {data.exams.some((e) => e.member_id === me.id && isUndated(e)) ? (
+              <>
+                <div className="hero-title">Nessuna data in programma</div>
+                <div className="muted">Quando esce il nuovo appello, mettilo con Modifica.</div>
+              </>
+            ) : (
+              <>
+                <div className="hero-title">Nessun esame in vista 🎉</div>
+                <div className="muted">Aggiungine uno qui sotto quando hai le date.</div>
+              </>
+            )}
           </>
         )}
       </section>

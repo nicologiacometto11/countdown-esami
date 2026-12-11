@@ -1,10 +1,10 @@
 import { buildCalendar } from '../lib/calendar'
-import { daysUntil } from '../lib/dates'
+import { isUpcoming } from '../lib/exams'
 import type { Exam } from '../lib/types'
 
 /** Scarica i propri esami ancora da dare: il telefono li apre nel calendario. */
 export function CalendarButton({ exams }: { exams: Exam[] }) {
-  const upcoming = exams.filter((e) => !e.done && daysUntil(e.date) >= 0)
+  const upcoming = exams.filter((e) => isUpcoming(e))
   if (upcoming.length === 0) return null
 
   const download = () => {

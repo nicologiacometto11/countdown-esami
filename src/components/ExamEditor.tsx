@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { toDay } from '../lib/dates'
 import { examType, isExamType } from '../lib/examType'
+import { isUndated } from '../lib/exams'
 import type { Exam } from '../lib/types'
 import { CfuInput, GradeSelect, validCfu } from './GradeFields'
 
@@ -19,7 +20,9 @@ interface Props {
 
 export function ExamEditor({ heading, initial, passed, hasGrades, onSave, onCancel }: Props) {
   const [title, setTitle] = useState(initial?.title ?? '')
-  const [date, setDate] = useState(initial?.date ?? (passed ? toDay() : ''))
+  // Data da decidere: il campo parte vuoto e può restarlo
+  const undated = !!initial && isUndated(initial)
+  const [date, setDate] = useState(undated ? '' : (initial?.date ?? (passed ? toDay() : '')))
   const oldType = isExamType(initial?.notes ?? null) ? initial!.notes! : ''
   const [written, setWritten] = useState(oldType.includes('Scritto'))
   const [oral, setOral] = useState(/orale/i.test(oldType))
@@ -28,7 +31,7 @@ export function ExamEditor({ heading, initial, passed, hasGrades, onSave, onCanc
   const [busy, setBusy] = useState(false)
 
   // Un esame nuovo già dato deve avere i CFU; in modifica restano facoltativi
-  const ready = !!title.trim() && !!date && validCfu(cfu, grade) && (!passed || !!initial || !!cfu)
+  const ready = !!title.trim() && (!!date || undated) && validCfu(cfu, grade) && (!passed || !!initial || !!cfu)
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -39,7 +42,7 @@ export function ExamEditor({ heading, initial, passed, hasGrades, onSave, onCanc
       const keep = initial && !isExamType(initial.notes) ? initial.notes : null
       await onSave({
         title: title.trim(),
-        date,
+        date: date || initial!.date,
         notes: examType(written, oral) ?? keep,
         cfu: cfu ? Number(cfu) : null,
         grade: grade ? Number(grade) : null,
@@ -64,7 +67,7 @@ export function ExamEditor({ heading, initial, passed, hasGrades, onSave, onCanc
       <input
         aria-label="Data"
         type="date"
-        min={!passed && !initial ? toDay() : undefined}
+        min={(!passed && !initial) || undated ? toDay() : undefined}
         max={passed ? toDay() : undefined}
         value={date}
         onChange={(e) => setDate(e.target.value)}
