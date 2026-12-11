@@ -1,4 +1,4 @@
-import { addDays, countdownLabel, daysUntil, formatDate, toDay } from '../lib/dates'
+import { addDays, countdownLabel, daysUntil, formatDate, parseDay, toDay } from '../lib/dates'
 import { formatAverage } from '../lib/grades'
 import type { Exam, Member } from '../lib/types'
 import { formatMinutes } from './StudyToday'
@@ -28,13 +28,14 @@ export function Leaderboard({ stats, meId }: Props) {
     (a, b) => b.streak - a.streak || b.weekMinutes - a.weekMinutes || a.member.name.localeCompare(b.member.name),
   )
   const medals = ['🥇', '🥈', '🥉']
+  const initial = (d: string) => 'DLMMGVS'[parseDay(d).getDay()]
 
   return (
     <ul className="board">
       {sorted.map((s, i) => (
         <li
           key={s.member.id}
-          className={`board-row ${s.member.id === meId ? 'me' : ''}`}
+          className={`board-row ${s.member.id === meId ? 'me' : ''} ${last7.some((d) => s.days.has(d)) ? '' : 'idle'}`}
           style={{ '--c': s.member.color } as React.CSSProperties}
         >
           <span className="rank">{s.streak > 0 && i < 3 ? medals[i] : i + 1}</span>
@@ -46,7 +47,10 @@ export function Leaderboard({ stats, meId }: Props) {
             </div>
             <div className="dots" aria-label="Ultimi 7 giorni">
               {last7.map((d) => (
-                <span key={d} className={`dot ${s.days.has(d) ? 'on' : ''}`} title={formatDate(d)} />
+                <span key={d} className={`day ${d === today ? 'today' : ''}`} title={formatDate(d)}>
+                  <span className={`dot ${s.days.has(d) ? 'on' : ''}`} />
+                  {initial(d)}
+                </span>
               ))}
             </div>
             <div className="muted small">

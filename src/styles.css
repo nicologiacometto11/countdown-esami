@@ -422,3 +422,14 @@ button, input, select { touch-action: manipulation; }
 /* Griglia delle puntate: 18…30L */
 .bet-grid { flex-basis: 100%; display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; animation: pop .2s ease-out; }
 .bet-grid .chip { padding: 10px 0; border-radius: 12px; text-align: center; }
+
+/* ---------- Ultimi 7 giorni con le iniziali ---------- */
+.day { display: flex; flex-direction: column; align-items: center; gap: 2px; width: 16px; font-size: .62rem; font-weight: 700; color: var(--muted); }
+.day.today { color: var(--text); font-weight: 900; }
+.dot { width: 16px; height: 16px; border-radius: 5px; position: relative; background: transparent; border: none; }
+/* vuoto: solo un puntino grigio, così i giorni di studio spiccano */
+.dot::after { content: ''; position: absolute; inset: 5px; border-radius: 50%; background: var(--muted); opacity: .4; }
+.dot.on { background: var(--c); }
+.dot.on::after { display: none; }
+/* chi non ha studiato in questi giorni */
+.board-row.idle > * { opacity: .55; }
