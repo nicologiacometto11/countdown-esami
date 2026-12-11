@@ -172,8 +172,9 @@ export function ExamList({ exams, members, meId, showPast, hasGrades, onResult, 
                       </button>
                     </div>
                   )}
-                  {/* Crea solo chi ha l'esame: agli altri il pulsante serve se c'è già qualcosa */}
-                  {onStudy && (mine || materials(e) > 0) && (
+                  {/* Crea solo chi ha l'esame: agli altri il pulsante serve se c'è già qualcosa.
+                      Tra i passati non serve: i materiali restano sugli esami ancora da dare */}
+                  {onStudy && !showPast && (mine || materials(e) > 0) && (
                     <button className="study-btn" onClick={() => onStudy(e)}>
                       🧠 Studia con l’AI
                       {materials(e) > 0 && ` · ${materials(e)} ${materials(e) === 1 ? 'materiale' : 'materiali'}`}
