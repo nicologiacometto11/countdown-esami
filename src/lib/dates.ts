@@ -64,3 +64,12 @@ export function bestStreak(days: Set<string>): number {
   }
   return best
 }
+
+/** Colore di un esame in base ai giorni che mancano. */
+export function urgency(n: number): 'past' | 'hot' | 'close' | 'soon' | 'calm' {
+  if (n < 0) return 'past'
+  if (n <= 3) return 'hot' // rosso che pulsa
+  if (n < 7) return 'close' // arancione
+  if (n < 14) return 'soon' // giallo
+  return 'calm' // verde
+}

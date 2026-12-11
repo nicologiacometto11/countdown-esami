@@ -389,3 +389,30 @@ button, input, select { touch-action: manipulation; }
 .undo-bar::after { content: ''; position: absolute; left: 0; bottom: 0; height: 3px; width: 100%; background: var(--me, #7c9cff);
   animation: countdown 5s linear forwards; }
 @keyframes countdown { to { width: 0; } }
+
+/* ---------- Urgenza: verde, giallo, arancione, rosso ---------- */
+:root { --soon: #ffd84d; --close: #ff9442; }
+@media (prefers-color-scheme: light) { :root { --soon: #8f6b00; --close: #c2530a; } }
+.exam.calm { --u: var(--cool); }
+.exam.soon { --u: var(--soon); }
+.exam.close { --u: var(--close); }
+.exam.calm .days, .exam.soon .days, .exam.close .days, .exam.soon .label, .exam.close .label { color: var(--u); }
+.exam.hot .countdown { animation: pulse 1.4s ease-in-out infinite; }
+@keyframes pulse { 50% { background: color-mix(in srgb, var(--u) 45%, transparent); transform: scale(1.06); } }
+
+/* Il riquadro del prossimo esame segue la stessa scala */
+.hero.calm { background: linear-gradient(140deg, #4fd6a0, #a4ecce); color: #07251a; }
+.hero.soon { background: linear-gradient(140deg, #ffd84d, #ffeb9e); color: #2b2200; }
+.hero.close { background: linear-gradient(140deg, #ff9442, #ffc08a); color: #2e1300; }
+.hero.hot { background: linear-gradient(140deg, #ff5f6d, #ff98a1); color: #2c0509; animation: glow 1.6s ease-in-out infinite; }
+@keyframes glow { 50% { box-shadow: 0 0 0 5px #ff5f6d66, 0 0 32px #ff5f6daa; } }
+@media (prefers-reduced-motion: reduce) { .exam.hot .countdown, .hero.hot { animation: none; } }
+
+/* ---------- Di chi è l'esame ---------- */
+.exam { border-left: 6px solid var(--c); }
+.countdown { position: relative; }
+.avatar-badge { position: absolute; right: -9px; bottom: -9px; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center;
+  font-size: .95rem; background: color-mix(in srgb, var(--c) 35%, var(--card)); border: 2px solid var(--c); }
+/* sotto il riquadro, al centro: non copre la scritta */
+.countdown { margin-bottom: 14px; }
+.avatar-badge { right: auto; left: 50%; margin-left: -14px; bottom: -19px; }

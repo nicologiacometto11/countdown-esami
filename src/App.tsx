@@ -11,7 +11,7 @@ import { PeopleFilter } from './components/PeopleFilter'
 import { PinGate } from './components/PinGate'
 import { StudyToday } from './components/StudyToday'
 import { useUndo } from './components/UndoBar'
-import { addDays, bestStreak, computeStreak, countdownLabel, daysUntil, formatDate, toDay } from './lib/dates'
+import { addDays, bestStreak, computeStreak, countdownLabel, daysUntil, formatDate, toDay, urgency } from './lib/dates'
 import { betPoints, currentAttempt } from './lib/bets'
 import { isUndated, isUpcoming } from './lib/exams'
 import { describeChange, previousValues } from './lib/changes'
@@ -188,7 +188,7 @@ export default function App() {
         onDelete={removeExam}
       />
 
-      <section className="hero card">
+      <section className={`hero card ${myNext ? urgency(daysUntil(myNext.date)) : ''}`}>
         {myNext ? (
           <>
             <div className="muted small">Il tuo prossimo esame</div>

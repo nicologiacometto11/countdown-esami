@@ -7,7 +7,7 @@ React + Vite + TypeScript, dati condivisi su **Supabase** (Postgres + realtime).
 ## Funzionalità
 
 - 👤 Scegli il tuo nome (o aggiungiti) con un PIN di 4 cifre; il dispositivo se lo ricorda. Emoji e colore sono unici per persona
-- 🗓️ Esami di tutti, raggruppati per mese, colorati per urgenza (rosso ≤ 3 giorni, giallo ≤ 10)
+- 🗓️ Esami di tutti, raggruppati per mese, colorati per urgenza (verde da 14 giorni in su, giallo sotto i 14, arancione sotto i 7, rosso pulsante negli ultimi 3), con il colore e la faccina di chi lo dà
 - ➕ "Esame già dato" per inserire subito quelli passati, con CFU e voto
 - ❓ "Com'è andata?" per gli esami con la data passata: ho il voto, non passato o spostato
 - ✏️ Modifica i tuoi esami (materia, data, CFU, scritto/orale, voto)

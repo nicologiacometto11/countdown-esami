@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { countdownLabel, daysUntil, formatDate } from '../lib/dates'
+import { countdownLabel, daysUntil, formatDate, urgency } from '../lib/dates'
 import { isExamType } from '../lib/examType'
 import { isUndated, undoLastAttempt } from '../lib/exams'
 import { formatGrade } from '../lib/grades'
@@ -23,13 +23,6 @@ interface Props {
   onBet?: (e: Exam, grade: number) => void
   onEdit: (e: Exam, values: ExamValues) => void
   onDelete: (e: Exam) => void
-}
-
-function urgency(n: number): string {
-  if (n < 0) return 'past'
-  if (n <= 3) return 'hot'
-  if (n <= 10) return 'warm'
-  return 'cool'
 }
 
 export function ExamList({ exams, members, meId, showPast, hasGrades, onResult, onEdit, onDelete, hasAttempts, bets = [], onBet }: Props) {
@@ -98,12 +91,15 @@ export function ExamList({ exams, members, meId, showPast, hasGrades, onResult, 
                   <div className="countdown">
                     <span className="days">{undated ? '?' : n > 1 ? n : ''}</span>
                     <span className="label">{undated ? 'data' : n > 1 ? 'giorni' : countdownLabel(n)}</span>
+                    <span className="avatar-badge" aria-hidden="true">
+                      {m?.emoji}
+                    </span>
                   </div>
                   <div className="exam-body">
                     <div className="exam-title">{e.title}</div>
                     <div className="exam-meta">
                       <span className="who">
-                        {m?.emoji} {m?.name ?? '?'}
+                        {m?.name ?? '?'}
                       </span>
                       <span>· {undated ? 'data da decidere' : formatDate(e.date)}</span>
                       {isExamType(e.notes) && <span>· {e.notes}</span>}
