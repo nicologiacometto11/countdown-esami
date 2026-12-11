@@ -1,5 +1,5 @@
 import { createClient, type SupabaseClient } from '@supabase/supabase-js'
-import type { Exam, Member, Snapshot, StudyLog } from './types'
+import type { Bet, Exam, Member, Snapshot, StudyLog } from './types'
 
 export type ExamResult = Pick<Exam, 'done' | 'cfu' | 'grade'>
 export type ExamPatch = Partial<Omit<Exam, 'id' | 'member_id'>>
@@ -16,6 +16,8 @@ export interface Store {
   addExam(e: Omit<Exam, 'id'>): Promise<void>
   updateExam(id: string, patch: ExamPatch): Promise<void>
   deleteExam(id: string): Promise<void>
+  /** Una scommessa a testa per tentativo: rifarla la sostituisce */
+  placeBet(bet: Omit<Bet, 'id'>): Promise<void>
   logStudy(memberId: string, day: string, minutes: number): Promise<void>
   unlogStudy(memberId: string, day: string): Promise<void>
   /** Chiama cb quando i dati cambiano (anche da altri dispositivi). Ritorna l'unsubscribe. */
@@ -49,33 +51,47 @@ export function supabaseStore(client: SupabaseClient): Store {
     }
   }
 
-  const EXAM_COLUMNS = 'id,member_id,title,date,notes,done'
+  const BASE = 'id,member_id,title,date,notes,done'
   let hasGrades = true
+  let hasAttempts = true
 
-  /** Se voti.sql non è ancora stato eseguito le colonne mancano: si carica senza. */
+  /** Le colonne dipendono da quali file SQL sono già stati eseguiti: si prova dalla più completa. */
   const loadExams = async () => {
+    const levels = [`${BASE},cfu,grade,attempts`, `${BASE},cfu,grade`, BASE]
+    for (let i = 0; ; i++) {
+      try {
+        const exams = await loadAll<Exam>('exams', levels[i])
+        hasAttempts = i === 0
+        hasGrades = i <= 1
+        return exams
+      } catch (e) {
+        // 42703 = colonna inesistente
+        if ((e as { code?: string }).code !== '42703' || i === levels.length - 1) throw e
+      }
+    }
+  }
+
+  const loadBets = async () => {
     try {
-      const exams = await loadAll<Exam>('exams', `${EXAM_COLUMNS},cfu,grade`)
-      hasGrades = true
-      return exams
+      return { hasBets: true, bets: await loadAll<Bet>('bets', 'id,exam_id,member_id,attempt,grade') }
     } catch (e) {
-      // 42703 = colonna inesistente
-      if ((e as { code?: string }).code !== '42703') throw e
-      hasGrades = false
-      return loadAll<Exam>('exams', EXAM_COLUMNS)
+      // la tabella non esiste ancora
+      if (!['PGRST205', '42P01'].includes((e as { code?: string }).code ?? '')) throw e
+      return { hasBets: false, bets: [] as Bet[] }
     }
   }
 
   return {
     mode: 'supabase',
     async load() {
-      const [members, exams, logs] = await Promise.all([
+      const [members, exams, logs, social] = await Promise.all([
         loadAll<Member>('members', 'id,name,emoji,color'),
         loadExams(),
         loadAll<StudyLog>('study_logs', 'id,member_id,day,minutes'),
+        loadBets(),
       ])
       exams.sort((a, b) => a.date.localeCompare(b.date))
-      return { members, exams, logs, hasGrades }
+      return { members, exams, logs, hasGrades, hasAttempts, ...social }
     },
     async addMember(m) {
       const res = await client.from('members').insert(m).select('id,name,emoji,color').single()
@@ -103,6 +119,9 @@ export function supabaseStore(client: SupabaseClient): Store {
     async deleteExam(id) {
       check(await client.from('exams').delete().eq('id', id))
     },
+    async placeBet(bet) {
+      check(await client.from('bets').upsert(bet, { onConflict: 'exam_id,member_id,attempt' }))
+    },
     async logStudy(member_id, day, minutes) {
       check(
         await client
@@ -120,11 +139,17 @@ export function supabaseStore(client: SupabaseClient): Store {
         .on('postgres_changes', { event: '*', schema: 'public', table: 'exams' }, cb)
         .on('postgres_changes', { event: '*', schema: 'public', table: 'study_logs' }, cb)
         .subscribe()
+      // Canale a parte: se la tabella non c'è ancora, gli altri aggiornamenti non ne risentono
+      const betsChannel = client
+        .channel('countdown-esami-bets')
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'bets' }, cb)
+        .subscribe()
       // Rete di sicurezza se il realtime non è attivo
       const timer = setInterval(cb, 30_000)
       return () => {
         clearInterval(timer)
         client.removeChannel(channel)
+        client.removeChannel(betsChannel)
       }
     },
   }
@@ -135,14 +160,15 @@ export function supabaseStore(client: SupabaseClient): Store {
 const KEY = 'countdown-esami:demo'
 
 function demoStore(): Store {
+  const flags = { hasGrades: true, hasAttempts: true, hasBets: true }
   const read = (): Snapshot => {
     try {
       const raw = localStorage.getItem(KEY)
-      if (raw) return { ...(JSON.parse(raw) as Snapshot), hasGrades: true }
+      if (raw) return { bets: [], ...(JSON.parse(raw) as Snapshot), ...flags }
     } catch {
       /* storage non disponibile */
     }
-    return { members: [], exams: [], logs: [], hasGrades: true }
+    return { members: [], exams: [], logs: [], bets: [], ...flags }
   }
   const listeners = new Set<() => void>()
   const write = (s: Snapshot) => {
@@ -194,6 +220,12 @@ function demoStore(): Store {
     async deleteExam(examId) {
       const s = read()
       s.exams = s.exams.filter((e) => e.id !== examId)
+      write(s)
+    },
+    async placeBet(bet) {
+      const s = read()
+      const same = (b: Bet) => b.exam_id === bet.exam_id && b.member_id === bet.member_id && b.attempt === bet.attempt
+      s.bets = [...(s.bets ?? []).filter((b) => !same(b)), { ...bet, id: id() }]
       write(s)
     },
     async logStudy(member_id, day, minutes) {

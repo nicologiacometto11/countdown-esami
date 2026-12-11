@@ -10,6 +10,7 @@ import { Onboarding } from './components/Onboarding'
 import { PinGate } from './components/PinGate'
 import { StudyToday } from './components/StudyToday'
 import { addDays, bestStreak, computeStreak, countdownLabel, daysUntil, formatDate, toDay } from './lib/dates'
+import { betPoints, currentAttempt } from './lib/bets'
 import { career } from './lib/grades'
 import { getMe, setMe, store } from './lib/store'
 import { capMinutes } from './lib/study'
@@ -64,6 +65,7 @@ export default function App() {
     if (!data) return []
     const today = toDay()
     const weekStart = addDays(today, -6)
+    const points = betPoints(data.exams, data.bets ?? [])
     return data.members.map((member) => {
       const mine = data.logs.filter((l) => l.member_id === member.id)
       const days = new Set(mine.filter((l) => l.minutes > 0).map((l) => l.day))
@@ -78,6 +80,7 @@ export default function App() {
         weekMinutes: mine.filter((l) => l.day >= weekStart && l.day <= today).reduce((s, l) => s + capMinutes(l.minutes), 0),
         nextExam: upcoming[0],
         upcomingCount: upcoming.length,
+        betPoints: points.get(member.id) ?? 0,
         ...career(data.exams.filter((e) => e.member_id === member.id)),
       }
     })
@@ -144,6 +147,7 @@ export default function App() {
       <HowDidItGo
         exams={data.exams.filter((e) => e.member_id === me.id)}
         hasGrades={data.hasGrades}
+        hasAttempts={data.hasAttempts}
         onUpdate={(e, patch) => run(() => store.updateExam(e.id, patch))}
         onDelete={(e) => run(() => store.deleteExam(e.id))}
       />
@@ -233,6 +237,14 @@ export default function App() {
             meId={me.id}
             showPast={showPast}
             hasGrades={data.hasGrades}
+            hasAttempts={data.hasAttempts}
+            bets={data.bets}
+            onBet={
+              data.hasBets
+                ? (e, grade) =>
+                    run(() => store.placeBet({ exam_id: e.id, member_id: me.id, attempt: currentAttempt(e), grade }))
+                : undefined
+            }
             onResult={(e, result) => run(() => store.updateExam(e.id, result))}
             onEdit={(e, values) => run(() => store.updateExam(e.id, values))}
             onDelete={(e) => {

@@ -2,8 +2,9 @@ import { useState } from 'react'
 import { countdownLabel, daysUntil, formatDate } from '../lib/dates'
 import { isExamType } from '../lib/examType'
 import { formatGrade } from '../lib/grades'
-import type { ExamResult } from '../lib/store'
-import type { Exam, Member } from '../lib/types'
+import type { ExamPatch } from '../lib/store'
+import type { Bet, Exam, Member } from '../lib/types'
+import { Bets } from './Bets'
 import { ExamEditor, type ExamValues } from './ExamEditor'
 import { CheckIcon, PencilIcon, TrashIcon, UndoIcon } from './Icons'
 import { ResultForm } from './ResultForm'
@@ -14,7 +15,11 @@ interface Props {
   meId: string
   showPast: boolean
   hasGrades: boolean
-  onResult: (e: Exam, result: ExamResult) => void
+  onResult: (e: Exam, patch: ExamPatch) => void
+  hasAttempts?: boolean
+  bets?: Bet[]
+  /** assente finché le scommesse non sono disponibili sul database */
+  onBet?: (e: Exam, grade: number) => void
   onEdit: (e: Exam, values: ExamValues) => void
   onDelete: (e: Exam) => void
 }
@@ -26,7 +31,7 @@ function urgency(n: number): string {
   return 'cool'
 }
 
-export function ExamList({ exams, members, meId, showPast, hasGrades, onResult, onEdit, onDelete }: Props) {
+export function ExamList({ exams, members, meId, showPast, hasGrades, onResult, onEdit, onDelete, hasAttempts, bets = [], onBet }: Props) {
   // Esame di cui si stanno inserendo CFU e voto
   const [passing, setPassing] = useState<string | null>(null)
   const [editing, setEditing] = useState<string | null>(null)
@@ -100,7 +105,19 @@ export function ExamList({ exams, members, meId, showPast, hasGrades, onResult, 
                       {!!e.cfu && <span>· {e.cfu} CFU</span>}
                       {!!e.grade && <span>· voto {formatGrade(e.grade)}</span>}
                     </div>
+                    {!!e.attempts?.length && (
+                      <div className="attempts">
+                        {e.attempts.map((a) => (
+                          <span key={a.date}>
+                            ✗ {formatGrade(a.grade)} rifiutato · {formatDate(a.date)}
+                          </span>
+                        ))}
+                      </div>
+                    )}
                   </div>
+                  {onBet && (
+                    <Bets exam={e} bets={bets} members={members} meId={meId} onBet={(grade) => onBet(e, grade)} />
+                  )}
                   {mine && (
                     <div className="exam-actions">
                       {/* Prima del giorno d'esame non c'è niente da segnare */}
@@ -127,6 +144,7 @@ export function ExamList({ exams, members, meId, showPast, hasGrades, onResult, 
                   {passing === e.id && (
                     <ResultForm
                       exam={e}
+                      canReject={hasAttempts}
                       onSave={(result) => {
                         onResult(e, result)
                         setPassing(null)

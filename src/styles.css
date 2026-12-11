@@ -348,3 +348,10 @@ button, input, select { touch-action: manipulation; }
 .news button { width: 36px; height: 36px; flex-shrink: 0; color: var(--muted); }
 
 .custom-min { flex-wrap: wrap; align-items: center; }
+
+/* Tentativi rifiutati e scommesse */
+.attempts { display: flex; flex-direction: column; font-size: .78rem; color: var(--muted); margin-top: 3px; }
+.bets { flex-basis: 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.bets select { width: auto; padding: 7px 12px; border-radius: 99px; font-weight: 700; }
+.bets select.placed { background: color-mix(in srgb, var(--me) 25%, var(--card)); border-color: var(--me); }
+.result-form p { flex-basis: 100%; margin: 0; }

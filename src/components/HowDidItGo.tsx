@@ -7,6 +7,7 @@ interface Props {
   /** i miei esami */
   exams: Exam[]
   hasGrades: boolean
+  hasAttempts?: boolean
   onUpdate: (e: Exam, patch: Partial<Exam>) => void
   onDelete: (e: Exam) => void
 }
@@ -24,7 +25,7 @@ export function HowDidItGo({ exams, ...actions }: Props) {
   )
 }
 
-function Question({ exam, hasGrades, onUpdate, onDelete }: Omit<Props, 'exams'> & { exam: Exam }) {
+function Question({ exam, hasGrades, hasAttempts, onUpdate, onDelete }: Omit<Props, 'exams'> & { exam: Exam }) {
   const [answer, setAnswer] = useState<'passed' | 'moved' | null>(null)
   const [date, setDate] = useState('')
 
@@ -39,7 +40,7 @@ function Question({ exam, hasGrades, onUpdate, onDelete }: Omit<Props, 'exams'> 
             className="chip"
             onClick={() => (hasGrades ? setAnswer('passed') : onUpdate(exam, { done: true }))}
           >
-            Passato
+            {hasAttempts ? 'Ho il voto' : 'Passato'}
           </button>
           <button
             className="chip"
@@ -56,7 +57,7 @@ function Question({ exam, hasGrades, onUpdate, onDelete }: Omit<Props, 'exams'> 
       )}
 
       {answer === 'passed' && (
-        <ResultForm exam={exam} onSave={(r) => onUpdate(exam, r)} onCancel={() => setAnswer(null)} />
+        <ResultForm exam={exam} canReject={hasAttempts} onSave={(r) => onUpdate(exam, r)} onCancel={() => setAnswer(null)} />
       )}
 
       {answer === 'moved' && (

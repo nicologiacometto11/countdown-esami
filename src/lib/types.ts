@@ -5,6 +5,19 @@ export interface Member {
   color: string
 }
 
+export interface Attempt {
+  date: string
+  grade: number
+}
+
+export interface Bet {
+  id: string
+  exam_id: string
+  member_id: string
+  attempt: number // quanti tentativi rifiutati c'erano al momento
+  grade: number
+}
+
 export interface Exam {
   id: string
   member_id: string
@@ -14,6 +27,8 @@ export interface Exam {
   done: boolean
   cfu: number | null
   grade: number | null // 31 = 30 e lode
+  /** voti rifiutati; manca finché tentativi-scommesse.sql non è stato eseguito */
+  attempts?: Attempt[]
 }
 
 export interface StudyLog {
@@ -29,4 +44,7 @@ export interface Snapshot {
   logs: StudyLog[]
   /** false finché supabase/voti.sql non è stato eseguito */
   hasGrades: boolean
+  hasAttempts?: boolean
+  bets?: Bet[]
+  hasBets?: boolean
 }

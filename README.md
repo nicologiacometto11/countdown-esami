@@ -15,6 +15,8 @@ React + Vite + TypeScript, dati condivisi su **Supabase** (Postgres + realtime).
 - 📱 Si aggiunge alla schermata Home e si apre come un'app (su iPhone un avviso spiega come)
 - 📅 I tuoi esami nel calendario del telefono, con un promemoria il giorno prima alle 18
 - 🎉 In cima le notizie del gruppo: chi ha superato un esame negli ultimi 7 giorni (senza voto)
+- 🔁 Voto rifiutato: l'esame torna in lista con lo storico dei tentativi
+- 🔮 Scommesse sul voto degli amici (segrete fino al risultato): 1 punto al più vicino, 3 se indovini
 - 📝 Per ogni esame puoi scegliere scritto, orale o entrambi
 - 🔎 Filtro per persona, esami passati nascosti di default
 - ✅ Segna un esame come passato (con CFU e voto), oppure eliminalo (solo i tuoi)
@@ -40,7 +42,7 @@ Senza configurazione parte in **modalità demo** (dati salvati solo nel browser)
 
 1. Crea un progetto gratuito su [supabase.com](https://supabase.com)
 2. **SQL Editor** → incolla il contenuto di [`supabase/schema.sql`](supabase/schema.sql) → **Run**
-   Poi fai lo stesso con [`supabase/pin.sql`](supabase/pin.sql) (attiva il PIN) e con [`supabase/voti.sql`](supabase/voti.sql) (CFU e voti)
+   Poi fai lo stesso con [`supabase/pin.sql`](supabase/pin.sql) (attiva il PIN) e con [`supabase/voti.sql`](supabase/voti.sql) (CFU e voti), poi [`supabase/tentativi-scommesse.sql`](supabase/tentativi-scommesse.sql)
 3. **Project Settings → API**: copia *Project URL* e *anon public key*
 4. Copia `.env.example` in `.env` e incollali:
    ```
@@ -89,5 +91,6 @@ src/
 supabase/schema.sql     tabelle e permessi
 supabase/pin.sql        PIN a 4 cifre
 supabase/voti.sql       CFU e voti
+supabase/tentativi-scommesse.sql  voti rifiutati e scommesse
 supabase/limite.sql     (facoltativo) massimo 18 ore anche nel database
 ```

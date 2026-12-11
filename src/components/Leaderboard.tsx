@@ -13,6 +13,7 @@ export interface MemberStats {
   upcomingCount: number
   average: number | null
   cfu: number
+  betPoints?: number
 }
 
 interface Props {
@@ -57,6 +58,11 @@ export function Leaderboard({ stats, meId }: Props) {
             {s.average !== null && (
               <div className="small">
                 🎓 media <b>{formatAverage(s.average)}</b>
+              </div>
+            )}
+            {!!s.betPoints && (
+              <div className="small">
+                🔮 <b>{s.betPoints}</b> {s.betPoints === 1 ? 'punto' : 'punti'} scommesse
               </div>
             )}
           </div>
