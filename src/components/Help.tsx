@@ -103,19 +103,21 @@ const SECTIONS: [title: string, points: string[]][] = [
   ],
 ]
 
-/** Il "?" in alto; la prima volta la guida si apre da sola. */
+/** Il "?" in alto; solo al primo accesso la guida si apre da sola. */
 export function Help() {
   const [open, setOpen] = useState(() => !seen())
   useScrollLock(open)
 
-  const close = () => {
+  // Vista appena compare: se si esce dall'app senza chiuderla, non ricompare
+  useEffect(() => {
     try {
       localStorage.setItem(KEY, 'si')
     } catch {
       /* ignora */
     }
-    setOpen(false)
-  }
+  }, [])
+
+  const close = () => setOpen(false)
 
   useEffect(() => {
     if (!open) return

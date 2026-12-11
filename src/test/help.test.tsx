@@ -26,6 +26,11 @@ describe('guida', () => {
     click('Chiudi')
     expect(guide()).toBeNull()
   })
+  it('non ricompare nemmeno se si esce senza chiuderla', () => {
+    render(<Help />).unmount()
+    render(<Help />)
+    expect(guide()).toBeNull()
+  })
   it('parla di tutte le funzioni', () => {
     render(<Help />)
     const text = guide()!.textContent!
