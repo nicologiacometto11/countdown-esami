@@ -17,6 +17,11 @@ export function addDays(s: string, n: number): string {
   return toDay(d)
 }
 
+/** Il lunedì della settimana in cui cade la data. */
+export function weekStart(s: string): string {
+  return addDays(s, -((parseDay(s).getDay() + 6) % 7))
+}
+
 /** Giorni da oggi alla data (0 = oggi, negativo = passato). */
 export function daysUntil(s: string, today = toDay()): number {
   const ms = parseDay(s).getTime() - parseDay(today).getTime()

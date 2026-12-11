@@ -3,6 +3,7 @@ import { CalendarButton } from './components/CalendarButton'
 import { CfuProgress } from './components/CfuProgress'
 import { ExamForm } from './components/ExamForm'
 import { ExamList } from './components/ExamList'
+import { Help } from './components/Help'
 import { GroupNews } from './components/GroupNews'
 import { HowDidItGo } from './components/HowDidItGo'
 import { Leaderboard, type MemberStats } from './components/Leaderboard'
@@ -11,7 +12,7 @@ import { PeopleFilter } from './components/PeopleFilter'
 import { PinGate } from './components/PinGate'
 import { StudyToday } from './components/StudyToday'
 import { useUndo } from './components/UndoBar'
-import { addDays, bestStreak, computeStreak, countdownLabel, daysUntil, formatDate, toDay, urgency } from './lib/dates'
+import { bestStreak, computeStreak, countdownLabel, daysUntil, formatDate, toDay, urgency, weekStart } from './lib/dates'
 import { betPoints, currentAttempt } from './lib/bets'
 import { isUndated, isUpcoming } from './lib/exams'
 import { describeChange, previousValues } from './lib/changes'
@@ -126,7 +127,7 @@ export default function App() {
   const stats: MemberStats[] = useMemo(() => {
     if (!data) return []
     const today = toDay()
-    const weekStart = addDays(today, -6)
+    const monday = weekStart(today)
     const points = betPoints(data.exams, data.bets ?? [])
     return data.members.map((member) => {
       const mine = data.logs.filter((l) => l.member_id === member.id)
@@ -139,7 +140,7 @@ export default function App() {
         days,
         streak: computeStreak(days, today),
         best: bestStreak(days),
-        weekMinutes: mine.filter((l) => l.day >= weekStart && l.day <= today).reduce((s, l) => s + capMinutes(l.minutes), 0),
+        weekMinutes: mine.filter((l) => l.day >= monday && l.day <= today).reduce((s, l) => s + capMinutes(l.minutes), 0),
         nextExam: upcoming[0],
         upcomingCount: upcoming.length,
         betPoints: points.get(member.id) ?? 0,
@@ -186,16 +187,19 @@ export default function App() {
             </span>
           )}
         </div>
-        <button
-          className="me-btn"
-          title="Cambia persona"
-          onClick={() => {
-            setMe(null)
-            setMeId(null)
-          }}
-        >
-          <span>{me.emoji}</span> {me.name}
-        </button>
+        <div className="top-actions">
+          <Help />
+          <button
+            className="me-btn"
+            title="Cambia persona"
+            onClick={() => {
+              setMe(null)
+              setMeId(null)
+            }}
+          >
+            <span>{me.emoji}</span> <span className="me-name">{me.name}</span>
+          </button>
+        </div>
       </header>
 
       {offline && <p className="offline">📴 Sei offline: questi sono gli ultimi dati salvati</p>}

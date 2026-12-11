@@ -1,0 +1,161 @@
+import { useEffect, useState } from 'react'
+
+const KEY = 'countdown-esami:guide-seen'
+
+const seen = () => {
+  try {
+    return localStorage.getItem(KEY) !== null
+  } catch {
+    return true
+  }
+}
+
+/** Tutto quello che si può fare. Va aggiornata insieme alle funzioni. */
+const SECTIONS: [title: string, points: string[]][] = [
+  [
+    '👤 Il tuo profilo',
+    [
+      'Scegli il tuo nome (o aggiungiti), con un’emoji e un colore solo tuoi, e un PIN di 4 cifre. Il telefono se lo ricorda.',
+      'Per cambiare persona tocca il tuo nome in alto.',
+      'PIN dimenticato? Chiedi a chi gestisce l’app. Dopo troppi tentativi sbagliati si aspetta 15 minuti.',
+    ],
+  ],
+  [
+    '➕ Mettere gli esami',
+    [
+      '“+ Aggiungi un esame”: materia, data, CFU e se è Scritto, Orale o tutti e due.',
+      '“+ Esame già dato”: per quelli passati, con voto e CFU (servono per la media e il libretto).',
+      'Idoneità ✓: per gli esami senza voto (inglese, laboratori…). Contano nei CFU, non nella media.',
+      'I nomi si sistemano da soli: niente emoji né tutto maiuscolo.',
+      'Con Modifica ed Elimina cambi i tuoi esami (quelli degli altri non si toccano).',
+    ],
+  ],
+  [
+    '🗓️ La lista e il countdown',
+    [
+      'In alto il tuo prossimo esame. Il colore dice quanto manca: verde da 14 giorni in su, giallo sotto i 14, arancione sotto i 7, rosso che pulsa negli ultimi 3.',
+      'Sotto, gli esami di tutti mese per mese: tocca una faccina per vedere solo quelli di una persona.',
+      '“🕘 Passati” mostra solo quelli già fatti, col voto in grande. “In attesa” = data passata ma esito non ancora segnato.',
+    ],
+  ],
+  [
+    '✅ Dopo l’esame',
+    [
+      'Dal giorno dell’esame c’è il tasto Superato: metti CFU e voto. “Rifiuto il voto” ti chiede quando lo ridai.',
+      'Dal giorno dopo, in cima compare “Com’è andata?”: Ho il voto, Non passato o Spostato.',
+      'Dopo “Non passato” scegli il nuovo appello oppure salti (resta “data da decidere”). Non avvisa nessuno, a meno che tocchi “Fammi consolare 🍺”.',
+      'Resta lo storico dei tentativi. Se hai sbagliato: “Annulla l’ultimo tentativo”. Con Ripristina un esame superato torna da dare.',
+    ],
+  ],
+  [
+    '🎓 CFU e Libretto',
+    [
+      'La barra in alto mostra a che punto sei con la laurea. Toccala per aprire il Libretto: CFU fatti e mancanti, media ed esami per anno accademico.',
+      'In fondo al Libretto puoi cambiare i CFU totali del corso (di partenza 180).',
+    ],
+  ],
+  [
+    '🔥 Studio e serie',
+    [
+      'Ogni giorno segna quanto hai studiato: 30 min, 1h, 2h, 3h (impostano il totale del giorno).',
+      'Oppure “Dalle / Alle” e Aggiungi: calcola la durata e la somma a quanto già segnato. Massimo 18 ore al giorno.',
+      '“Segna ieri” se te ne sei dimenticato.',
+      'La serie conta i giorni di fila: se oggi non hai ancora studiato, hai tempo fino a mezzanotte.',
+    ],
+  ],
+  [
+    '🏆 Classifica',
+    [
+      'Ordinata per serie di giorni, poi per ore studiate nella settimana, che va da lunedì a domenica.',
+      'Per ognuno: i giorni di studio, il record, il prossimo esame, la media pesata sui CFU (30L vale 30) e i punti delle scommesse.',
+    ],
+  ],
+  [
+    '🔮 Scommesse sui voti',
+    [
+      'Sugli esami degli amici tocca “Scommetti sul voto” e scegli da 18 a 30L. Puoi cambiare idea fino a due giorni prima.',
+      'Le puntate restano segrete fino al giorno dell’esame.',
+      'Chi va più vicino prende 1 punto, chi indovina 3. Se l’esame non passa, niente punti.',
+    ],
+  ],
+  [
+    '🔔 Avvisi e calendario',
+    [
+      'Notizie del gruppo in cima: chi ha superato un esame (senza voto), chi vuole essere consolato, come sono finite le tue scommesse. Si chiudono con ✕.',
+      '“📅 Metti i miei esami nel calendario” (in fondo alla lista): promemoria il giorno prima alle 18. Se cambi una data, ripremilo.',
+      'Hai sbagliato a eliminare o a segnare qualcosa? Hai 5 secondi per toccare “Annulla”.',
+    ],
+  ],
+  [
+    '📱 Sul telefono',
+    [
+      'Mettila sulla schermata Home: in Safari tocca Condividi → “Aggiungi alla schermata Home”.',
+      'Si apre anche senza rete con gli ultimi dati scaricati; per fare modifiche serve la connessione.',
+      'I dati si aggiornano da soli su tutti i telefoni. Quando esce una versione nuova compare “Aggiorna”.',
+    ],
+  ],
+  [
+    '👀 Cosa vedono gli altri',
+    [
+      'Gli amici vedono i tuoi esami, voti compresi, e quanto studi. Il PIN protegge solo l’ingresso nell’app: non scriverci niente di riservato.',
+    ],
+  ],
+]
+
+/** Il "?" in alto; la prima volta la guida si apre da sola. */
+export function Help() {
+  const [open, setOpen] = useState(() => !seen())
+
+  const close = () => {
+    try {
+      localStorage.setItem(KEY, 'si')
+    } catch {
+      /* ignora */
+    }
+    setOpen(false)
+  }
+
+  useEffect(() => {
+    if (!open) return
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && close()
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [open])
+
+  return (
+    <>
+      <button className="help-btn" aria-label="Come funziona" aria-haspopup="dialog" onClick={() => setOpen(true)}>
+        ?
+      </button>
+      {open && (
+        <div className="sheet-back" onClick={(e) => e.target === e.currentTarget && close()}>
+          <div className="sheet guide card" role="dialog" aria-modal="true" aria-label="Come funziona">
+            <div className="sheet-head">
+              <h3>📚 Come funziona</h3>
+              <button className="sheet-close" aria-label="Chiudi" onClick={close}>
+                ✕
+              </button>
+            </div>
+            <p className="muted small">
+              Ognuno mette i suoi esami: si vede chi ha cosa e quando, quanto manca e chi sta studiando.
+            </p>
+            {SECTIONS.map(([title, points]) => (
+              <section key={title}>
+                <h4>{title}</h4>
+                <ul>
+                  {points.map((p) => (
+                    <li key={p}>{p}</li>
+                  ))}
+                </ul>
+              </section>
+            ))}
+            <p className="muted small">La ritrovi quando vuoi col “?” in alto.</p>
+            <button className="primary full" onClick={close}>
+              Ho capito
+            </button>
+          </div>
+        </div>
+      )}
+    </>
+  )
+}

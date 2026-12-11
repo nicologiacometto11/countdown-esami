@@ -1,8 +1,8 @@
 // @vitest-environment jsdom
 import { cleanup, render } from '@testing-library/react'
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { Leaderboard, type MemberStats } from '../components/Leaderboard'
-import { addDays, parseDay, toDay } from '../lib/dates'
+import { weekStart } from '../lib/dates'
 
 afterEach(cleanup)
 
@@ -23,24 +23,35 @@ describe('classifica', () => {
   })
 })
 
-describe('ultimi 7 giorni', () => {
-  const initial = (d: string) => 'DLMMGVS'[parseDay(d).getDay()]
+describe('la settimana, da lunedì a domenica', () => {
+  // venerdì 11 dicembre 2026
+  beforeEach(() => vi.useFakeTimers({ toFake: ['Date'], now: new Date(2026, 11, 11, 12) }))
+  afterEach(() => vi.useRealTimers())
 
-  it('ha l’iniziale del giorno sotto ogni quadratino, con oggi in fondo', () => {
-    const today = toDay()
-    const { container } = render(<Leaderboard stats={[stats(null, 0)]} meId="x" />)
-    const days = [...container.querySelectorAll('.dots .day')]
-    expect(days.map((d) => d.textContent)).toEqual([6, 5, 4, 3, 2, 1, 0].map((n) => initial(addDays(today, -n))))
-    expect(days[6].classList.contains('today')).toBe(true)
+  const days = (c: HTMLElement) => [...c.querySelectorAll('.dots .day')]
+
+  it('il lunedì della settimana di una data', () => {
+    expect(weekStart('2026-12-11')).toBe('2026-12-07')
+    expect(weekStart('2026-12-07')).toBe('2026-12-07')
+    expect(weekStart('2026-12-13')).toBe('2026-12-07') // la domenica chiude la settimana
   })
-  it('sbiadisce chi non ha studiato in questi giorni', () => {
-    const active = { ...stats(null, 0), member: { id: 'b', name: 'Bea', emoji: '🐼', color: '#f00' }, days: new Set([toDay()]) }
-    const old = { ...stats(null, 0), days: new Set([addDays(toDay(), -10)]) }
-    const { container } = render(<Leaderboard stats={[old, active]} meId="x" />)
-    const rows = [...container.querySelectorAll('.board-row')]
-    expect(rows.map((r) => [r.querySelector('.board-name')!.textContent, r.classList.contains('idle')])).toEqual([
-      ['Anna', true],
-      ['Bea', false],
-    ])
+  it('va da lunedì a domenica, con oggi al suo posto e i giorni futuri spenti', () => {
+    const { container } = render(<Leaderboard stats={[stats(null, 0)]} meId="x" />)
+    expect(days(container).map((d) => d.textContent)).toEqual(['L', 'M', 'M', 'G', 'V', 'S', 'D'])
+    expect(days(container)[4].classList.contains('today')).toBe(true)
+    expect(days(container).map((d) => d.classList.contains('future'))).toEqual([false, false, false, false, false, true, true])
+  })
+  it('sbiadisce chi non ha studiato questa settimana e non ha una serie in corso', () => {
+    const who = (name: string, over: Partial<MemberStats>) => ({ ...stats(null, 0), member: { id: name, name, emoji: '🐼', color: '#f00' }, ...over })
+    const { container } = render(
+      <Leaderboard stats={[who('Anna', { days: new Set(['2026-12-05']) }), who('Bea', { days: new Set(['2026-12-08']) })]} meId="x" />,
+    )
+    const idle = Object.fromEntries([...container.querySelectorAll('.board-row')].map((r) => [r.querySelector('.board-name')!.textContent, r.classList.contains('idle')]))
+    expect(idle).toEqual({ Anna: true, Bea: false })
+  })
+  it('il lunedì mattina chi ha studiato ieri non è sbiadito', () => {
+    vi.setSystemTime(new Date(2026, 11, 14, 8))
+    const { container } = render(<Leaderboard stats={[{ ...stats(null, 0), streak: 3, days: new Set(['2026-12-13']) }]} meId="x" />)
+    expect(container.querySelector('.board-row')!.classList.contains('idle')).toBe(false)
   })
 })

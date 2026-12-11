@@ -25,7 +25,8 @@ React + Vite + TypeScript, dati condivisi su **Supabase** (Postgres + realtime).
 - 🎓 Media dei voti pesata sui CFU in classifica (30L vale 30; le idoneità non contano). I CFU di ognuno si vedono solo nella sua barra
 - 🔥 "Hai studiato oggi?" → 30 min / 1h / 2h / 3h oppure orario di inizio e fine: la durata la calcola l'app e più sessioni si sommano (massimo 18 ore al giorno)
 - ⏪ Dimenticato di segnarlo? Puoi recuperare (o correggere) il giorno prima
-- 🏆 Classifica: streak, record, ore negli ultimi 7 giorni, prossimo esame di ognuno
+- 🏆 Classifica: streak, record, giorni e ore della settimana (da lunedì a domenica), prossimo esame di ognuno
+- ❔ Guida a tutte le funzioni: si apre la prima volta e poi dal "?" in alto (`src/components/Help.tsx`, da aggiornare insieme alle funzioni)
 - ⚡ Aggiornamenti in tempo reale tra i telefoni di tutti
 - 📴 Si apre anche senza rete, con gli ultimi dati scaricati (le modifiche richiedono la connessione)
 - 🔄 Quando esce una versione nuova l'app lo dice, con una riga sulle novità (`public/novita.txt`, da aggiornare a ogni rilascio)
