@@ -48,7 +48,7 @@ const SECTIONS: [title: string, points: string[]][] = [
       'Flashcard: tocca per girare, poi “La sapevo” o “Non la sapevo”. Quelle sbagliate tornano prima e vedi quante ne hai da ripassare oggi.',
       'Mappa: tocca un ramo per aprirlo o chiuderlo.',
       'Crea solo chi ha l’esame. Gli altri vedono sulla scheda quanti materiali ci sono e possono usarli; esami con lo stesso nome li condividono.',
-      '🆕 Sugli esami passati il pulsante non c’è. I materiali restano: li trova chi ha ancora da dare un esame con lo stesso nome.',
+      '🆕 Negli esami passati i materiali restano e si possono usare (“Materiali di studio”), ma non se ne creano di nuovi.',
       'Li elimina solo chi li ha creati; se elimini l’esame, spariscono con lui.',
     ],
   ],

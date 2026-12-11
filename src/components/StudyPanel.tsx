@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { formatDate, toDay } from '../lib/dates'
+import { isPast } from '../lib/exams'
 import { dueCards } from '../lib/leitner'
 import { store } from '../lib/store'
 import { parseAnswer } from '../lib/studyParse'
@@ -56,8 +57,9 @@ export function StudyPanel({ exam, exams, members, meId, hidden, onDelete, onClo
   const [busy, setBusy] = useState(false)
   const promptBox = useRef<HTMLTextAreaElement>(null)
 
-  // Crea solo chi ha l'esame; gli altri usano quello che c'è
-  const mine = exam.member_id === meId
+  // Si crea solo sui propri esami ancora da dare; altrimenti si usa quello che c'è
+  const past = isPast(exam)
+  const canCreate = exam.member_id === meId && !past
   const same = exams.filter((e) => examKey(e.title) === examKey(exam.title))
   const ids = same.map((e) => e.id).sort().join(',')
 
@@ -226,10 +228,12 @@ export function StudyPanel({ exam, exams, members, meId, hidden, onDelete, onClo
               </ul>
             )}
 
-            {!mine ? (
+            {!canCreate ? (
               <p className="muted small">
                 {visible.length === 0 && 'Qui non c’è ancora niente. '}
-                Li crea {members.get(exam.member_id)?.name ?? 'chi ha l’esame'} da questo esame.
+                {past
+                  ? 'Esame passato: i materiali restano, ma non se ne creano di nuovi.'
+                  : `Li crea ${members.get(exam.member_id)?.name ?? 'chi ha l’esame'} da questo esame.`}
               </p>
             ) : (
               <>

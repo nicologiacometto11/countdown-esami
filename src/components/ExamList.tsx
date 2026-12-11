@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { countdownLabel, daysUntil, formatDate, monthYear, urgency } from '../lib/dates'
 import { isExamType, isPartial, PASS } from '../lib/examType'
-import { isUndated, undoLastAttempt } from '../lib/exams'
+import { isPast, isUndated, undoLastAttempt } from '../lib/exams'
 import { formatGrade } from '../lib/grades'
 import type { ExamPatch } from '../lib/store'
 import type { Bet, Exam, Member } from '../lib/types'
@@ -41,7 +41,6 @@ export function ExamList({ exams, members, meId, showPast, hasGrades, onResult, 
   }
 
   // Due viste separate: i passati (dal più recente) oppure quelli ancora da dare
-  const isPast = (e: Exam) => e.done || (!isUndated(e) && daysUntil(e.date) < 0)
   const visible = exams.filter((e) => isPast(e) === showPast)
   if (showPast) visible.sort((a, b) => b.date.localeCompare(a.date))
 
@@ -172,12 +171,12 @@ export function ExamList({ exams, members, meId, showPast, hasGrades, onResult, 
                       </button>
                     </div>
                   )}
-                  {/* Crea solo chi ha l'esame: agli altri il pulsante serve se c'è già qualcosa.
-                      Tra i passati non serve: i materiali restano sugli esami ancora da dare */}
-                  {onStudy && !showPast && (mine || materials(e) > 0) && (
+                  {/* Si crea solo sui propri esami ancora da dare; altrove il pulsante c'è se esiste già qualcosa */}
+                  {onStudy && ((mine && !showPast) || materials(e) > 0) && (
                     <button className="study-btn" onClick={() => onStudy(e)}>
-                      🧠 Studia con l’AI
-                      {materials(e) > 0 && ` · ${materials(e)} ${materials(e) === 1 ? 'materiale' : 'materiali'}`}
+                      {showPast
+                        ? `🧠 Materiali di studio · ${materials(e)}`
+                        : `🧠 Studia con l’AI${materials(e) > 0 ? ` · ${materials(e)} ${materials(e) === 1 ? 'materiale' : 'materiali'}` : ''}`}
                     </button>
                   )}
                   {passing === e.id && (

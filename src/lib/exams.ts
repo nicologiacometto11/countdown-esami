@@ -10,6 +10,9 @@ export const isUndated = (e: Exam) => !e.done && !!e.attempts?.some((a) => a.dat
 /** Da dare, con una data da oggi in poi. */
 export const isUpcoming = (e: Exam, today?: string) => !e.done && !isUndated(e) && daysUntil(e.date, today) >= 0
 
+/** Già dato, o con la data trascorsa: sta nella vista "Passati". */
+export const isPast = (e: Exam) => e.done || (!isUndated(e) && daysUntil(e.date) < 0)
+
 /** Cancella l'ultimo tentativo segnato (per sbaglio) e riporta l'esame a quella data. */
 export function undoLastAttempt(e: Exam) {
   const attempts = e.attempts ?? []
