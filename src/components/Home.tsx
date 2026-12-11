@@ -96,8 +96,9 @@ export function Home({ me, exams, members, stats, onStudy, materials, onExams, o
                       <b>{e.title}</b>
                       <small>{formatDate(e.date)}</small>
                     </span>
-                    <span className="soon-who" title={m?.name}>
-                      {m?.emoji}
+                    <span className="soon-who">
+                      <span>{m?.emoji}</span>
+                      <small>{m?.name}</small>
                     </span>
                   </button>
                 </li>

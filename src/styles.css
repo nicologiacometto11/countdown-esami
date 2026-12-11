@@ -580,8 +580,10 @@ button, input, select { touch-action: manipulation; }
 .soon-days small, .soon-text small { color: var(--muted); font-size: .72rem; font-weight: 700; }
 .soon-text { flex: 1; min-width: 0; display: flex; flex-direction: column; }
 .soon-text > b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.soon-who { width: 34px; height: 34px; flex-shrink: 0; display: grid; place-items: center; border-radius: 50%;
+.soon-who { width: 62px; flex-shrink: 0; display: flex; flex-direction: column; align-items: center; gap: 3px; }
+.soon-who > span { width: 34px; height: 34px; display: grid; place-items: center; border-radius: 50%;
   background: color-mix(in srgb, var(--c) 28%, var(--card)); border: 2px solid var(--c); }
+.soon-who small { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .7rem; font-weight: 700; color: var(--muted); }
 
 .podium { width: 100%; display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; padding: 14px 8px; }
 .podium > span { min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 4px; }
