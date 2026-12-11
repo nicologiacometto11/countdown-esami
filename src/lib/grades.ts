@@ -1,4 +1,4 @@
-import { PASS } from './examType'
+import { isPartial, PASS } from './examType'
 import type { Exam } from './types'
 
 /** Nel database la lode è 31; nella media vale 30. */
@@ -14,7 +14,7 @@ export function career(exams: Exam[]): { average: number | null; cfu: number } {
   let weighted = 0
   let graded = 0
   for (const e of exams) {
-    if (!e.done || !e.cfu) continue
+    if (!e.done || !e.cfu || isPartial(e.notes)) continue
     cfu += e.cfu
     if (e.grade && e.notes !== PASS) {
       weighted += Math.min(e.grade, 30) * e.cfu

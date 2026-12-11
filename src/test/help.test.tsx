@@ -35,7 +35,7 @@ describe('guida', () => {
     render(<Help />)
     const text = guide()!.textContent!
     for (const word of [
-      'PIN', 'Aggiungi un esame', 'Esame già dato', 'Scritto', 'Idoneità', 'Modifica', 'Elimina', 'Superato', 'Ripristina',
+      'PIN', 'Aggiungi un esame', 'Esame già dato', 'Scritto', 'Idoneità', 'Parziale / esonero', 'Modifica', 'Elimina', 'Superato', 'Ripristina',
       'Com’è andata?', 'Non passato', 'Spostato', 'Rifiuto il voto', 'Annulla l’ultimo tentativo', 'consolare', 'Passati',
       'Libretto', 'Dalle', 'Segna ieri', '18 ore', 'lunedì', 'media', 'Scommetti', 'Notizie', 'calendario', 'Annulla',
       'schermata Home', 'senza rete', 'Aggiorna', 'voti compresi',

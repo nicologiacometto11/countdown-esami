@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { countdownLabel, daysUntil, formatDate, monthYear, urgency } from '../lib/dates'
-import { isExamType, PASS } from '../lib/examType'
+import { isExamType, isPartial, PASS } from '../lib/examType'
 import { isUndated, undoLastAttempt } from '../lib/exams'
 import { formatGrade } from '../lib/grades'
 import type { ExamPatch } from '../lib/store'
@@ -74,7 +74,7 @@ export function ExamList({ exams, members, meId, showPast, hasGrades, onResult, 
               const [big, small] = e.done
                 ? e.grade
                   ? [formatGrade(e.grade), 'voto']
-                  : ['✓', hasGrades ? 'idoneo' : 'passato']
+                  : ['✓', isPartial(e.notes) ? 'superato' : hasGrades ? 'idoneo' : 'passato']
                 : showPast
                   ? ['…', 'in attesa']
                   : undated
@@ -121,7 +121,7 @@ export function ExamList({ exams, members, meId, showPast, hasGrades, onResult, 
                       <span>· {undated ? 'data da decidere' : showPast ? monthYear(e.date) : formatDate(e.date)}</span>
                       {/* "idoneo" è già scritto nel riquadro */}
                       {isExamType(e.notes) && !(e.done && e.notes === PASS) && <span>· {e.notes}</span>}
-                      {!!e.cfu && <span>· {e.cfu} CFU</span>}
+                      {!!e.cfu && !isPartial(e.notes) && <span>· {e.cfu} CFU</span>}
                     </div>
                     {!!e.attempts?.length && (
                       <div className="attempts">

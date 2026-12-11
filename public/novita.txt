@@ -1,1 +1,1 @@
-❔ Guida a tutte le funzioni col “?” in alto, e classifica da lunedì a domenica
+🧩 Nuovo tipo “Parziale / esonero”: ha il countdown ma non conta CFU due volte

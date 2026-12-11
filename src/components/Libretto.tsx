@@ -1,5 +1,6 @@
 import { useEffect } from 'react'
 import { monthYear } from '../lib/dates'
+import { isPartial } from '../lib/examType'
 import { academicYear, career, formatAverage, formatGrade } from '../lib/grades'
 import type { Exam } from '../lib/types'
 import { useScrollLock } from '../lib/useScrollLock'
@@ -23,7 +24,7 @@ export function Libretto({ exams, cfu, total, text, onTotal, onClose }: Props) {
     return () => window.removeEventListener('keydown', onKey)
   }, [onClose])
 
-  const passed = exams.filter((e) => e.done).sort((a, b) => b.date.localeCompare(a.date))
+  const passed = exams.filter((e) => e.done && !isPartial(e.notes)).sort((a, b) => b.date.localeCompare(a.date))
   const years = new Map<string, Exam[]>()
   for (const e of passed) {
     const year = academicYear(e.date)

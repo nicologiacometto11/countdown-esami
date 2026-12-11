@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { addDays, toDay } from '../lib/dates'
-import { PASS } from '../lib/examType'
+import { isPartial, PASS } from '../lib/examType'
 import type { ExamPatch } from '../lib/store'
 import type { Exam } from '../lib/types'
 import { CfuInput, GradeSelect, validCfu } from './GradeFields'
@@ -20,12 +20,14 @@ export function ResultForm({ exam, canReject, onSave, onCancel }: Props) {
   const [rejecting, setRejecting] = useState(false)
   const [retry, setRetry] = useState('')
 
+  const partial = isPartial(exam.notes)
+
   return (
     <form
       className="result-form"
       onSubmit={(e) => {
         e.preventDefault()
-        const credits = cfu ? Number(cfu) : null
+        const credits = !partial && cfu ? Number(cfu) : null
         if (!rejecting) return onSave({ done: true, cfu: credits, grade: grade ? Number(grade) : null })
         if (!retry) return
         onSave({
@@ -53,11 +55,13 @@ export function ResultForm({ exam, canReject, onSave, onCancel }: Props) {
         </>
       ) : (
         <>
-          <CfuInput value={cfu} onChange={setCfu} />
-          {exam.notes !== PASS && <GradeSelect value={grade} onChange={setGrade} />}
+          {!partial && <CfuInput value={cfu} onChange={setCfu} />}
+          {exam.notes !== PASS && (
+            <GradeSelect value={grade} onChange={setGrade} none={partial ? 'Senza voto' : undefined} />
+          )}
         </>
       )}
-      <button className="primary" disabled={rejecting ? !retry : !validCfu(cfu, grade)}>
+      <button className="primary" disabled={rejecting ? !retry : !partial && !validCfu(cfu, grade)}>
         Salva
       </button>
       {canReject && !rejecting && grade && (

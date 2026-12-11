@@ -27,6 +27,7 @@ const SECTIONS: [title: string, points: string[]][] = [
       '“+ Aggiungi un esame”: materia, data, CFU e se è Scritto, Orale o tutti e due.',
       '“+ Esame già dato”: per quelli passati, con voto e CFU (servono per la media e il libretto).',
       'Idoneità ✓: per gli esami senza voto (inglese, laboratori…). Contano nei CFU, non nella media.',
+      'Parziale / esonero: ha countdown, voto e scommesse ma non dà CFU e non entra in media. I CFU mettili solo sull’esame che chiude la materia.',
       'I nomi si sistemano da soli: niente emoji né tutto maiuscolo.',
       'Con Modifica ed Elimina cambi i tuoi esami (quelli degli altri non si toccano).',
     ],

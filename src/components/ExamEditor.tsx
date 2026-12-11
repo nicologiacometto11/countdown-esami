@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { toDay } from '../lib/dates'
-import { examType, isExamType, PASS } from '../lib/examType'
+import { examType, isExamType, isPartial, PASS } from '../lib/examType'
 import { isUndated } from '../lib/exams'
 import { cleanTitle } from '../lib/title'
 import type { Exam } from '../lib/types'
@@ -28,6 +28,7 @@ export function ExamEditor({ heading, initial, passed, hasGrades, onSave, onCanc
   const [written, setWritten] = useState(oldType.includes('Scritto'))
   const [oral, setOral] = useState(/orale/i.test(oldType))
   const [pass, setPass] = useState(oldType === PASS)
+  const [partial, setPartial] = useState(isPartial(oldType))
   const [cfu, setCfu] = useState(initial?.cfu ? String(initial.cfu) : '')
   const [grade, setGrade] = useState(initial?.grade ? String(initial.grade) : '')
   const [busy, setBusy] = useState(false)
@@ -35,7 +36,9 @@ export function ExamEditor({ heading, initial, passed, hasGrades, onSave, onCanc
   // Un esame nuovo già dato deve avere i CFU; in modifica restano facoltativi
   const name = cleanTitle(title)
   const vote = pass ? '' : grade
-  const ready = !!name && (!!date || undated) && validCfu(cfu, vote) && (!passed || !!initial || !!cfu)
+  // Un parziale non ha CFU
+  const ready =
+    !!name && (!!date || undated) && (partial || (validCfu(cfu, vote) && (!passed || !!initial || !!cfu)))
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -47,8 +50,8 @@ export function ExamEditor({ heading, initial, passed, hasGrades, onSave, onCanc
       await onSave({
         title: name,
         date: date || initial!.date,
-        notes: pass ? PASS : (examType(written, oral) ?? keep),
-        cfu: cfu ? Number(cfu) : null,
+        notes: pass ? PASS : (examType(written, oral, partial) ?? keep),
+        cfu: !partial && cfu ? Number(cfu) : null,
         grade: vote ? Number(vote) : null,
         done: passed,
       })
@@ -76,14 +79,15 @@ export function ExamEditor({ heading, initial, passed, hasGrades, onSave, onCanc
         value={date}
         onChange={(e) => setDate(e.target.value)}
       />
-      {hasGrades && <CfuInput value={cfu} onChange={setCfu} />}
-      {hasGrades && passed && !pass && <GradeSelect value={grade} onChange={setGrade} />}
+      {hasGrades && !partial && <CfuInput value={cfu} onChange={setCfu} />}
+      {hasGrades && passed && !pass && <GradeSelect value={grade} onChange={setGrade} none={partial ? 'Senza voto' : undefined} />}
       <div className="chips">
         {(
           [
             ['Scritto', written, () => { setWritten(!written); setPass(false) }],
             ['Orale', oral, () => { setOral(!oral); setPass(false) }],
-            ['Idoneità ✓', pass, () => { setPass(!pass); setWritten(false); setOral(false) }],
+            ['Idoneità ✓', pass, () => { setPass(!pass); setWritten(false); setOral(false); setPartial(false) }],
+            ['Parziale / esonero', partial, () => { setPartial(!partial); setPass(false) }],
           ] as const
         ).map(([label, on, toggle]) => (
           <button type="button" key={label} aria-pressed={on} className={`chip ${on ? 'active' : ''}`} onClick={toggle}>

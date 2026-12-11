@@ -19,6 +19,7 @@ React + Vite + TypeScript, dati condivisi su **Supabase** (Postgres + realtime).
 - 🔮 Scommesse sul voto degli amici (si punta fino a due giorni prima; segrete fino al giorno dell'esame): 1 punto al più vicino, 3 se indovini. In cima all'app ti avvisa se hai vinto
 - ↩️ Niente finestre di conferma: dopo aver eliminato o segnato qualcosa hai 5 secondi per toccare "Annulla"
 - 📝 Per ogni esame puoi scegliere scritto, orale, entrambi oppure idoneità (conta nei CFU, non nella media, niente scommesse)
+- 🧩 Parziale / esonero: countdown, voto e scommesse, ma niente CFU e fuori dalla media e dal libretto
 - 🧹 Nomi in ordine: niente emoji né tutto maiuscolo (restano sigle, livelli come B1 e numeri romani)
 - 🔎 Filtro per persona. "Passati" è una vista a parte, dal più recente, con il voto in grande e mese e anno
 - ✅ Segna un esame come passato (con CFU e voto), oppure eliminalo (solo i tuoi)
