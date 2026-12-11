@@ -14,6 +14,21 @@ const seen = () => {
 /** Tutto quello che si può fare. Va aggiornata insieme alle funzioni. */
 const SECTIONS: [title: string, points: string[]][] = [
   [
+    '✨ Novità',
+    // la più recente in cima
+    [
+      'Su iPhone la pagina non si ingrandisce più da sola, e la tastiera si apre solo quando tocchi un campo.',
+      '🧩 Parziale / esonero: countdown e voto, senza contare i CFU due volte.',
+      '❔ Questa guida, sempre disponibile col “?” in alto.',
+      '📆 La settimana della classifica va da lunedì a domenica.',
+      '🎓 Libretto: tocca la barra dei CFU.',
+      '✓ Idoneità: per gli esami senza voto.',
+      '🕘 Passati: una vista a parte, col voto in grande.',
+      '📴 L’app si apre anche senza rete.',
+      '🧹 I nomi degli esami si sistemano da soli.',
+    ],
+  ],
+  [
     '👤 Il tuo profilo',
     [
       'Scegli il tuo nome (o aggiungiti), con un’emoji e un colore solo tuoi, e un PIN di 4 cifre. Il telefono se lo ricorda.',
