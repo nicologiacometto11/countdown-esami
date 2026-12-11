@@ -31,6 +31,11 @@ export function formatDate(s: string): string {
   })
 }
 
+/** "nov 2024": per gli esami passati il giorno non serve. */
+export function monthYear(s: string): string {
+  return parseDay(s).toLocaleDateString('it-IT', { month: 'short', year: 'numeric' })
+}
+
 export function countdownLabel(n: number): string {
   if (n === 0) return 'Oggi!'
   if (n === 1) return 'Domani'

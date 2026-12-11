@@ -1,5 +1,8 @@
 /** Il tipo d'esame è salvato nella colonna `notes` (usata prima per le note libere). */
-const TYPES = ['Scritto', 'Orale', 'Scritto + orale']
+/** Esame senza voto: vale i CFU ma non entra nella media. */
+export const PASS = 'Idoneità'
+
+const TYPES = ['Scritto', 'Orale', 'Scritto + orale', PASS]
 
 export function examType(written: boolean, oral: boolean): string | null {
   if (written && oral) return TYPES[2]

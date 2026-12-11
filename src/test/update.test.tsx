@@ -22,6 +22,12 @@ describe('avviso nuova versione', () => {
     render(<UpdateNotice />)
     await vi.waitFor(() => expect(button()).toBeTruthy())
   })
+  it('dice cosa c’è di nuovo', async () => {
+    vi.stubGlobal('fetch', vi.fn(async (url: string) =>
+      new Response(url.endsWith('novita.txt') ? '🔮 Ora puoi scommettere sui voti\n' : page('index-NUOVA.js'))))
+    render(<UpdateNotice />)
+    expect(await screen.findByText(/Ora puoi scommettere sui voti/)).toBeTruthy()
+  })
   it('non compare se è la stessa', async () => {
     serve('index-VECCHIA.js')
     render(<UpdateNotice />)

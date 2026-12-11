@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { daysUntil, formatDate, toDay } from '../lib/dates'
+import { PASS } from '../lib/examType'
 import { isUndated } from '../lib/exams'
 import type { Attempt, Exam } from '../lib/types'
 import { ResultForm } from './ResultForm'
@@ -126,7 +127,7 @@ function Question({ exam, hasGrades, hasAttempts, onUpdate, onDelete, onRetry }:
             className="chip"
             onClick={() => (hasGrades ? setAnswer('passed') : onUpdate(exam, { done: true }))}
           >
-            {hasAttempts ? 'Ho il voto' : 'Passato'}
+            {hasAttempts && exam.notes !== PASS ? 'Ho il voto' : 'Passato'}
           </button>
           <button className="chip" onClick={notPassed}>
             Non passato

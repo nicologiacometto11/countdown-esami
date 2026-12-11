@@ -14,6 +14,7 @@ afterEach(() => {
   vi.restoreAllMocks()
 })
 
+const isPast = (x: Exam) => x.done || x.date < toDay()
 const exam = (over: Partial<Exam> = {}): Exam => ({
   id: 'e1', member_id: 'm1', title: 'Analisi', date: addDays(toDay(), -2), notes: null, done: false, cfu: 9, grade: null, ...over,
 })
@@ -57,7 +58,7 @@ describe("Com'è andata?", () => {
 describe('modifica esame', () => {
   const edit = (e: Exam) => {
     const onEdit = vi.fn()
-    render(<ExamList hasGrades exams={[e]} members={new Map()} meId="m1" showPast onResult={() => {}} onEdit={onEdit} onDelete={() => {}} />)
+    render(<ExamList hasGrades exams={[e]} members={new Map()} meId="m1" showPast={isPast(e)} onResult={() => {}} onEdit={onEdit} onDelete={() => {}} />)
     fireEvent.click(screen.getByTitle('Modifica'))
     return onEdit
   }
@@ -87,16 +88,15 @@ describe('modifica esame', () => {
 
 describe('barra dei CFU', () => {
   it('parte da 180 e ricorda il totale scelto', () => {
-    const { unmount } = render(<CfuProgress cfu={96} />)
+    const { unmount } = render(<CfuProgress cfu={96} exams={[]} />)
     expect(screen.getByRole('progressbar').getAttribute('aria-valuemax')).toBe('180')
     expect(screen.queryByLabelText('CFU totali del corso')).toBeNull() // solo una linea, senza campi
     fireEvent.click(screen.getByRole('button', { name: /96 \/ 180 CFU/ }))
     type('CFU totali del corso', '120')
-    fireEvent.blur(screen.getByLabelText('CFU totali del corso'))
     unmount()
-    render(<CfuProgress cfu={96} />)
+    render(<CfuProgress cfu={96} exams={[]} />)
     expect(screen.getByRole('progressbar').getAttribute('aria-valuemax')).toBe('120')
-    expect(screen.getByRole('button', { name: '96 / 120 CFU · 80%' })).toBeTruthy()
+    expect(screen.getByRole('button', { name: /96 \/ 120 CFU · 80%/ })).toBeTruthy()
   })
 })
 
@@ -117,14 +117,14 @@ describe('pulsanti degli esami', () => {
     [false, ['Superato', 'Modifica', 'Elimina']],
     [true, ['Ripristina', 'Modifica', 'Elimina']],
   ])('hanno il nome scritto (esame superato: %s)', (done, names) => {
-    render(<ExamList hasGrades exams={[exam({ done })]} members={new Map()} meId="m1" showPast onResult={() => {}} onEdit={() => {}} onDelete={() => {}} />)
+    render(<ExamList hasGrades exams={[exam({ done })]} members={new Map()} meId="m1" showPast={isPast(exam({ done }))} onResult={() => {}} onEdit={() => {}} onDelete={() => {}} />)
     expect(screen.getAllByRole('button').map((b) => b.textContent)).toEqual(names)
   })
 })
 
 describe('"Superato" solo dal giorno dell’esame', () => {
   const list = (e: Exam) =>
-    render(<ExamList hasGrades exams={[e]} members={new Map()} meId="m1" showPast onResult={() => {}} onEdit={() => {}} onDelete={() => {}} />)
+    render(<ExamList hasGrades exams={[e]} members={new Map()} meId="m1" showPast={isPast(e)} onResult={() => {}} onEdit={() => {}} onDelete={() => {}} />)
   const superato = () => screen.queryByRole('button', { name: 'Superato' })
 
   it('non c’è su un esame futuro', () => {

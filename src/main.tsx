@@ -12,3 +12,8 @@ createRoot(document.getElementById('root')!).render(
     <UpdateNotice />
   </StrictMode>,
 )
+
+// Fa aprire l'app anche senza rete (solo sul sito pubblicato)
+if (import.meta.env.PROD && 'serviceWorker' in navigator) {
+  navigator.serviceWorker.register(`${import.meta.env.BASE_URL}sw.js`).catch(() => {})
+}

@@ -1,6 +1,6 @@
 import { useState } from 'react'
-import { countdownLabel, daysUntil, formatDate, urgency } from '../lib/dates'
-import { isExamType } from '../lib/examType'
+import { countdownLabel, daysUntil, formatDate, monthYear, urgency } from '../lib/dates'
+import { isExamType, PASS } from '../lib/examType'
 import { isUndated, undoLastAttempt } from '../lib/exams'
 import { formatGrade } from '../lib/grades'
 import type { ExamPatch } from '../lib/store'
@@ -36,20 +36,25 @@ export function ExamList({ exams, members, meId, showPast, hasGrades, onResult, 
     else setPassing(e.id)
   }
 
-  const visible = exams.filter((e) => showPast || isUndated(e) || daysUntil(e.date) >= 0)
+  // Due viste separate: i passati (dal più recente) oppure quelli ancora da dare
+  const isPast = (e: Exam) => e.done || (!isUndated(e) && daysUntil(e.date) < 0)
+  const visible = exams.filter((e) => isPast(e) === showPast)
+  if (showPast) visible.sort((a, b) => b.date.localeCompare(a.date))
 
   if (visible.length === 0) {
-    return <p className="empty muted">Nessun esame in arrivo. Beati voi 😎</p>
+    return <p className="empty muted">{showPast ? 'Nessun esame passato, per ora.' : 'Nessun esame in arrivo. Beati voi 😎'}</p>
   }
 
-  // Raggruppa per mese
+  // Raggruppa per mese (i passati per anno)
   const groups = new Map<string, Exam[]>()
   // quelli con la data da decidere in fondo
   for (const e of [...visible].sort((a, b) => Number(isUndated(a)) - Number(isUndated(b)))) {
     const [y, m] = e.date.split('-').map(Number)
     const label = isUndated(e)
       ? 'Data da decidere'
-      : new Date(y, m - 1, 1).toLocaleDateString('it-IT', { month: 'long', year: 'numeric' })
+      : showPast
+        ? String(y)
+        : new Date(y, m - 1, 1).toLocaleDateString('it-IT', { month: 'long', year: 'numeric' })
     if (!groups.has(label)) groups.set(label, [])
     groups.get(label)!.push(e)
   }
@@ -65,6 +70,18 @@ export function ExamList({ exams, members, meId, showPast, hasGrades, onResult, 
               const n = daysUntil(e.date)
               const mine = e.member_id === meId
               const undated = isUndated(e)
+              // Nel riquadro: il conto alla rovescia, o il risultato se l'esame è passato
+              const [big, small] = e.done
+                ? e.grade
+                  ? [formatGrade(e.grade), 'voto']
+                  : ['✓', hasGrades ? 'idoneo' : 'passato']
+                : showPast
+                  ? ['…', 'in attesa']
+                  : undated
+                    ? ['?', 'data']
+                    : n > 1
+                      ? [n, 'giorni']
+                      : ['', countdownLabel(n)]
               if (editing === e.id) {
                 return (
                   <li key={e.id}>
@@ -89,8 +106,8 @@ export function ExamList({ exams, members, meId, showPast, hasGrades, onResult, 
                   style={{ '--c': m?.color ?? '#888' } as React.CSSProperties}
                 >
                   <div className="countdown">
-                    <span className="days">{undated ? '?' : n > 1 ? n : ''}</span>
-                    <span className="label">{undated ? 'data' : n > 1 ? 'giorni' : countdownLabel(n)}</span>
+                    <span className="days">{big}</span>
+                    <span className="label">{small}</span>
                     <span className="avatar-badge" aria-hidden="true">
                       {m?.emoji}
                     </span>
@@ -101,10 +118,10 @@ export function ExamList({ exams, members, meId, showPast, hasGrades, onResult, 
                       <span className="who">
                         {m?.name ?? '?'}
                       </span>
-                      <span>· {undated ? 'data da decidere' : formatDate(e.date)}</span>
-                      {isExamType(e.notes) && <span>· {e.notes}</span>}
+                      <span>· {undated ? 'data da decidere' : showPast ? monthYear(e.date) : formatDate(e.date)}</span>
+                      {/* "idoneo" è già scritto nel riquadro */}
+                      {isExamType(e.notes) && !(e.done && e.notes === PASS) && <span>· {e.notes}</span>}
                       {!!e.cfu && <span>· {e.cfu} CFU</span>}
-                      {!!e.grade && <span>· voto {formatGrade(e.grade)}</span>}
                     </div>
                     {!!e.attempts?.length && (
                       <div className="attempts">
@@ -125,7 +142,7 @@ export function ExamList({ exams, members, meId, showPast, hasGrades, onResult, 
                       </div>
                     )}
                   </div>
-                  {onBet && (
+                  {onBet && e.notes !== PASS && (
                     <Bets exam={e} bets={bets} members={members} meId={meId} onBet={(grade) => onBet(e, grade)} />
                   )}
                   {mine && (

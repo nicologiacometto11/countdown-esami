@@ -16,6 +16,8 @@ import { betPoints, currentAttempt } from './lib/bets'
 import { isUndated, isUpcoming } from './lib/exams'
 import { describeChange, previousValues } from './lib/changes'
 import { career } from './lib/grades'
+import { readSnapshot, saveSnapshot } from './lib/offline'
+import { cleanTitle } from './lib/title'
 import { getMe, setMe, store, type ExamPatch } from './lib/store'
 import { capMinutes } from './lib/study'
 import type { Exam, Snapshot } from './lib/types'
@@ -27,11 +29,21 @@ const hasPin = (id: string) => store.hasPin(id)
 const enterPin = (id: string, pin: string) => store.enterPin(id, pin)
 
 export default function App() {
-  const [loaded, setData] = useState<Snapshot | null>(null)
+  // Si parte dall'ultima copia salvata: l'app si apre subito, anche senza rete
+  const [loaded, setData] = useState<Snapshot | null>(readSnapshot)
+  // Se il telefono sa già di essere senza rete lo si dice subito, senza aspettare i tentativi
+  const [offline, setOffline] = useState(() => !navigator.onLine && !!readSnapshot())
   // Esami eliminati ma ancora annullabili: spariti dalla vista, non ancora dal database
   const [deleting, setDeleting] = useState<string[]>([])
   const data = useMemo(
-    () => loaded && { ...loaded, exams: loaded.exams.filter((e) => !deleting.includes(e.id)) },
+    () =>
+      loaded && {
+        ...loaded,
+        // I nomi si mostrano in ordine anche per gli esami salvati prima
+        exams: loaded.exams
+          .filter((e) => !deleting.includes(e.id))
+          .map((e) => ({ ...e, title: cleanTitle(e.title) || e.title })),
+      },
     [loaded, deleting],
   )
   const { show, bar } = useUndo()
@@ -45,16 +57,26 @@ export default function App() {
 
   const refresh = useCallback(async () => {
     try {
-      setData(await store.load())
+      const fresh = await store.load()
+      setData(fresh)
+      saveSnapshot(fresh)
+      setOffline(false)
       setError(null)
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'Errore di connessione')
+      // Con una copia salvata si va avanti con quella, dicendo che non è aggiornata
+      if (readSnapshot()) setOffline(true)
+      else setError(e instanceof Error ? e.message : 'Errore di connessione')
     }
   }, [])
 
   useEffect(() => {
     refresh()
-    return store.subscribe(refresh)
+    window.addEventListener('online', refresh)
+    const unsubscribe = store.subscribe(refresh)
+    return () => {
+      window.removeEventListener('online', refresh)
+      unsubscribe()
+    }
   }, [refresh])
 
   const run = async (fn: () => Promise<unknown>) => {
@@ -62,7 +84,11 @@ export default function App() {
       await fn()
       await refresh()
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'Qualcosa è andato storto')
+      setError(
+        !navigator.onLine
+          ? 'Sei offline: la modifica non è stata salvata'
+          : e instanceof Error ? e.message : 'Qualcosa è andato storto',
+      )
     }
   }
 
@@ -172,6 +198,8 @@ export default function App() {
         </button>
       </header>
 
+      {offline && <p className="offline">📴 Sei offline: questi sono gli ultimi dati salvati</p>}
+
       {error && (
         <p className="error banner" onClick={() => setError(null)}>
           ⚠️ {error}
@@ -188,7 +216,9 @@ export default function App() {
         onDelete={removeExam}
       />
 
-      {data.hasGrades && <CfuProgress key={me.id} cfu={myStats?.cfu ?? 0} />}
+      {data.hasGrades && (
+        <CfuProgress key={me.id} cfu={myStats?.cfu ?? 0} exams={data.exams.filter((e) => e.member_id === me.id)} />
+      )}
 
       <section className={`hero card ${myNext ? urgency(daysUntil(myNext.date)) : ''}`}>
         {myNext ? (
@@ -245,8 +275,8 @@ export default function App() {
           <ExamForm
             hasGrades={data.hasGrades}
             onAdd={(exam) => {
-              // Un esame già dato finisce tra i "passati": li mostra, così si vede il voto
-              if (exam.done) setShowPast(true)
+              // Mostra la vista in cui finisce l'esame appena aggiunto
+              setShowPast(exam.done)
               return run(() => store.addExam({ ...exam, member_id: me.id }))
             }}
           />

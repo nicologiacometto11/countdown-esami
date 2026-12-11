@@ -11,6 +11,7 @@ afterEach(() => {
   vi.restoreAllMocks()
 })
 
+const isPast = (x: Exam) => x.done || x.date < toDay()
 const first = '2026-09-10'
 const second = addDays(toDay(), -2)
 const exam = (over: Partial<Exam> = {}): Exam => ({
@@ -20,7 +21,7 @@ const exam = (over: Partial<Exam> = {}): Exam => ({
 const UNDO = 'Annulla l’ultimo tentativo'
 const list = (e: Exam, meId = 'me') => {
   const onResult = vi.fn()
-  render(<ExamList hasGrades hasAttempts exams={[e]} members={new Map()} meId={meId} showPast onResult={onResult} onEdit={() => {}} onDelete={() => {}} />)
+  render(<ExamList hasGrades hasAttempts exams={[e]} members={new Map()} meId={meId} showPast={isPast(e)} onResult={onResult} onEdit={() => {}} onDelete={() => {}} />)
   return onResult
 }
 const click = (name: string) => fireEvent.click(screen.getByRole('button', { name }))

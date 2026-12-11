@@ -16,7 +16,7 @@ export function CfuInput({ value, onChange }: { value: string; onChange: (v: str
 export function GradeSelect({ value, onChange }: { value: string; onChange: (v: string) => void }) {
   return (
     <select aria-label="Voto" value={value} onChange={(e) => onChange(e.target.value)}>
-      <option value="">Nessun voto</option>
+      <option value="">Idoneità (senza voto)</option>
       {Array.from({ length: LODE - 17 }, (_, i) => LODE - i).map((g) => (
         <option key={g} value={g}>
           {formatGrade(g)}

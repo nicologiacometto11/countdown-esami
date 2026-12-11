@@ -1,3 +1,4 @@
+import { PASS } from './examType'
 import type { Exam } from './types'
 
 /** Nel database la lode è 31; nella media vale 30. */
@@ -15,10 +16,17 @@ export function career(exams: Exam[]): { average: number | null; cfu: number } {
   for (const e of exams) {
     if (!e.done || !e.cfu) continue
     cfu += e.cfu
-    if (e.grade) {
+    if (e.grade && e.notes !== PASS) {
       weighted += Math.min(e.grade, 30) * e.cfu
       graded += e.cfu
     }
   }
   return { average: graded ? weighted / graded : null, cfu }
+}
+
+/** "2024/25": l'anno accademico comincia a ottobre. */
+export function academicYear(date: string): string {
+  const [year, month] = date.split('-').map(Number)
+  const start = month >= 10 ? year : year - 1
+  return `${start}/${String((start + 1) % 100).padStart(2, '0')}`
 }

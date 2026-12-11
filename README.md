@@ -11,21 +11,24 @@ React + Vite + TypeScript, dati condivisi su **Supabase** (Postgres + realtime).
 - ➕ "Esame già dato" per inserire subito quelli passati, con CFU e voto
 - ❓ "Com'è andata?" per gli esami con la data passata: ho il voto, non passato o spostato
 - ✏️ Modifica i tuoi esami (materia, data, CFU, scritto/orale, voto)
-- 📊 Linea dei CFU verso la laurea sopra il prossimo esame (tocca i numeri per cambiare il totale)
+- 📊 Linea dei CFU verso la laurea sopra il prossimo esame: toccandola si apre il libretto (CFU fatti e mancanti, media, esami per anno accademico da ottobre a settembre, totale del corso)
 - 📱 Si aggiunge alla schermata Home e si apre come un'app (su iPhone un avviso spiega come)
 - 📅 I tuoi esami nel calendario del telefono, con un promemoria il giorno prima alle 18
 - 🎉 In cima le notizie del gruppo: chi ha superato un esame negli ultimi 7 giorni (senza voto)
 - 🔁 Voto rifiutato o non passato: resta lo storico dei tentativi. Dopo un "non passato" scegli il nuovo appello o lo lasci con data da decidere. Un tentativo segnato per sbaglio si può annullare. Nessun annuncio al gruppo, a meno di toccare "Fammi consolare"
 - 🔮 Scommesse sul voto degli amici (si punta fino a due giorni prima; segrete fino al giorno dell'esame): 1 punto al più vicino, 3 se indovini. In cima all'app ti avvisa se hai vinto
 - ↩️ Niente finestre di conferma: dopo aver eliminato o segnato qualcosa hai 5 secondi per toccare "Annulla"
-- 📝 Per ogni esame puoi scegliere scritto, orale o entrambi
-- 🔎 Filtro per persona, esami passati nascosti di default
+- 📝 Per ogni esame puoi scegliere scritto, orale, entrambi oppure idoneità (conta nei CFU, non nella media, niente scommesse)
+- 🧹 Nomi in ordine: niente emoji né tutto maiuscolo (restano sigle, livelli come B1 e numeri romani)
+- 🔎 Filtro per persona. "Passati" è una vista a parte, dal più recente, con il voto in grande e mese e anno
 - ✅ Segna un esame come passato (con CFU e voto), oppure eliminalo (solo i tuoi)
 - 🎓 Media dei voti pesata sui CFU in classifica (30L vale 30; le idoneità non contano). I CFU di ognuno si vedono solo nella sua barra
 - 🔥 "Hai studiato oggi?" → 30 min / 1h / 2h / 3h oppure orario di inizio e fine: la durata la calcola l'app e più sessioni si sommano (massimo 18 ore al giorno)
 - ⏪ Dimenticato di segnarlo? Puoi recuperare (o correggere) il giorno prima
 - 🏆 Classifica: streak, record, ore negli ultimi 7 giorni, prossimo esame di ognuno
 - ⚡ Aggiornamenti in tempo reale tra i telefoni di tutti
+- 📴 Si apre anche senza rete, con gli ultimi dati scaricati (le modifiche richiedono la connessione)
+- 🔄 Quando esce una versione nuova l'app lo dice, con una riga sulle novità (`public/novita.txt`, da aggiornare a ogni rilascio)
 
 La streak non si azzera a mezzanotte: se ieri hai studiato e oggi non ancora, vale fino a fine giornata.
 
@@ -87,8 +90,10 @@ src/
     Leaderboard.tsx     classifica
   lib/
     store.ts            dati: Supabase oppure demo (localStorage)
+    offline.ts          ultima copia dei dati per quando manca la rete
     dates.ts            countdown e calcolo streak
     types.ts
+public/sw.js            service worker: apre l'app anche offline
 supabase/schema.sql     tabelle e permessi
 supabase/pin.sql        PIN a 4 cifre
 supabase/voti.sql       CFU e voti

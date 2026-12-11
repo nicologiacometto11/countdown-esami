@@ -9,6 +9,8 @@ const BUNDLE = /assets\/index-[\w-]+\.js/
  */
 export function UpdateNotice() {
   const [outdated, setOutdated] = useState(false)
+  // Una riga su cosa porta la versione nuova (public/novita.txt)
+  const [news, setNews] = useState('')
 
   useEffect(() => {
     const check = async () => {
@@ -18,7 +20,11 @@ export function UpdateNotice() {
       try {
         const res = await fetch(import.meta.env.BASE_URL, { cache: 'no-store' })
         const latest = (await res.text()).match(BUNDLE)?.[0]
-        if (res.ok && latest && latest !== current) setOutdated(true)
+        if (!res.ok || !latest || latest === current) return
+        setOutdated(true)
+        const note = await fetch(`${import.meta.env.BASE_URL}novita.txt`, { cache: 'no-store' })
+        const line = (await note.text()).trim().split('\n')[0]
+        if (note.ok && !line.startsWith('<')) setNews(line)
       } catch {
         /* senza rete: si ricontrolla la prossima volta */
       }
@@ -31,7 +37,8 @@ export function UpdateNotice() {
   if (!outdated) return null
   return (
     <button className="primary update" onClick={() => location.reload()}>
-      🔄 Nuova versione: Aggiorna
+      <span>🔄 Nuova versione: Aggiorna</span>
+      {news && <small>{news}</small>}
     </button>
   )
 }

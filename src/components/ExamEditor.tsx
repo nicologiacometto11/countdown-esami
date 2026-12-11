@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import { toDay } from '../lib/dates'
-import { examType, isExamType } from '../lib/examType'
+import { examType, isExamType, PASS } from '../lib/examType'
 import { isUndated } from '../lib/exams'
+import { cleanTitle } from '../lib/title'
 import type { Exam } from '../lib/types'
 import { CfuInput, GradeSelect, validCfu } from './GradeFields'
 
@@ -26,12 +27,15 @@ export function ExamEditor({ heading, initial, passed, hasGrades, onSave, onCanc
   const oldType = isExamType(initial?.notes ?? null) ? initial!.notes! : ''
   const [written, setWritten] = useState(oldType.includes('Scritto'))
   const [oral, setOral] = useState(/orale/i.test(oldType))
+  const [pass, setPass] = useState(oldType === PASS)
   const [cfu, setCfu] = useState(initial?.cfu ? String(initial.cfu) : '')
   const [grade, setGrade] = useState(initial?.grade ? String(initial.grade) : '')
   const [busy, setBusy] = useState(false)
 
   // Un esame nuovo già dato deve avere i CFU; in modifica restano facoltativi
-  const ready = !!title.trim() && (!!date || undated) && validCfu(cfu, grade) && (!passed || !!initial || !!cfu)
+  const name = cleanTitle(title)
+  const vote = pass ? '' : grade
+  const ready = !!name && (!!date || undated) && validCfu(cfu, vote) && (!passed || !!initial || !!cfu)
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -41,11 +45,11 @@ export function ExamEditor({ heading, initial, passed, hasGrades, onSave, onCanc
       // Senza tipo scelto, le eventuali vecchie note scritte a mano restano dove sono
       const keep = initial && !isExamType(initial.notes) ? initial.notes : null
       await onSave({
-        title: title.trim(),
+        title: name,
         date: date || initial!.date,
-        notes: examType(written, oral) ?? keep,
+        notes: pass ? PASS : (examType(written, oral) ?? keep),
         cfu: cfu ? Number(cfu) : null,
-        grade: grade ? Number(grade) : null,
+        grade: vote ? Number(vote) : null,
         done: passed,
       })
     } finally {
@@ -73,21 +77,16 @@ export function ExamEditor({ heading, initial, passed, hasGrades, onSave, onCanc
         onChange={(e) => setDate(e.target.value)}
       />
       {hasGrades && <CfuInput value={cfu} onChange={setCfu} />}
-      {hasGrades && passed && <GradeSelect value={grade} onChange={setGrade} />}
+      {hasGrades && passed && !pass && <GradeSelect value={grade} onChange={setGrade} />}
       <div className="chips">
         {(
           [
-            ['Scritto', written, setWritten],
-            ['Orale', oral, setOral],
+            ['Scritto', written, () => { setWritten(!written); setPass(false) }],
+            ['Orale', oral, () => { setOral(!oral); setPass(false) }],
+            ['Idoneità ✓', pass, () => { setPass(!pass); setWritten(false); setOral(false) }],
           ] as const
-        ).map(([label, on, set]) => (
-          <button
-            type="button"
-            key={label}
-            aria-pressed={on}
-            className={`chip ${on ? 'active' : ''}`}
-            onClick={() => set(!on)}
-          >
+        ).map(([label, on, toggle]) => (
+          <button type="button" key={label} aria-pressed={on} className={`chip ${on ? 'active' : ''}`} onClick={toggle}>
             {label}
           </button>
         ))}

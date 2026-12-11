@@ -13,6 +13,7 @@ import type { Bet, Exam, Member } from '../lib/types'
 
 afterEach(cleanup)
 
+const isPast = (x: Exam) => x.done || x.date < toDay()
 const members = new Map<string, Member>(
   [['me', 'Io'], ['g', 'Giulia'], ['m', 'Marco']].map(([id, name]) => [id, { id, name, emoji: '🦊', color: '#fff' }]),
 )
@@ -25,7 +26,7 @@ function list(e: Exam, { meId = 'me', bets = [] as Bet[] } = {}) {
   const onResult = vi.fn()
   const onBet = vi.fn()
   const view = render(
-    <ExamList hasGrades hasAttempts exams={[e]} members={members} meId={meId} showPast bets={bets} onBet={onBet}
+    <ExamList hasGrades hasAttempts exams={[e]} members={members} meId={meId} showPast={isPast(e)} bets={bets} onBet={onBet}
       onResult={onResult} onEdit={() => {}} onDelete={() => {}} />,
   )
   return { onResult, onBet, view }

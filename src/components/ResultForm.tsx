@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { addDays, toDay } from '../lib/dates'
+import { PASS } from '../lib/examType'
 import type { ExamPatch } from '../lib/store'
 import type { Exam } from '../lib/types'
 import { CfuInput, GradeSelect, validCfu } from './GradeFields'
@@ -53,7 +54,7 @@ export function ResultForm({ exam, canReject, onSave, onCancel }: Props) {
       ) : (
         <>
           <CfuInput value={cfu} onChange={setCfu} />
-          <GradeSelect value={grade} onChange={setGrade} />
+          {exam.notes !== PASS && <GradeSelect value={grade} onChange={setGrade} />}
         </>
       )}
       <button className="primary" disabled={rejecting ? !retry : !validCfu(cfu, grade)}>
