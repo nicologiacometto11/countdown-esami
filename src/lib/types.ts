@@ -50,6 +50,8 @@ export interface Snapshot {
   hasBets?: boolean
   /** false finché supabase/studio-ai.sql non è stato eseguito */
   hasStudy?: boolean
+  /** quali materiali esistono e a quale esame sono legati (il contenuto si scarica aprendoli) */
+  studySets?: Pick<StudySet, 'id' | 'exam_id'>[]
 }
 
 /* ---------- Studia con l'AI ---------- */

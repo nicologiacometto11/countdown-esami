@@ -98,26 +98,29 @@ export function supabaseStore(client: SupabaseClient): Store {
 
   const SET_COLUMNS = 'id,exam_id,member_id,kind,title,topic,content,created_at'
 
-  /** La tabella c'è? (non scarica i materiali: possono essere pesanti) */
-  const probeStudy = async () => {
-    const res = await client.from('study_sets').select('id').limit(1)
-    if (['PGRST205', '42P01'].includes(res.error?.code ?? '')) return false
-    check(res)
-    return true
+  /** Solo quali materiali ci sono: il contenuto può essere pesante e si scarica aprendoli. */
+  const loadStudyIndex = async () => {
+    try {
+      return { hasStudy: true, studySets: await loadAll<Pick<StudySet, 'id' | 'exam_id'>>('study_sets', 'id,exam_id') }
+    } catch (e) {
+      // la tabella non esiste ancora
+      if (!['PGRST205', '42P01'].includes((e as { code?: string }).code ?? '')) throw e
+      return { hasStudy: false, studySets: [] }
+    }
   }
 
   return {
     mode: 'supabase',
     async load() {
-      const [members, exams, logs, social, hasStudy] = await Promise.all([
+      const [members, exams, logs, social, study] = await Promise.all([
         loadAll<Member>('members', 'id,name,emoji,color'),
         loadExams(),
         loadAll<StudyLog>('study_logs', 'id,member_id,day,minutes'),
         loadBets(),
-        probeStudy(),
+        loadStudyIndex(),
       ])
       exams.sort((a, b) => a.date.localeCompare(b.date))
-      return { members, exams, logs, hasGrades, hasAttempts, hasStudy, ...social }
+      return { members, exams, logs, hasGrades, hasAttempts, ...social, ...study }
     },
     async addMember(m) {
       const res = await client.from('members').insert(m).select('id,name,emoji,color').single()
@@ -249,7 +252,7 @@ function demoStore(): Store {
     async load() {
       const s = read()
       s.exams.sort((a, b) => a.date.localeCompare(b.date))
-      return s
+      return { ...s, studySets: readStudy().sets.map(({ id, exam_id }) => ({ id, exam_id })) }
     },
     async addMember(m) {
       const s = read()

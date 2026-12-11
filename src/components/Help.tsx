@@ -35,11 +35,12 @@ const SECTIONS: [title: string, points: string[]][] = [
   [
     '🧠 Studia con l’AI 🆕',
     [
-      'Su ogni esame tocca “Studia con l’AI”: scegli Quiz, Flashcard o Mappa concettuale, copia il prompt, incollalo nel tuo Claude o ChatGPT insieme al PDF degli appunti, poi incolla qui la risposta e tocca Crea. L’app non manda niente a nessuna AI: fai tutto tu, gratis.',
+      'Sui tuoi esami tocca “Studia con l’AI”: scegli Quiz, Flashcard o Mappa concettuale, copia il prompt, incollalo nel tuo Claude o ChatGPT insieme al PDF degli appunti, poi incolla qui la risposta e tocca Crea. L’app non manda niente a nessuna AI: fai tutto tu, gratis.',
       'Quiz: vedi subito se hai risposto giusto, con la spiegazione; alla fine il punteggio e “Rifai solo gli sbagliati”.',
       'Flashcard: tocca per girare, poi “La sapevo” o “Non la sapevo”. Quelle sbagliate tornano prima e vedi quante ne hai da ripassare oggi.',
       'Mappa: tocca un ramo per aprirlo o chiuderlo.',
-      'I materiali li vede e usa anche chi ha un esame con lo stesso nome. Li elimina solo chi li ha creati; se elimini l’esame a cui sono legati, spariscono con lui.',
+      'Crea solo chi ha l’esame. Gli altri vedono sulla scheda quanti materiali ci sono e possono usarli; esami con lo stesso nome li condividono.',
+      'Li elimina solo chi li ha creati; se elimini l’esame, spariscono con lui.',
     ],
   ],
   [

@@ -28,7 +28,7 @@ React + Vite + TypeScript, dati condivisi su **Supabase** (Postgres + realtime).
 - ⏪ Dimenticato di segnarlo? Puoi recuperare (o correggere) il giorno prima
 - 🏆 Classifica: streak, record, giorni e ore della settimana (da lunedì a domenica), prossimo esame di ognuno
 - ❔ Guida a tutte le funzioni: si apre la prima volta e poi dal "?" in alto (`src/components/Help.tsx`, da aggiornare insieme alle funzioni)
-- 🧠 Studia con l'AI, gratis e fai da te: l'app prepara il prompt, tu lo usi nel tuo Claude/ChatGPT col PDF degli appunti e incolli la risposta. Diventa un quiz, delle flashcard (ripasso a scatole di Leitner) o una mappa, condivisi con chi ha un esame con lo stesso nome. L'app non chiama nessuna AI
+- 🧠 Studia con l'AI, gratis e fai da te: l'app prepara il prompt, tu lo usi nel tuo Claude/ChatGPT col PDF degli appunti e incolli la risposta. Diventa un quiz, delle flashcard (ripasso a scatole di Leitner) o una mappa, visibili a tutti e condivisi tra esami con lo stesso nome; li crea solo chi ha l'esame. L'app non chiama nessuna AI
 - ⚡ Aggiornamenti in tempo reale tra i telefoni di tutti
 - 📴 Si apre anche senza rete, con gli ultimi dati scaricati (le modifiche richiedono la connessione)
 - 🔄 Quando esce una versione nuova l'app lo dice, con una riga sulle novità (`public/novita.txt`, da aggiornare a ogni rilascio)

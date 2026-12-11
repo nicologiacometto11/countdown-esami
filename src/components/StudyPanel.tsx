@@ -35,11 +35,13 @@ interface Props {
   hidden: string[]
   onDelete: (set: StudySet) => void
   onClose: () => void
+  /** dopo aver creato qualcosa: il conteggio sulle schede va aggiornato */
+  onCreated?: () => void
   /** cambia quando arrivano dati nuovi: si ricarica l'elenco */
   version?: unknown
 }
 
-export function StudyPanel({ exam, exams, members, meId, hidden, onDelete, onClose, version }: Props) {
+export function StudyPanel({ exam, exams, members, meId, hidden, onDelete, onClose, onCreated, version }: Props) {
   useScrollLock(true)
   const [sets, setSets] = useState<StudySet[]>([])
   const [progress, setProgress] = useState<Partial<Record<string, StudyProgress>>>({})
@@ -54,6 +56,8 @@ export function StudyPanel({ exam, exams, members, meId, hidden, onDelete, onClo
   const [busy, setBusy] = useState(false)
   const promptBox = useRef<HTMLTextAreaElement>(null)
 
+  // Crea solo chi ha l'esame; gli altri usano quello che c'è
+  const mine = exam.member_id === meId
   const same = exams.filter((e) => examKey(e.title) === examKey(exam.title))
   const ids = same.map((e) => e.id).sort().join(',')
 
@@ -105,10 +109,8 @@ export function StudyPanel({ exam, exams, members, meId, hidden, onDelete, onClo
     try {
       const topic = draft.topic.trim() || null
       const title = draft.kind === 'map' ? (parsed.content as MapData).titolo : (topic ?? exam.title)
-      // legato al mio esame, se ce l'ho: così non sparisce se un amico elimina il suo
-      const own = same.find((e) => e.member_id === meId) ?? exam
       const saved = await store.addStudySet({
-        exam_id: own.id,
+        exam_id: exam.id,
         member_id: meId,
         kind: draft.kind,
         title,
@@ -119,6 +121,7 @@ export function StudyPanel({ exam, exams, members, meId, hidden, onDelete, onClo
       setAnswer('')
       setNotice(parsed.notice)
       setOpen(saved)
+      onCreated?.()
     } catch {
       setError('Non sono riuscito a salvare: controlla la connessione e tocca di nuovo Crea')
     } finally {
@@ -223,71 +226,80 @@ export function StudyPanel({ exam, exams, members, meId, hidden, onDelete, onClo
               </ul>
             )}
 
-            <h4>1. Cosa vuoi creare</h4>
-            <div className="chips">
-              {(Object.keys(KINDS) as StudyKind[]).map((kind) => (
-                <button
-                  key={kind}
-                  className={`chip ${draft.kind === kind ? 'active' : ''}`}
-                  aria-pressed={draft.kind === kind}
-                  onClick={() => choose({ kind })}
-                >
-                  {KINDS[kind].icon} {KINDS[kind].label}
-                </button>
-              ))}
-            </div>
-            {draft.kind !== 'map' && (
-              <div className="chips">
-                {COUNTS.map((count) => (
-                  <button
-                    key={count}
-                    className={`chip ${draft.count === count ? 'active' : ''}`}
-                    aria-pressed={draft.count === count}
-                    onClick={() => choose({ count })}
-                  >
-                    {count} {draft.kind === 'quiz' ? 'domande' : 'carte'}
-                  </button>
-                ))}
-              </div>
-            )}
-            <input
-              aria-label="Argomento o capitolo (facoltativo)"
-              placeholder="Argomento o capitolo (facoltativo)"
-              maxLength={80}
-              value={draft.topic}
-              onChange={(e) => choose({ topic: e.target.value })}
-            />
+            {!mine ? (
+              <p className="muted small">
+                {visible.length === 0 && 'Qui non c’è ancora niente. '}
+                Li crea {members.get(exam.member_id)?.name ?? 'chi ha l’esame'} da questo esame.
+              </p>
+            ) : (
+              <>
+                <h4>1. Cosa vuoi creare</h4>
+                <div className="chips">
+                  {(Object.keys(KINDS) as StudyKind[]).map((kind) => (
+                    <button
+                      key={kind}
+                      className={`chip ${draft.kind === kind ? 'active' : ''}`}
+                      aria-pressed={draft.kind === kind}
+                      onClick={() => choose({ kind })}
+                    >
+                      {KINDS[kind].icon} {KINDS[kind].label}
+                    </button>
+                  ))}
+                </div>
+                {draft.kind !== 'map' && (
+                  <div className="chips">
+                    {COUNTS.map((count) => (
+                      <button
+                        key={count}
+                        className={`chip ${draft.count === count ? 'active' : ''}`}
+                        aria-pressed={draft.count === count}
+                        onClick={() => choose({ count })}
+                      >
+                        {count} {draft.kind === 'quiz' ? 'domande' : 'carte'}
+                      </button>
+                    ))}
+                  </div>
+                )}
+                <input
+                  aria-label="Argomento o capitolo (facoltativo)"
+                  placeholder="Argomento o capitolo (facoltativo)"
+                  maxLength={80}
+                  value={draft.topic}
+                  onChange={(e) => choose({ topic: e.target.value })}
+                />
 
-            <h4>2. Copia il prompt</h4>
-            <p className="muted small">Incollalo in Claude o ChatGPT e allega il PDF dei tuoi appunti.</p>
-            <textarea ref={promptBox} aria-label="Prompt da copiare" readOnly rows={5} value={prompt} />
-            <button className="primary full" onClick={copy}>
-              {copied === 'ok' ? 'Copiato ✓' : 'Copia'}
-            </button>
-            {copied === 'no' && <p className="small">Tieni premuto sul testo qui sopra e scegli Copia.</p>}
-
-            <h4>3. Incolla la risposta</h4>
-            <textarea
-              aria-label="Incolla qui la risposta"
-              placeholder="Incolla qui la risposta"
-              rows={5}
-              value={answer}
-              onChange={(e) => {
-                setAnswer(e.target.value)
-                setError(null)
-              }}
-            />
-            {error && (
-              <div role="alert">
-                <p className="error small">{error}</p>
-                <button className="chip" onClick={copy}>
-                  Copia di nuovo il prompt
+                <h4>2. Copia il prompt</h4>
+                <p className="muted small">Incollalo in Claude o ChatGPT e allega il PDF dei tuoi appunti.</p>
+                <textarea ref={promptBox} aria-label="Prompt da copiare" readOnly rows={5} value={prompt} />
+                <button className="primary full" onClick={copy}>
+                  {copied === 'ok' ? 'Copiato ✓' : 'Copia'}
                 </button>
-              </div>
+                {copied === 'no' && <p className="small">Tieni premuto sul testo qui sopra e scegli Copia.</p>}
+
+                <h4>3. Incolla la risposta</h4>
+                <textarea
+                  aria-label="Incolla qui la risposta"
+                  placeholder="Incolla qui la risposta"
+                  rows={5}
+                  value={answer}
+                  onChange={(e) => {
+                    setAnswer(e.target.value)
+                    setError(null)
+                  }}
+                />
+                {error && (
+                  <div role="alert">
+                    <p className="error small">{error}</p>
+                    <button className="chip" onClick={copy}>
+                      Copia di nuovo il prompt
+                    </button>
+                  </div>
+                )}
+                <button className="primary full" disabled={busy || !answer.trim()} onClick={create}>
+                  Crea
+                </button>
+              </>
             )}
-            <button className="primary full" disabled={busy || !answer.trim()} onClick={create}>
-              Crea
-            </button>
           </>
         )}
       </div>

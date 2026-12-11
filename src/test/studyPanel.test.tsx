@@ -143,16 +143,37 @@ describe('pannello Studia con l’AI', () => {
     click('Elimina Mio')
     expect(onDelete).toHaveBeenCalledWith(expect.objectContaining({ title: 'Mio' }))
   })
-  it('il pulsante c’è su ogni esame, anche degli altri; senza tabella no', () => {
-    const onStudy = vi.fn()
-    const exams = [exam(), exam({ id: 'e2', member_id: 'bea' })]
-    const list = (extra: object) =>
-      render(<ExamList hasGrades exams={exams} members={members} meId="me" showPast={false} onResult={() => {}} onEdit={() => {}} onDelete={() => {}} {...extra} />)
-    list({ onStudy })
-    expect(screen.getAllByRole('button', { name: /Studia con l’AI/ })).toHaveLength(2)
+  const list = (extra: object) =>
+    render(<ExamList hasGrades exams={[exam(), exam({ id: 'e2', member_id: 'bea' })]} members={members} meId="me" showPast={false} onResult={() => {}} onEdit={() => {}} onDelete={() => {}} {...extra} />)
+  const buttons = () => screen.queryAllByRole('button', { name: /Studia con l’AI/ }).map((b) => b.textContent)
+
+  it('sul mio esame il pulsante c’è sempre; su quelli degli altri solo se c’è già qualcosa', () => {
+    list({ onStudy: () => {}, materials: () => 0 })
+    expect(buttons()).toEqual(['🧠 Studia con l’AI'])
     cleanup()
+    list({ onStudy: () => {}, materials: () => 2 })
+    expect(buttons()).toEqual(['🧠 Studia con l’AI · 2 materiali', '🧠 Studia con l’AI · 2 materiali'])
+    cleanup()
+    list({ onStudy: () => {}, materials: (e: Exam) => (e.id === 'e2' ? 1 : 0) })
+    expect(buttons()).toEqual(['🧠 Studia con l’AI', '🧠 Studia con l’AI · 1 materiale'])
+  })
+  it('senza tabella non c’è', () => {
     list({})
-    expect(screen.queryByRole('button', { name: /Studia con l’AI/ })).toBeNull()
+    expect(buttons()).toEqual([])
+  })
+  it('sull’esame di un altro si usa quello che c’è, ma non si crea', async () => {
+    await store.addStudySet({ exam_id: 'e2', member_id: 'bea', kind: 'flashcards', title: 'Di Bea', topic: null, content: [{ fronte: 'a', retro: 'b' }] })
+    const hers = exam({ id: 'e2', member_id: 'bea' })
+    panel({ exam: hers, exams: [hers] })
+    expect(await screen.findByText('Di Bea')).toBeTruthy()
+    expect(screen.queryByLabelText('Prompt da copiare')).toBeNull()
+    expect(screen.queryByLabelText('Incolla qui la risposta')).toBeNull()
+    expect(screen.queryByRole('button', { name: 'Crea' })).toBeNull()
+    expect(screen.getByText(/Li crea Bea/)).toBeTruthy()
+  })
+  it('l’elenco dei materiali esistenti arriva con i dati dell’app', async () => {
+    const saved = await store.addStudySet({ exam_id: 'e1', member_id: 'me', kind: 'flashcards', title: 't', topic: null, content: [{ fronte: 'a', retro: 'b' }] })
+    expect((await store.load()).studySets).toEqual([{ id: saved.id, exam_id: 'e1' }])
   })
 })
 

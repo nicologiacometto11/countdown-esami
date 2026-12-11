@@ -19,6 +19,7 @@ import { isUndated, isUpcoming } from './lib/exams'
 import { describeChange, previousValues } from './lib/changes'
 import { career } from './lib/grades'
 import { readSnapshot, saveSnapshot } from './lib/offline'
+import { examKey } from './lib/studySets'
 import { cleanTitle } from './lib/title'
 import { getMe, setMe, store, type ExamPatch } from './lib/store'
 import { capMinutes } from './lib/study'
@@ -190,6 +191,13 @@ export default function App() {
     filter === 'all' ? data.exams : data.exams.filter((e) => e.member_id === filter)
 
   const studyExam = data.exams.find((e) => e.id === studying)
+  // Materiali per nome d'esame (quelli appena eliminati non contano più)
+  const titles = new Map(data.exams.map((e) => [e.id, examKey(e.title)]))
+  const counts = new Map<string, number>()
+  for (const set of data.studySets ?? []) {
+    const key = titles.get(set.exam_id)
+    if (key && !deleting.includes(set.id)) counts.set(key, (counts.get(key) ?? 0) + 1)
+  }
 
   const app = (
     <div className="app" style={{ '--me': me.color } as React.CSSProperties}>
@@ -327,6 +335,7 @@ export default function App() {
                 : undefined
             }
             onStudy={data.hasStudy ? (e) => setStudying(e.id) : undefined}
+            materials={(e) => counts.get(examKey(e.title)) ?? 0}
             onResult={changeExam}
             onEdit={(e, values) => run(() => store.updateExam(e.id, values))}
             onDelete={removeExam}
@@ -347,6 +356,7 @@ export default function App() {
           meId={me.id}
           hidden={deleting}
           onDelete={removeSet}
+          onCreated={refresh}
           onClose={() => setStudying(null)}
           version={loaded}
         />

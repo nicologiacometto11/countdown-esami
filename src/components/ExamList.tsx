@@ -23,11 +23,13 @@ interface Props {
   onBet?: (e: Exam, grade: number) => void
   /** assente finché "Studia con l'AI" non è disponibile sul database */
   onStudy?: (e: Exam) => void
+  /** quanti materiali di studio ci sono per quell'esame */
+  materials?: (e: Exam) => number
   onEdit: (e: Exam, values: ExamValues) => void
   onDelete: (e: Exam) => void
 }
 
-export function ExamList({ exams, members, meId, showPast, hasGrades, onResult, onEdit, onDelete, hasAttempts, bets = [], onBet, onStudy }: Props) {
+export function ExamList({ exams, members, meId, showPast, hasGrades, onResult, onEdit, onDelete, hasAttempts, bets = [], onBet, onStudy, materials = () => 0 }: Props) {
   // Esame di cui si stanno inserendo CFU e voto
   const [passing, setPassing] = useState<string | null>(null)
   const [editing, setEditing] = useState<string | null>(null)
@@ -170,9 +172,11 @@ export function ExamList({ exams, members, meId, showPast, hasGrades, onResult, 
                       </button>
                     </div>
                   )}
-                  {onStudy && (
+                  {/* Crea solo chi ha l'esame: agli altri il pulsante serve se c'è già qualcosa */}
+                  {onStudy && (mine || materials(e) > 0) && (
                     <button className="study-btn" onClick={() => onStudy(e)}>
                       🧠 Studia con l’AI
+                      {materials(e) > 0 && ` · ${materials(e)} ${materials(e) === 1 ? 'materiale' : 'materiali'}`}
                     </button>
                   )}
                   {passing === e.id && (
