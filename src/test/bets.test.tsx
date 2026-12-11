@@ -56,27 +56,53 @@ describe('voto rifiutato', () => {
 })
 
 describe('scommesse', () => {
-  it('gli amici scommettono prima del risultato', () => {
-    const e = exam({ date: addDays(toDay(), 3) })
-    const { onBet } = list(e)
-    type('La tua scommessa', '27')
-    expect(onBet).toHaveBeenCalledWith(e, 27)
+  const far = () => addDays(toDay(), 5)
+  const openGrid = () => click('🔮 Scommetti sul voto')
+
+  it('si punta con una griglia di bottoni da 18 a 30L', () => {
+    const e = exam({ date: far() })
+    const { onBet, view } = list(e)
+    expect(view.container.querySelector('select')).toBeNull()
+    expect(screen.queryByRole('button', { name: '26' })).toBeNull()
+    openGrid()
+    expect(view.container.querySelectorAll('.bet-grid button')).toHaveLength(14)
+    click('30L')
+    expect(onBet).toHaveBeenCalledWith(e, 31)
+    expect(view.container.querySelector('.bet-grid')).toBeNull()
+  })
+  it('dopo la puntata dice cosa hai detto e quante sono, e si può cambiare', () => {
+    const { view } = list(exam({ date: far() }), { bets: [bet('me', 26), bet('m', 25), bet('g', 20)] })
+    expect(screen.getByRole('button', { name: '🔮 Hai detto 26 · 3 scommesse' })).toBeTruthy()
+    expect(view.container.textContent).not.toContain('25')
+    click('🔮 Hai detto 26 · 3 scommesse')
+    expect(screen.getByRole('button', { name: '26' }).getAttribute('aria-pressed')).toBe('true')
+  })
+  it('chiudono alla vigilia, restando segrete', () => {
+    const { view } = list(exam({ date: addDays(toDay(), 1) }), { bets: [bet('me', 26), bet('m', 25)] })
+    expect(screen.queryByRole('button', { name: /Scommetti|Hai detto/ })).toBeNull()
+    expect(view.container.textContent).toContain('Hai detto 26 · 2 scommesse · chiuse')
+    expect(view.container.textContent).not.toContain('Marco 25')
+  })
+  it('due giorni prima sono ancora aperte', () => {
+    list(exam({ date: addDays(toDay(), 2) }))
+    expect(screen.getByRole('button', { name: '🔮 Scommetti sul voto' })).toBeTruthy()
+  })
+  it('il giorno dell’esame le puntate si scoprono', () => {
+    const { view } = list(exam(), { bets: [bet('m', 25), bet('me', 27)] })
+    expect(view.container.textContent).toContain('Marco 25 · Io 27')
+    expect(view.container.textContent).not.toContain('vince')
   })
   it('non si scommette sul proprio esame', () => {
-    list(exam({ member_id: 'me' }))
-    expect(screen.queryByLabelText('La tua scommessa')).toBeNull()
+    list(exam({ member_id: 'me', date: far() }), { bets: [bet('m', 25)] })
+    expect(screen.queryByRole('button', { name: /Scommetti/ })).toBeNull()
+    expect(screen.getByText('1 scommessa sul tuo voto')).toBeTruthy()
   })
   it('non si scommette quando il risultato è già uscito o la data è passata', () => {
     list(exam({ done: true, grade: 28 }))
-    expect(screen.queryByLabelText('La tua scommessa')).toBeNull()
+    expect(screen.queryByRole('button', { name: /Scommetti/ })).toBeNull()
     cleanup()
     list(exam({ date: addDays(toDay(), -1) }))
-    expect(screen.queryByLabelText('La tua scommessa')).toBeNull()
-  })
-  it('i numeri degli altri restano segreti fino al risultato', () => {
-    const { view } = list(exam(), { bets: [bet('m', 25)] })
-    expect(view.container.textContent).toContain('1 scommessa')
-    expect(view.container.textContent).not.toContain('Marco 25')
+    expect(screen.queryByRole('button', { name: /Scommetti/ })).toBeNull()
   })
   it('col voto si scoprono e si vede chi vince', () => {
     const { view } = list(exam({ done: true, grade: 28 }), { bets: [bet('m', 25), bet('me', 27)] })

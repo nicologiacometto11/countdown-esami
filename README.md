@@ -16,7 +16,7 @@ React + Vite + TypeScript, dati condivisi su **Supabase** (Postgres + realtime).
 - 📅 I tuoi esami nel calendario del telefono, con un promemoria il giorno prima alle 18
 - 🎉 In cima le notizie del gruppo: chi ha superato un esame negli ultimi 7 giorni (senza voto)
 - 🔁 Voto rifiutato o non passato: resta lo storico dei tentativi. Dopo un "non passato" scegli il nuovo appello o lo lasci con data da decidere. Un tentativo segnato per sbaglio si può annullare. Nessun annuncio al gruppo, a meno di toccare "Fammi consolare"
-- 🔮 Scommesse sul voto degli amici (segrete fino al risultato): 1 punto al più vicino, 3 se indovini. In cima all'app ti avvisa se hai vinto
+- 🔮 Scommesse sul voto degli amici (si punta fino a due giorni prima; segrete fino al giorno dell'esame): 1 punto al più vicino, 3 se indovini. In cima all'app ti avvisa se hai vinto
 - ↩️ Niente finestre di conferma: dopo aver eliminato o segnato qualcosa hai 5 secondi per toccare "Annulla"
 - 📝 Per ogni esame puoi scegliere scritto, orale o entrambi
 - 🔎 Filtro per persona, esami passati nascosti di default

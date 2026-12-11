@@ -73,7 +73,7 @@ describe('esame con data da decidere', () => {
     expect(canBet(today)).toBe(false)
     const again = { ...today, date: addDays(toDay(), 30) }
     expect(isUndated(again)).toBe(false)
-    expect(canBet(again)).toBe(true)
+    expect(canBet(again)).toBe(true) // nuovo appello: si riaprono
   })
   it('resta in lista con "data da decidere", senza "Superato" e senza richiedere com’è andata', () => {
     const e = failed({ member_id: 'me' })

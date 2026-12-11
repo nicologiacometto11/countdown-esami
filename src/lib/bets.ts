@@ -1,3 +1,4 @@
+import { daysUntil } from './dates'
 import { isUpcoming } from './exams'
 import type { Bet, Exam } from './types'
 
@@ -11,7 +12,8 @@ export function resultOf(e: Exam, attempt: number): number | null {
   return attempt === currentAttempt(e) && e.done ? e.grade : null
 }
 
-export const canBet = (e: Exam) => isUpcoming(e)
+/** Si punta fino a due giorni prima: alla vigilia le scommesse chiudono. */
+export const canBet = (e: Exam) => isUpcoming(e) && daysUntil(e.date) >= 2
 
 export function winners(bets: Bet[], result: number): Bet[] {
   const best = Math.min(...bets.map((b) => Math.abs(b.grade - result)))
