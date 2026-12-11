@@ -160,19 +160,16 @@ export default function App() {
             </span>
           )}
         </div>
-        <div className="me">
-          <button
-            className="me-btn"
-            title="Cambia persona"
-            onClick={() => {
-              setMe(null)
-              setMeId(null)
-            }}
-          >
-            <span>{me.emoji}</span> {me.name}
-          </button>
-          {data.hasGrades && <CfuProgress key={me.id} cfu={myStats?.cfu ?? 0} />}
-        </div>
+        <button
+          className="me-btn"
+          title="Cambia persona"
+          onClick={() => {
+            setMe(null)
+            setMeId(null)
+          }}
+        >
+          <span>{me.emoji}</span> {me.name}
+        </button>
       </header>
 
       {error && (
@@ -190,6 +187,8 @@ export default function App() {
         onUpdate={changeExam}
         onDelete={removeExam}
       />
+
+      {data.hasGrades && <CfuProgress key={me.id} cfu={myStats?.cfu ?? 0} />}
 
       <section className={`hero card ${myNext ? urgency(daysUntil(myNext.date)) : ''}`}>
         {myNext ? (
