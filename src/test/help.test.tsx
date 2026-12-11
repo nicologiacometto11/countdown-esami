@@ -31,14 +31,6 @@ describe('guida', () => {
     render(<Help />)
     expect(guide()).toBeNull()
   })
-  it('comincia dalle novità, compresa quella del banner', () => {
-    render(<Help />)
-    const [first] = guide()!.querySelectorAll('h4')
-    expect(first.textContent).toBe('✨ Novità')
-    for (const word of ['Parziale / esonero', 'Idoneità', 'Libretto', 'Passati', 'senza rete', 'lunedì', 'tastiera']) {
-      expect(first.parentElement!.textContent, word).toContain(word)
-    }
-  })
   it('parla di tutte le funzioni', () => {
     render(<Help />)
     const text = guide()!.textContent!
@@ -46,7 +38,7 @@ describe('guida', () => {
       'PIN', 'Aggiungi un esame', 'Esame già dato', 'Scritto', 'Idoneità', 'Parziale / esonero', 'Modifica', 'Elimina', 'Superato', 'Ripristina',
       'Com’è andata?', 'Non passato', 'Spostato', 'Rifiuto il voto', 'Annulla l’ultimo tentativo', 'consolare', 'Passati',
       'Libretto', 'Dalle', 'Segna ieri', '18 ore', 'lunedì', 'media', 'Scommetti', 'Notizie', 'calendario', 'Annulla',
-      'schermata Home', 'senza rete', 'Aggiorna', 'voti compresi',
+      'schermata Home', 'colore e la faccina', 'di nuovo', 'senza rete', 'Aggiorna', 'voti compresi',
     ]) {
       expect(text, word).toContain(word)
     }

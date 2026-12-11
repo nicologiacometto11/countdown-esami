@@ -14,21 +14,6 @@ const seen = () => {
 /** Tutto quello che si può fare. Va aggiornata insieme alle funzioni. */
 const SECTIONS: [title: string, points: string[]][] = [
   [
-    '✨ Novità',
-    // la più recente in cima
-    [
-      'Su iPhone la pagina non si ingrandisce più da sola, e la tastiera si apre solo quando tocchi un campo.',
-      '🧩 Parziale / esonero: countdown e voto, senza contare i CFU due volte.',
-      '❔ Questa guida, sempre disponibile col “?” in alto.',
-      '📆 La settimana della classifica va da lunedì a domenica.',
-      '🎓 Libretto: tocca la barra dei CFU.',
-      '✓ Idoneità: per gli esami senza voto.',
-      '🕘 Passati: una vista a parte, col voto in grande.',
-      '📴 L’app si apre anche senza rete.',
-      '🧹 I nomi degli esami si sistemano da soli.',
-    ],
-  ],
-  [
     '👤 Il tuo profilo',
     [
       'Scegli il tuo nome (o aggiungiti), con un’emoji e un colore solo tuoi, e un PIN di 4 cifre. Il telefono se lo ricorda.',
@@ -51,7 +36,7 @@ const SECTIONS: [title: string, points: string[]][] = [
     '🗓️ La lista e il countdown',
     [
       'In alto il tuo prossimo esame. Il colore dice quanto manca: verde da 14 giorni in su, giallo sotto i 14, arancione sotto i 7, rosso che pulsa negli ultimi 3.',
-      'Sotto, gli esami di tutti mese per mese: tocca una faccina per vedere solo quelli di una persona.',
+      'Sotto, gli esami di tutti mese per mese, ognuno col colore e la faccina di chi lo dà: tocca una faccina in alto alla lista per vedere solo i suoi.',
       '“🕘 Passati” mostra solo quelli già fatti, col voto in grande. “In attesa” = data passata ma esito non ancora segnato.',
     ],
   ],
@@ -108,7 +93,7 @@ const SECTIONS: [title: string, points: string[]][] = [
     [
       'Mettila sulla schermata Home: in Safari tocca Condividi → “Aggiungi alla schermata Home”.',
       'Si apre anche senza rete con gli ultimi dati scaricati; per fare modifiche serve la connessione.',
-      'I dati si aggiornano da soli su tutti i telefoni. Quando esce una versione nuova compare “Aggiorna”.',
+      'I dati si aggiornano da soli su tutti i telefoni. Quando esce una versione nuova compare “Aggiorna”, con una riga su cosa c’è di nuovo.',
     ],
   ],
   [
