@@ -47,14 +47,10 @@ describe("Com'è andata?", () => {
     click('Salva')
     expect(onUpdate).toHaveBeenCalledWith(expect.anything(), { date: addDays(toDay(), 20) })
   })
-  it('non passato → toglie l’esame solo dopo conferma', () => {
-    const confirm = vi.spyOn(window, 'confirm').mockReturnValueOnce(false).mockReturnValueOnce(true)
+  it('non passato, senza database aggiornato → toglie l’esame (si può annullare dalla barra)', () => {
     const { onDelete } = setup()
     click('Non passato')
-    expect(onDelete).not.toHaveBeenCalled()
-    click('Non passato')
     expect(onDelete).toHaveBeenCalledTimes(1)
-    expect(confirm).toHaveBeenCalledTimes(2)
   })
 })
 

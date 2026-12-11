@@ -121,11 +121,7 @@ export function ExamList({ exams, members, meId, showPast, hasGrades, onResult, 
                         {mine && !e.done && (
                           <button
                             className="undo-attempt"
-                            onClick={() => {
-                              const back = formatDate(e.attempts![e.attempts!.length - 1].date)
-                              if (confirm(`Annullo l'ultimo tentativo di "${e.title}"? Torna alla data di ${back}.`))
-                                onResult(e, undoLastAttempt(e))
-                            }}
+                            onClick={() => onResult(e, undoLastAttempt(e))}
                           >
                             Annulla l’ultimo tentativo
                           </button>

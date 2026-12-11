@@ -26,14 +26,10 @@ const list = (e: Exam, meId = 'me') => {
 const click = (name: string) => fireEvent.click(screen.getByRole('button', { name }))
 
 describe('annulla l’ultimo tentativo', () => {
-  it('toglie solo l’ultimo e rimette la sua data, dopo conferma', () => {
-    const confirm = vi.spyOn(window, 'confirm').mockReturnValueOnce(false).mockReturnValueOnce(true)
+  it('toglie solo l’ultimo e rimette la sua data, senza chiedere conferma', () => {
     const e = exam()
     const onResult = list(e)
     click(UNDO)
-    expect(onResult).not.toHaveBeenCalled()
-    click(UNDO)
-    expect(confirm).toHaveBeenCalledTimes(2)
     expect(onResult).toHaveBeenCalledWith(e, { attempts: [{ date: first, grade: 22 }], date: second, done: false, grade: null })
   })
   it('non c’è sugli esami degli altri, su quelli superati o senza tentativi', () => {

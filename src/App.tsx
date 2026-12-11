@@ -10,11 +10,13 @@ import { Onboarding } from './components/Onboarding'
 import { PeopleFilter } from './components/PeopleFilter'
 import { PinGate } from './components/PinGate'
 import { StudyToday } from './components/StudyToday'
+import { useUndo } from './components/UndoBar'
 import { addDays, bestStreak, computeStreak, countdownLabel, daysUntil, formatDate, toDay } from './lib/dates'
 import { betPoints, currentAttempt } from './lib/bets'
 import { isUndated, isUpcoming } from './lib/exams'
+import { describeChange, previousValues } from './lib/changes'
 import { career } from './lib/grades'
-import { getMe, setMe, store } from './lib/store'
+import { getMe, setMe, store, type ExamPatch } from './lib/store'
 import { capMinutes } from './lib/study'
 import type { Exam, Snapshot } from './lib/types'
 
@@ -25,7 +27,14 @@ const hasPin = (id: string) => store.hasPin(id)
 const enterPin = (id: string, pin: string) => store.enterPin(id, pin)
 
 export default function App() {
-  const [data, setData] = useState<Snapshot | null>(null)
+  const [loaded, setData] = useState<Snapshot | null>(null)
+  // Esami eliminati ma ancora annullabili: spariti dalla vista, non ancora dal database
+  const [deleting, setDeleting] = useState<string[]>([])
+  const data = useMemo(
+    () => loaded && { ...loaded, exams: loaded.exams.filter((e) => !deleting.includes(e.id)) },
+    [loaded, deleting],
+  )
+  const { show, bar } = useUndo()
   const [meId, setMeId] = useState<string | null>(getMe())
   // Profilo scelto ma in attesa del PIN
   const [pickedId, setPickedId] = useState<string | null>(null)
@@ -55,6 +64,31 @@ export default function App() {
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Qualcosa è andato storto')
     }
+  }
+
+  const removeExam = (e: Exam) => {
+    setDeleting((ids) => [...ids, e.id])
+    const restore = () => setDeleting((ids) => ids.filter((id) => id !== e.id))
+    show({
+      message: `"${e.title}" eliminato`,
+      undo: restore,
+      commit: () => run(() => store.deleteExam(e.id)).then(restore),
+    })
+  }
+
+  const changeExam = (e: Exam, patch: ExamPatch) => {
+    const message = describeChange(e, patch)
+    const previous = previousValues(e, patch)
+    if (message) show({ message, undo: () => run(() => store.updateExam(e.id, previous)) })
+    return run(() => store.updateExam(e.id, patch))
+  }
+
+  const changeStudy = (memberId: string, day: string, minutes: number | null) => {
+    const before = data?.logs.find((l) => l.member_id === memberId && l.day === day)?.minutes
+    const set = (m: number | null | undefined) =>
+      run(() => (m == null ? store.unlogStudy(memberId, day) : store.logStudy(memberId, day, m)))
+    show({ message: minutes === null ? 'Studio tolto' : 'Studio segnato', undo: () => set(before) })
+    return set(minutes)
   }
 
   const membersById = useMemo(
@@ -150,8 +184,8 @@ export default function App() {
         exams={data.exams.filter((e) => e.member_id === me.id)}
         hasGrades={data.hasGrades}
         hasAttempts={data.hasAttempts}
-        onUpdate={(e, patch) => run(() => store.updateExam(e.id, patch))}
-        onDelete={(e) => run(() => store.deleteExam(e.id))}
+        onUpdate={changeExam}
+        onDelete={removeExam}
       />
 
       <section className="hero card">
@@ -191,8 +225,8 @@ export default function App() {
         me={me}
         logs={data.logs}
         streak={myStats?.streak ?? 0}
-        onLog={(day, min) => run(() => store.logStudy(me.id, day, min))}
-        onUnlog={(day) => run(() => store.unlogStudy(me.id, day))}
+        onLog={(day, min) => changeStudy(me.id, day, min)}
+        onUnlog={(day) => changeStudy(me.id, day, null)}
       />
 
       {data.hasGrades && <CfuProgress key={me.id} cfu={myStats?.cfu ?? 0} />}
@@ -243,11 +277,9 @@ export default function App() {
                     run(() => store.placeBet({ exam_id: e.id, member_id: me.id, attempt: currentAttempt(e), grade }))
                 : undefined
             }
-            onResult={(e, result) => run(() => store.updateExam(e.id, result))}
+            onResult={changeExam}
             onEdit={(e, values) => run(() => store.updateExam(e.id, values))}
-            onDelete={(e) => {
-              if (confirm(`Eliminare "${e.title}"?`)) run(() => store.deleteExam(e.id))
-            }}
+            onDelete={removeExam}
           />
 
           <CalendarButton exams={data.exams.filter((e) => e.member_id === me.id)} />
@@ -255,6 +287,8 @@ export default function App() {
       ) : (
         <Leaderboard stats={stats} meId={me.id} />
       )}
+
+      {bar}
 
       {store.mode === 'demo' && (
         <footer className="muted tiny">Modalità demo: i dati restano su questo dispositivo.</footer>

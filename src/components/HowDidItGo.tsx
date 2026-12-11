@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { daysUntil, formatDate, toDay } from '../lib/dates'
 import { isUndated } from '../lib/exams'
 import type { Attempt, Exam } from '../lib/types'
@@ -41,13 +41,23 @@ function Question({ exam, hasGrades, hasAttempts, onUpdate, onDelete, onRetry }:
   const [failed, setFailed] = useState<Attempt[] | null>(null)
   const [consoled, setConsoled] = useState(false)
 
+  // Se il "non passato" viene annullato dalla barra, la domanda torna quella di prima
+  const recorded = useRef(false)
+  useEffect(() => {
+    if (!failed) {
+      recorded.current = false
+    } else if ((exam.attempts?.length ?? 0) >= failed.length) {
+      recorded.current = true
+    } else if (recorded.current) {
+      setFailed(null)
+      setConsoled(false)
+      onRetry(false)
+    }
+  }, [exam.attempts, failed, onRetry])
+
   const notPassed = () => {
     // Senza il database aggiornato non c'è dove salvare il tentativo: si toglie come prima
-    if (!hasAttempts) {
-      if (confirm(`Tolgo "${exam.title}" dalla lista?`)) onDelete(exam)
-      return
-    }
-    if (!confirm(`Segno "${exam.title}" come non passato?`)) return
+    if (!hasAttempts) return onDelete(exam)
     const attempts = [...(exam.attempts ?? []), { date: exam.date, grade: null }]
     setFailed(attempts)
     onRetry(true)
