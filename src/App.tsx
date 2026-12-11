@@ -7,6 +7,7 @@ import { GroupNews } from './components/GroupNews'
 import { HowDidItGo } from './components/HowDidItGo'
 import { Leaderboard, type MemberStats } from './components/Leaderboard'
 import { Onboarding } from './components/Onboarding'
+import { PeopleFilter } from './components/PeopleFilter'
 import { PinGate } from './components/PinGate'
 import { StudyToday } from './components/StudyToday'
 import { addDays, bestStreak, computeStreak, countdownLabel, daysUntil, formatDate, toDay } from './lib/dates'
@@ -216,22 +217,9 @@ export default function App() {
             }}
           />
 
-          <div className="filters">
-            <div className="filter-chips">
-            <button className={`chip ${filter === 'all' ? 'active' : ''}`} onClick={() => setFilter('all')}>
-              Tutti
-            </button>
-            {data.members.map((m) => (
-              <button
-                key={m.id}
-                className={`chip ${filter === m.id ? 'active' : ''}`}
-                style={{ '--c': m.color } as React.CSSProperties}
-                onClick={() => setFilter(m.id)}
-              >
-                {m.emoji} {m.name}
-              </button>
-            ))}
-            </div>
+          <PeopleFilter members={data.members} value={filter} onChange={setFilter} />
+
+          <div className="list-head">
             <button
               className={`chip past-toggle ${showPast ? 'active' : ''}`}
               aria-pressed={showPast}

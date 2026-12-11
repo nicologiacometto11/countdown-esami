@@ -129,7 +129,6 @@ input:focus, select:focus { border-color: var(--me); }
   background: var(--card); border: 1px solid var(--line); box-shadow: var(--shadow); padding: 5px; border-radius: 99px; margin-top: 6px; }
 .tabs button { padding: 11px; border-radius: 99px; font-weight: 800; color: var(--muted); }
 .tabs button.active { background: var(--text); color: var(--bg); }
-.filters { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 
 /* ---------- Form esame ---------- */
 .add-buttons { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -225,7 +224,6 @@ footer { text-align: center; margin-top: 10px; }
 
 /* Testi che non devono spezzarsi sugli schermi stretti */
 .add-buttons button { white-space: nowrap; padding-inline: 14px; }
-.filters .chip { padding: 8px 12px; }
 .board-main .small:not(.muted) { font-size: .8rem; white-space: nowrap; }
 @media (max-width: 420px) {
   .board-row { gap: 9px; padding: 12px; }
@@ -254,9 +252,6 @@ input, select, .custom-min input { font-size: 16px; }
 input[type='date'] { -webkit-appearance: none; appearance: none; min-width: 0; min-height: 49px; }
 input[type='date']::-webkit-date-and-time-value { text-align: left; }
 
-/* Tutte le persone visibili: vanno a capo, niente scorrimento nascosto */
-.filter-chips { display: contents; }
-.filter-chips .chip { white-space: nowrap; }
 .calendar { align-self: center; margin-top: 4px; }
 
 @media (max-width: 420px) {
@@ -300,8 +295,6 @@ input[type='date']::-webkit-date-and-time-value { text-align: left; }
 .onboarding input.pin { font-size: 30px; text-align: center; letter-spacing: .5em; padding-block: 14px; }
 .onboarding input.pin::placeholder { font-size: 18px; letter-spacing: normal; }
 
-/* Passati: separato dai filtri per persona, sempre visibile a destra */
-.past-toggle { flex-shrink: 0; white-space: nowrap; margin-left: auto; }
 
 /* ---------- iPhone ---------- */
 .pin { -webkit-text-security: disc; }
@@ -363,3 +356,18 @@ button, input, select { touch-action: manipulation; }
 .time-range label { display: flex; flex-direction: column; gap: 3px; font-size: .75rem; font-weight: 700; color: var(--muted); }
 .time-range input { -webkit-appearance: none; appearance: none; width: 104px; min-width: 0; min-height: 40px; padding: 8px 10px; border-radius: 12px; }
 .time-range input::-webkit-date-and-time-value { text-align: left; }
+
+/* ---------- Filtro a faccine ---------- */
+.people { display: grid; grid-template-columns: repeat(auto-fill, minmax(44px, 1fr)); gap: 10px 4px; }
+.person { display: flex; flex-direction: column; align-items: center; gap: 4px; min-width: 0; padding: 0; }
+.face { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; font-size: 1.4rem;
+  background: var(--card); border: 2px solid var(--line); transition: border-color .15s, background .15s, transform .1s; }
+.person:active .face { transform: scale(.93); }
+.person.active .face { border-color: var(--c); background: color-mix(in srgb, var(--c) 28%, var(--card)); box-shadow: 0 0 0 2px var(--c); }
+.person-name { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .7rem; font-weight: 700; color: var(--muted); }
+.person.active .person-name { color: var(--text); }
+/* "Passati" piccolo, sulla riga del titolo del mese */
+.list-head { display: flex; justify-content: flex-end; margin-bottom: -34px; position: relative; top: 10px; z-index: 1; pointer-events: none; }
+.list-head .past-toggle { pointer-events: auto; padding: 5px 11px; font-size: .78rem; }
+.exam-groups > div:first-child .month { margin-top: 12px; }
+.empty { padding-top: 48px; }
