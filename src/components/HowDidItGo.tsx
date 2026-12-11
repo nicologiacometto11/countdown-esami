@@ -82,6 +82,18 @@ function Question({ exam, hasGrades, hasAttempts, onUpdate, onDelete, onRetry }:
           <button type="button" className="ghost" onClick={() => onRetry(false)}>
             Salta
           </button>
+          <button
+            type="button"
+            className="ghost"
+            onClick={() => {
+              onUpdate(exam, { attempts: failed.slice(0, -1) })
+              setFailed(null)
+              setConsoled(false)
+              onRetry(false)
+            }}
+          >
+            Ho sbagliato
+          </button>
         </form>
         <div className="chips">
           <button type="button" className={`chip ${consoled ? 'active' : ''}`} aria-pressed={consoled} onClick={askComfort}>

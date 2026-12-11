@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { countdownLabel, daysUntil, formatDate } from '../lib/dates'
 import { isExamType } from '../lib/examType'
-import { isUndated } from '../lib/exams'
+import { isUndated, undoLastAttempt } from '../lib/exams'
 import { formatGrade } from '../lib/grades'
 import type { ExamPatch } from '../lib/store'
 import type { Bet, Exam, Member } from '../lib/types'
@@ -118,6 +118,18 @@ export function ExamList({ exams, members, meId, showPast, hasGrades, onResult, 
                             {formatDate(a.date)}
                           </span>
                         ))}
+                        {mine && !e.done && (
+                          <button
+                            className="undo-attempt"
+                            onClick={() => {
+                              const back = formatDate(e.attempts![e.attempts!.length - 1].date)
+                              if (confirm(`Annullo l'ultimo tentativo di "${e.title}"? Torna alla data di ${back}.`))
+                                onResult(e, undoLastAttempt(e))
+                            }}
+                          >
+                            Annulla l’ultimo tentativo
+                          </button>
+                        )}
                       </div>
                     )}
                   </div>

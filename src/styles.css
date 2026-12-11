@@ -355,3 +355,5 @@ button, input, select { touch-action: manipulation; }
 .bets select { width: auto; padding: 7px 12px; border-radius: 99px; font-weight: 700; }
 .bets select.placed { background: color-mix(in srgb, var(--me) 25%, var(--card)); border-color: var(--me); }
 .result-form p { flex-basis: 100%; margin: 0; }
+
+.undo-attempt { align-self: flex-start; padding: 6px 0; color: var(--text); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
