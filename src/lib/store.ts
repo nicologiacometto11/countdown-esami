@@ -1,5 +1,6 @@
 import { createClient, type SupabaseClient } from '@supabase/supabase-js'
-import type { Bet, Exam, Member, Snapshot, StudyLog } from './types'
+import { cleanContent } from './studyParse'
+import type { Bet, Exam, Member, Snapshot, StudyLog, StudyProgress, StudySet } from './types'
 
 export type ExamResult = Pick<Exam, 'done' | 'cfu' | 'grade'>
 export type ExamPatch = Partial<Omit<Exam, 'id' | 'member_id'>>
@@ -20,8 +21,22 @@ export interface Store {
   placeBet(bet: Omit<Bet, 'id'>): Promise<void>
   logStudy(memberId: string, day: string, minutes: number): Promise<void>
   unlogStudy(memberId: string, day: string): Promise<void>
+  /** Materiali di studio di questi esami, con i progressi di chi guarda. Si scaricano solo quando servono */
+  loadStudy(examIds: string[], memberId: string): Promise<{ sets: StudySet[]; progress: StudyProgress[] }>
+  addStudySet(set: Omit<StudySet, 'id' | 'created_at'>): Promise<StudySet>
+  deleteStudySet(id: string): Promise<void>
+  /** Aggiorna solo i campi passati */
+  saveProgress(p: Pick<StudyProgress, 'set_id' | 'member_id'> & Partial<StudyProgress>): Promise<void>
   /** Chiama cb quando i dati cambiano (anche da altri dispositivi). Ritorna l'unsubscribe. */
   subscribe(cb: () => void): () => void
+}
+
+/** Il database è aperto: un materiale rovinato si salta invece di rompere il pannello. */
+function readable(sets: StudySet[]): StudySet[] {
+  return sets.flatMap((s) => {
+    const content = cleanContent(s.kind, s.content)
+    return content ? [{ ...s, content }] : []
+  })
 }
 
 /* ---------------- Supabase (dati condivisi tra tutti) ---------------- */
@@ -81,17 +96,28 @@ export function supabaseStore(client: SupabaseClient): Store {
     }
   }
 
+  const SET_COLUMNS = 'id,exam_id,member_id,kind,title,topic,content,created_at'
+
+  /** La tabella c'è? (non scarica i materiali: possono essere pesanti) */
+  const probeStudy = async () => {
+    const res = await client.from('study_sets').select('id').limit(1)
+    if (['PGRST205', '42P01'].includes(res.error?.code ?? '')) return false
+    check(res)
+    return true
+  }
+
   return {
     mode: 'supabase',
     async load() {
-      const [members, exams, logs, social] = await Promise.all([
+      const [members, exams, logs, social, hasStudy] = await Promise.all([
         loadAll<Member>('members', 'id,name,emoji,color'),
         loadExams(),
         loadAll<StudyLog>('study_logs', 'id,member_id,day,minutes'),
         loadBets(),
+        probeStudy(),
       ])
       exams.sort((a, b) => a.date.localeCompare(b.date))
-      return { members, exams, logs, hasGrades, hasAttempts, ...social }
+      return { members, exams, logs, hasGrades, hasAttempts, hasStudy, ...social }
     },
     async addMember(m) {
       const res = await client.from('members').insert(m).select('id,name,emoji,color').single()
@@ -132,6 +158,30 @@ export function supabaseStore(client: SupabaseClient): Store {
     async unlogStudy(member_id, day) {
       check(await client.from('study_logs').delete().eq('member_id', member_id).eq('day', day))
     },
+    async loadStudy(examIds, memberId) {
+      const res = await client
+        .from('study_sets')
+        .select(SET_COLUMNS)
+        .in('exam_id', examIds)
+        .order('created_at', { ascending: false })
+      const sets = readable(check(res) as StudySet[])
+      if (sets.length === 0) return { sets, progress: [] }
+      const progress = await client
+        .from('study_progress')
+        .select('set_id,member_id,best_score,flashcard_state')
+        .eq('member_id', memberId)
+        .in('set_id', sets.map((s) => s.id))
+      return { sets, progress: check(progress) as StudyProgress[] }
+    },
+    async addStudySet(set) {
+      return check(await client.from('study_sets').insert(set).select(SET_COLUMNS).single()) as StudySet
+    },
+    async deleteStudySet(id) {
+      check(await client.from('study_sets').delete().eq('id', id))
+    },
+    async saveProgress(p) {
+      check(await client.from('study_progress').upsert(p, { onConflict: 'set_id,member_id' }))
+    },
     subscribe(cb) {
       const channel = client
         .channel('countdown-esami')
@@ -144,12 +194,17 @@ export function supabaseStore(client: SupabaseClient): Store {
         .channel('countdown-esami-bets')
         .on('postgres_changes', { event: '*', schema: 'public', table: 'bets' }, cb)
         .subscribe()
+      const studyChannel = client
+        .channel('countdown-esami-study')
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'study_sets' }, cb)
+        .subscribe()
       // Rete di sicurezza se il realtime non è attivo
       const timer = setInterval(cb, 30_000)
       return () => {
         clearInterval(timer)
         client.removeChannel(channel)
         client.removeChannel(betsChannel)
+        client.removeChannel(studyChannel)
       }
     },
   }
@@ -160,7 +215,15 @@ export function supabaseStore(client: SupabaseClient): Store {
 const KEY = 'countdown-esami:demo'
 
 function demoStore(): Store {
-  const flags = { hasGrades: true, hasAttempts: true, hasBets: true }
+  const flags = { hasGrades: true, hasAttempts: true, hasBets: true, hasStudy: true }
+  const STUDY = `${KEY}:study`
+  const readStudy = (): { sets: StudySet[]; progress: StudyProgress[] } => {
+    try {
+      return { sets: [], progress: [], ...JSON.parse(localStorage.getItem(STUDY) ?? '{}') }
+    } catch {
+      return { sets: [], progress: [] }
+    }
+  }
   const read = (): Snapshot => {
     try {
       const raw = localStorage.getItem(KEY)
@@ -220,6 +283,9 @@ function demoStore(): Store {
     async deleteExam(examId) {
       const s = read()
       s.exams = s.exams.filter((e) => e.id !== examId)
+      // come sul database: i materiali legati all'esame se ne vanno con lui
+      const study = readStudy()
+      localStorage.setItem(STUDY, JSON.stringify({ ...study, sets: study.sets.filter((x) => x.exam_id !== examId) }))
       write(s)
     },
     async placeBet(bet) {
@@ -239,6 +305,38 @@ function demoStore(): Store {
       const s = read()
       s.logs = s.logs.filter((l) => !(l.member_id === member_id && l.day === day))
       write(s)
+    },
+    async loadStudy(examIds, memberId) {
+      const study = readStudy()
+      return {
+        sets: readable(study.sets.filter((s) => examIds.includes(s.exam_id))),
+        progress: study.progress.filter((p) => p.member_id === memberId),
+      }
+    },
+    async addStudySet(set) {
+      const study = readStudy()
+      const saved = { ...set, id: id(), created_at: new Date().toISOString() }
+      study.sets.unshift(saved)
+      // niente try: se lo spazio è finito chi crea deve saperlo
+      localStorage.setItem(STUDY, JSON.stringify(study))
+      return saved
+    },
+    async deleteStudySet(setId) {
+      const study = readStudy()
+      localStorage.setItem(
+        STUDY,
+        JSON.stringify({
+          sets: study.sets.filter((s) => s.id !== setId),
+          progress: study.progress.filter((p) => p.set_id !== setId),
+        }),
+      )
+    },
+    async saveProgress(p) {
+      const study = readStudy()
+      const same = (x: StudyProgress) => x.set_id === p.set_id && x.member_id === p.member_id
+      const old = study.progress.find(same) ?? { best_score: null, flashcard_state: {} }
+      study.progress = [...study.progress.filter((x) => !same(x)), { ...old, ...p }]
+      localStorage.setItem(STUDY, JSON.stringify(study))
     },
     subscribe(cb) {
       listeners.add(cb)

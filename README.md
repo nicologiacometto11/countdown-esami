@@ -28,6 +28,7 @@ React + Vite + TypeScript, dati condivisi su **Supabase** (Postgres + realtime).
 - ⏪ Dimenticato di segnarlo? Puoi recuperare (o correggere) il giorno prima
 - 🏆 Classifica: streak, record, giorni e ore della settimana (da lunedì a domenica), prossimo esame di ognuno
 - ❔ Guida a tutte le funzioni: si apre la prima volta e poi dal "?" in alto (`src/components/Help.tsx`, da aggiornare insieme alle funzioni)
+- 🧠 Studia con l'AI, gratis e fai da te: l'app prepara il prompt, tu lo usi nel tuo Claude/ChatGPT col PDF degli appunti e incolli la risposta. Diventa un quiz, delle flashcard (ripasso a scatole di Leitner) o una mappa, condivisi con chi ha un esame con lo stesso nome. L'app non chiama nessuna AI
 - ⚡ Aggiornamenti in tempo reale tra i telefoni di tutti
 - 📴 Si apre anche senza rete, con gli ultimi dati scaricati (le modifiche richiedono la connessione)
 - 🔄 Quando esce una versione nuova l'app lo dice, con una riga sulle novità (`public/novita.txt`, da aggiornare a ogni rilascio)
@@ -48,7 +49,7 @@ Senza configurazione parte in **modalità demo** (dati salvati solo nel browser)
 
 1. Crea un progetto gratuito su [supabase.com](https://supabase.com)
 2. **SQL Editor** → incolla il contenuto di [`supabase/schema.sql`](supabase/schema.sql) → **Run**
-   Poi fai lo stesso con [`supabase/pin.sql`](supabase/pin.sql) (attiva il PIN) e con [`supabase/voti.sql`](supabase/voti.sql) (CFU e voti), poi [`supabase/tentativi-scommesse.sql`](supabase/tentativi-scommesse.sql)
+   Poi fai lo stesso con [`supabase/pin.sql`](supabase/pin.sql) (attiva il PIN) e con [`supabase/voti.sql`](supabase/voti.sql) (CFU e voti), poi [`supabase/tentativi-scommesse.sql`](supabase/tentativi-scommesse.sql) e [`supabase/studio-ai.sql`](supabase/studio-ai.sql) (Studia con l'AI)
 3. **Project Settings → API**: copia *Project URL* e *anon public key*
 4. Copia `.env.example` in `.env` e incollali:
    ```
@@ -100,5 +101,6 @@ supabase/schema.sql     tabelle e permessi
 supabase/pin.sql        PIN a 4 cifre
 supabase/voti.sql       CFU e voti
 supabase/tentativi-scommesse.sql  voti rifiutati e scommesse
+supabase/studio-ai.sql  materiali di studio e progressi
 supabase/limite.sql     (facoltativo) massimo 18 ore anche nel database
 ```

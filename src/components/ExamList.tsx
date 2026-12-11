@@ -21,11 +21,13 @@ interface Props {
   bets?: Bet[]
   /** assente finché le scommesse non sono disponibili sul database */
   onBet?: (e: Exam, grade: number) => void
+  /** assente finché "Studia con l'AI" non è disponibile sul database */
+  onStudy?: (e: Exam) => void
   onEdit: (e: Exam, values: ExamValues) => void
   onDelete: (e: Exam) => void
 }
 
-export function ExamList({ exams, members, meId, showPast, hasGrades, onResult, onEdit, onDelete, hasAttempts, bets = [], onBet }: Props) {
+export function ExamList({ exams, members, meId, showPast, hasGrades, onResult, onEdit, onDelete, hasAttempts, bets = [], onBet, onStudy }: Props) {
   // Esame di cui si stanno inserendo CFU e voto
   const [passing, setPassing] = useState<string | null>(null)
   const [editing, setEditing] = useState<string | null>(null)
@@ -167,6 +169,11 @@ export function ExamList({ exams, members, meId, showPast, hasGrades, onResult, 
                         Elimina
                       </button>
                     </div>
+                  )}
+                  {onStudy && (
+                    <button className="study-btn" onClick={() => onStudy(e)}>
+                      🧠 Studia con l’AI
+                    </button>
                   )}
                   {passing === e.id && (
                     <ResultForm

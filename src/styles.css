@@ -481,3 +481,51 @@ button, input, select { touch-action: manipulation; }
   .help-btn { width: 36px; height: 36px; }
   .me-btn { gap: 5px; padding: 6px 10px 6px 8px; }
 }
+
+/* ---------- Studia con l'AI ---------- */
+.study-btn { flex-basis: 100%; min-height: 40px; border-radius: 12px; border: 1px solid var(--line); font-size: .85rem; font-weight: 700; }
+.undo-bar { z-index: 45; } /* si vede anche sopra un pannello aperto */
+.sheet.ai { height: 92vh; height: 92dvh; max-height: none; }
+.ai > * + * { margin-top: 10px; }
+.ai h3 { min-width: 0; overflow-wrap: anywhere; }
+.ai h4 { margin: 20px 0 0; font-size: 1rem; }
+.ai input, .ai textarea { width: 100%; }
+.ai textarea { font: inherit; font-size: 16px; color: inherit; padding: 12px 14px; border-radius: 14px; border: 1px solid var(--line); background: var(--card-2); resize: vertical; }
+.ai textarea[readonly] { font-size: 16px; color: var(--muted); }
+.ai-notice { padding: 9px 12px; border-radius: 12px; background: var(--card-2); font-size: .85rem; font-weight: 700; }
+.sets { list-style: none; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.sets li { display: flex; gap: 6px; }
+.set { flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; text-align: left; padding: 10px 12px; border-radius: 14px; border: 1px solid var(--line); background: var(--card-2); }
+.set > span:last-child { min-width: 0; display: flex; flex-direction: column; overflow-wrap: anywhere; }
+.set small { color: var(--muted); }
+.set-delete { width: 44px; flex-shrink: 0; }
+.question { font-weight: 800; font-size: 1.1rem; margin: 4px 0 12px; overflow-wrap: anywhere; }
+.options { display: flex; flex-direction: column; gap: 8px; }
+.option { min-height: 48px; padding: 10px 14px; border-radius: 14px; border: 2px solid var(--line); background: var(--card-2); text-align: left; overflow-wrap: anywhere; }
+.option:disabled { opacity: .55; }
+.option.right { opacity: 1; border-color: var(--cool); background: color-mix(in srgb, var(--cool) 22%, var(--card)); }
+.option.right::after { content: ' ✓'; font-weight: 900; }
+.option.wrong { opacity: 1; border-color: var(--hot); background: color-mix(in srgb, var(--hot) 22%, var(--card)); }
+.option.wrong::after { content: ' ✗'; font-weight: 900; }
+.explain { margin-top: 12px; }
+.explain p { margin: 6px 0 12px; overflow-wrap: anywhere; }
+.quiz-end { display: flex; flex-direction: column; align-items: center; gap: 10px; padding-top: 20px; text-align: center; }
+.score { font-size: 3rem; font-weight: 900; }
+.flashcard { width: 100%; min-height: 220px; margin-top: 8px; padding: 20px; display: flex; flex-direction: column; justify-content: center; gap: 14px;
+  border-radius: 20px; border: 2px solid var(--line); background: var(--card-2); font-size: 1.15rem; font-weight: 700; overflow-wrap: anywhere; }
+.flashcard.flipped { border-color: var(--me); }
+.flashcard span { white-space: pre-wrap; animation: pop .2s ease-out; }
+.flashcard small { color: var(--muted); font-size: .75rem; }
+.verdict { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
+.verdict .chip { min-height: 48px; }
+.verdict .no { border-color: var(--hot); }
+.verdict .yes { border-color: var(--cool); }
+.map-title { font-weight: 900; font-size: 1.15rem; margin: 6px 0; }
+.mindmap ul { list-style: none; margin: 0; padding: 0; }
+.mindmap ul ul { margin-left: 10px; padding-left: 10px; border-left: 2px solid var(--line); }
+.mindmap li { margin-top: 6px; }
+.mindmap button, .mindmap .leaf { display: flex; gap: 8px; width: 100%; min-height: 44px; align-items: center; text-align: left; padding: 8px 12px; border-radius: 12px; overflow-wrap: anywhere; }
+.mindmap button { background: var(--card-2); font-weight: 700; }
+.mindmap .leaf { border: 1px solid var(--line); }
+.ai .chips { gap: 6px; }
+.ai .chips .chip { padding: 9px 11px; font-size: .88rem; }

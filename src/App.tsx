@@ -10,6 +10,7 @@ import { Leaderboard, type MemberStats } from './components/Leaderboard'
 import { Onboarding } from './components/Onboarding'
 import { PeopleFilter } from './components/PeopleFilter'
 import { PinGate } from './components/PinGate'
+import { StudyPanel } from './components/StudyPanel'
 import { StudyToday } from './components/StudyToday'
 import { useUndo } from './components/UndoBar'
 import { bestStreak, computeStreak, countdownLabel, daysUntil, formatDate, toDay, urgency, weekStart } from './lib/dates'
@@ -21,7 +22,7 @@ import { readSnapshot, saveSnapshot } from './lib/offline'
 import { cleanTitle } from './lib/title'
 import { getMe, setMe, store, type ExamPatch } from './lib/store'
 import { capMinutes } from './lib/study'
-import type { Exam, Snapshot } from './lib/types'
+import type { Exam, Snapshot, StudySet } from './lib/types'
 
 type Tab = 'esami' | 'classifica'
 
@@ -54,6 +55,8 @@ export default function App() {
   const [tab, setTab] = useState<Tab>('esami')
   const [filter, setFilter] = useState<string>('all')
   const [showPast, setShowPast] = useState(false)
+  // Esame di cui è aperto "Studia con l'AI"
+  const [studying, setStudying] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
 
   const refresh = useCallback(async () => {
@@ -100,6 +103,16 @@ export default function App() {
       message: `"${e.title}" eliminato`,
       undo: restore,
       commit: () => run(() => store.deleteExam(e.id)).then(restore),
+    })
+  }
+
+  const removeSet = (set: StudySet) => {
+    setDeleting((ids) => [...ids, set.id])
+    const restore = () => setDeleting((ids) => ids.filter((id) => id !== set.id))
+    show({
+      message: `"${set.title}" eliminato`,
+      undo: restore,
+      commit: () => run(() => store.deleteStudySet(set.id)).then(restore),
     })
   }
 
@@ -175,6 +188,8 @@ export default function App() {
   const myNext = myStats?.nextExam
   const filtered: Exam[] =
     filter === 'all' ? data.exams : data.exams.filter((e) => e.member_id === filter)
+
+  const studyExam = data.exams.find((e) => e.id === studying)
 
   const app = (
     <div className="app" style={{ '--me': me.color } as React.CSSProperties}>
@@ -311,6 +326,7 @@ export default function App() {
                     run(() => store.placeBet({ exam_id: e.id, member_id: me.id, attempt: currentAttempt(e), grade }))
                 : undefined
             }
+            onStudy={data.hasStudy ? (e) => setStudying(e.id) : undefined}
             onResult={changeExam}
             onEdit={(e, values) => run(() => store.updateExam(e.id, values))}
             onDelete={removeExam}
@@ -320,6 +336,20 @@ export default function App() {
         </>
       ) : (
         <Leaderboard stats={stats} meId={me.id} />
+      )}
+
+      {studyExam && (
+        <StudyPanel
+          key={studyExam.id}
+          exam={studyExam}
+          exams={data.exams}
+          members={membersById}
+          meId={me.id}
+          hidden={deleting}
+          onDelete={removeSet}
+          onClose={() => setStudying(null)}
+          version={loaded}
+        />
       )}
 
       {bar}

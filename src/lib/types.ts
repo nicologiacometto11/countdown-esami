@@ -48,4 +48,55 @@ export interface Snapshot {
   hasAttempts?: boolean
   bets?: Bet[]
   hasBets?: boolean
+  /** false finché supabase/studio-ai.sql non è stato eseguito */
+  hasStudy?: boolean
+}
+
+/* ---------- Studia con l'AI ---------- */
+
+export type StudyKind = 'quiz' | 'flashcards' | 'map'
+
+export interface QuizItem {
+  domanda: string
+  opzioni: string[]
+  giusta: number // 0-3
+  spiegazione: string
+}
+
+export interface Card {
+  fronte: string
+  retro: string
+}
+
+export interface MapNode {
+  testo: string
+  figli: MapNode[]
+}
+
+export interface MapData {
+  titolo: string
+  nodi: MapNode[]
+}
+
+export type StudyContent = QuizItem[] | Card[] | MapData
+
+export interface StudySet {
+  id: string
+  exam_id: string
+  member_id: string // chi l'ha creato
+  kind: StudyKind
+  title: string
+  topic: string | null
+  content: StudyContent
+  created_at: string
+}
+
+/** Scatole di Leitner: per ogni carta (indice) in quale scatola sta e quando torna. */
+export type CardState = Record<number, { box: number; due: string }>
+
+export interface StudyProgress {
+  set_id: string
+  member_id: string
+  best_score: number | null
+  flashcard_state: CardState
 }

@@ -26,10 +26,20 @@ const SECTIONS: [title: string, points: string[]][] = [
     [
       '“+ Aggiungi un esame”: materia, data, CFU e se è Scritto, Orale o tutti e due.',
       '“+ Esame già dato”: per quelli passati, con voto e CFU (servono per la media e il libretto).',
-      'Idoneità ✓: per gli esami senza voto (inglese, laboratori…). Contano nei CFU, non nella media.',
-      'Parziale / esonero: ha countdown, voto e scommesse ma non dà CFU e non entra in media. I CFU mettili solo sull’esame che chiude la materia.',
+      '🆕 Idoneità ✓: per gli esami senza voto (inglese, laboratori…). Contano nei CFU, non nella media.',
+      '🆕 Parziale / esonero: ha countdown, voto e scommesse ma non dà CFU e non entra in media. I CFU mettili solo sull’esame che chiude la materia.',
       'I nomi si sistemano da soli: niente emoji né tutto maiuscolo.',
       'Con Modifica ed Elimina cambi i tuoi esami (quelli degli altri non si toccano).',
+    ],
+  ],
+  [
+    '🧠 Studia con l’AI 🆕',
+    [
+      'Su ogni esame tocca “Studia con l’AI”: scegli Quiz, Flashcard o Mappa concettuale, copia il prompt, incollalo nel tuo Claude o ChatGPT insieme al PDF degli appunti, poi incolla qui la risposta e tocca Crea. L’app non manda niente a nessuna AI: fai tutto tu, gratis.',
+      'Quiz: vedi subito se hai risposto giusto, con la spiegazione; alla fine il punteggio e “Rifai solo gli sbagliati”.',
+      'Flashcard: tocca per girare, poi “La sapevo” o “Non la sapevo”. Quelle sbagliate tornano prima e vedi quante ne hai da ripassare oggi.',
+      'Mappa: tocca un ramo per aprirlo o chiuderlo.',
+      'I materiali li vede e usa anche chi ha un esame con lo stesso nome. Li elimina solo chi li ha creati; se elimini l’esame a cui sono legati, spariscono con lui.',
     ],
   ],
   [
@@ -52,7 +62,7 @@ const SECTIONS: [title: string, points: string[]][] = [
   [
     '🎓 CFU e Libretto',
     [
-      'La barra in alto mostra a che punto sei con la laurea. Toccala per aprire il Libretto: CFU fatti e mancanti, media ed esami per anno accademico.',
+      '🆕 La barra in alto mostra a che punto sei con la laurea. Toccala per aprire il Libretto: CFU fatti e mancanti, media ed esami per anno accademico.',
       'In fondo al Libretto puoi cambiare i CFU totali del corso (di partenza 180).',
     ],
   ],
@@ -68,7 +78,7 @@ const SECTIONS: [title: string, points: string[]][] = [
   [
     '🏆 Classifica',
     [
-      'Ordinata per serie di giorni, poi per ore studiate nella settimana, che va da lunedì a domenica.',
+      '🆕 Ordinata per serie di giorni, poi per ore studiate nella settimana, che va da lunedì a domenica.',
       'Per ognuno: i giorni di studio, il record, il prossimo esame, la media pesata sui CFU (30L vale 30) e i punti delle scommesse.',
     ],
   ],
