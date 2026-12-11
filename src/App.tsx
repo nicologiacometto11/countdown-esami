@@ -4,6 +4,7 @@ import { CfuProgress } from './components/CfuProgress'
 import { ExamForm } from './components/ExamForm'
 import { ExamList } from './components/ExamList'
 import { Help } from './components/Help'
+import { Home } from './components/Home'
 import { GroupNews } from './components/GroupNews'
 import { HowDidItGo } from './components/HowDidItGo'
 import { Leaderboard, type MemberStats } from './components/Leaderboard'
@@ -11,11 +12,11 @@ import { Onboarding } from './components/Onboarding'
 import { PeopleFilter } from './components/PeopleFilter'
 import { PinGate } from './components/PinGate'
 import { StudyPanel } from './components/StudyPanel'
-import { StudyToday } from './components/StudyToday'
+import { StudyCard } from './components/StudyCard'
 import { useUndo } from './components/UndoBar'
-import { bestStreak, computeStreak, countdownLabel, daysUntil, formatDate, toDay, urgency, weekStart } from './lib/dates'
+import { bestStreak, computeStreak, toDay, weekStart } from './lib/dates'
 import { betPoints, currentAttempt } from './lib/bets'
-import { isUndated, isUpcoming } from './lib/exams'
+import { isUpcoming } from './lib/exams'
 import { describeChange, previousValues } from './lib/changes'
 import { career } from './lib/grades'
 import { readSnapshot, saveSnapshot } from './lib/offline'
@@ -25,7 +26,13 @@ import { getMe, setMe, store, type ExamPatch } from './lib/store'
 import { capMinutes } from './lib/study'
 import type { Exam, Snapshot, StudySet } from './lib/types'
 
-type Tab = 'esami' | 'classifica'
+type Tab = 'oggi' | 'esami' | 'classifica'
+
+const TABS: [Tab, string, string][] = [
+  ['oggi', '🏠', 'Oggi'],
+  ['esami', '🗓️', 'Esami'],
+  ['classifica', '🏆', 'Classifica'],
+]
 
 // Fuori dal componente: devono restare le stesse funzioni a ogni render
 const hasPin = (id: string) => store.hasPin(id)
@@ -53,7 +60,7 @@ export default function App() {
   const [meId, setMeId] = useState<string | null>(getMe())
   // Profilo scelto ma in attesa del PIN
   const [pickedId, setPickedId] = useState<string | null>(null)
-  const [tab, setTab] = useState<Tab>('esami')
+  const [tab, setTab] = useState<Tab>('oggi')
   const [filter, setFilter] = useState<string>('all')
   const [showPast, setShowPast] = useState(false)
   // Esame di cui è aperto "Studia con l'AI"
@@ -186,7 +193,6 @@ export default function App() {
   }
 
   const myStats = stats.find((s) => s.member.id === me.id)
-  const myNext = myStats?.nextExam
   const filtered: Exam[] =
     filter === 'all' ? data.exams : data.exams.filter((e) => e.member_id === filter)
 
@@ -199,28 +205,35 @@ export default function App() {
     if (key && !deleting.includes(set.id)) counts.set(key, (counts.get(key) ?? 0) + 1)
   }
 
+  const goTo = (next: Tab) => {
+    setTab(next)
+    window.scrollTo?.(0, 0)
+  }
+  const onStudy = data.hasStudy ? (e: Exam) => setStudying(e.id) : undefined
+  const materials = (e: Exam) => counts.get(examKey(e.title)) ?? 0
+
   const app = (
     <div className="app" style={{ '--me': me.color } as React.CSSProperties}>
       <header className="top">
-        <div className="brand">
-          📚 <span>Countdown Esami</span>
-          {store.mode === 'demo' && (
-            <span className="badge" title="Dati salvati solo su questo browser. Configura Supabase per condividerli.">
-              demo
-            </span>
-          )}
+        <div className="hello">
+          <h1>{tab === 'oggi' ? `Ciao ${me.name}` : TABS.find((t) => t[0] === tab)![2]}</h1>
+          <span className="muted small">
+            {new Date().toLocaleDateString('it-IT', { weekday: 'long', day: 'numeric', month: 'long' })}
+            {store.mode === 'demo' && ' · demo'}
+          </span>
         </div>
         <div className="top-actions">
           <Help />
           <button
             className="me-btn"
             title="Cambia persona"
+            aria-label={`${me.name}: cambia persona`}
             onClick={() => {
               setMe(null)
               setMeId(null)
             }}
           >
-            <span>{me.emoji}</span> <span className="me-name">{me.name}</span>
+            {me.emoji}
           </button>
         </div>
       </header>
@@ -233,71 +246,47 @@ export default function App() {
         </p>
       )}
 
-      <GroupNews key={`news-${me.id}`} exams={data.exams} bets={data.bets} members={membersById} meId={me.id} />
-
-      <HowDidItGo
-        exams={data.exams.filter((e) => e.member_id === me.id)}
-        hasGrades={data.hasGrades}
-        hasAttempts={data.hasAttempts}
-        onUpdate={changeExam}
-        onDelete={removeExam}
-      />
-
-      {data.hasGrades && (
-        <CfuProgress key={me.id} cfu={myStats?.cfu ?? 0} exams={data.exams.filter((e) => e.member_id === me.id)} />
+      {tab === 'oggi' && (
+        <Home
+          me={me}
+          exams={data.exams}
+          members={membersById}
+          stats={stats}
+          onStudy={onStudy}
+          materials={materials}
+          onExams={() => goTo('esami')}
+          onBoard={() => goTo('classifica')}
+          alerts={
+            <>
+              <GroupNews key={`news-${me.id}`} exams={data.exams} bets={data.bets} members={membersById} meId={me.id} />
+              <HowDidItGo
+                exams={data.exams.filter((e) => e.member_id === me.id)}
+                hasGrades={data.hasGrades}
+                hasAttempts={data.hasAttempts}
+                onUpdate={changeExam}
+                onDelete={removeExam}
+              />
+            </>
+          }
+          study={
+            <StudyCard
+              key={`study-${me.id}`}
+              me={me}
+              logs={data.logs}
+              streak={myStats?.streak ?? 0}
+              onLog={(day, min) => changeStudy(me.id, day, min)}
+              onUnlog={(day) => changeStudy(me.id, day, null)}
+            />
+          }
+          progress={
+            data.hasGrades && (
+              <CfuProgress key={`cfu-${me.id}`} cfu={myStats?.cfu ?? 0} exams={data.exams.filter((e) => e.member_id === me.id)} />
+            )
+          }
+        />
       )}
 
-      <section className={`hero card ${myNext ? urgency(daysUntil(myNext.date)) : ''}`}>
-        {myNext ? (
-          <>
-            <div className="muted small">Il tuo prossimo esame</div>
-            <div className="hero-title">{myNext.title}</div>
-            <div className="hero-count">
-              {daysUntil(myNext.date) > 1 ? (
-                <>
-                  <b>{daysUntil(myNext.date)}</b> giorni
-                </>
-              ) : (
-                <b>{countdownLabel(daysUntil(myNext.date))}</b>
-              )}
-              <span className="muted"> · {formatDate(myNext.date)}</span>
-            </div>
-          </>
-        ) : (
-          <>
-            {data.exams.some((e) => e.member_id === me.id && isUndated(e)) ? (
-              <>
-                <div className="hero-title">Nessuna data in programma</div>
-                <div className="muted">Quando esce il nuovo appello, mettilo con Modifica.</div>
-              </>
-            ) : (
-              <>
-                <div className="hero-title">Nessun esame in vista 🎉</div>
-                <div className="muted">Aggiungine uno qui sotto quando hai le date.</div>
-              </>
-            )}
-          </>
-        )}
-      </section>
-
-      <StudyToday
-        me={me}
-        logs={data.logs}
-        streak={myStats?.streak ?? 0}
-        onLog={(day, min) => changeStudy(me.id, day, min)}
-        onUnlog={(day) => changeStudy(me.id, day, null)}
-      />
-
-      <nav className="tabs">
-        <button className={tab === 'esami' ? 'active' : ''} onClick={() => setTab('esami')}>
-          🗓️ Esami
-        </button>
-        <button className={tab === 'classifica' ? 'active' : ''} onClick={() => setTab('classifica')}>
-          🔥 Classifica
-        </button>
-      </nav>
-
-      {tab === 'esami' ? (
+      {tab === 'esami' && (
         <>
           <ExamForm
             hasGrades={data.hasGrades}
@@ -334,8 +323,8 @@ export default function App() {
                     run(() => store.placeBet({ exam_id: e.id, member_id: me.id, attempt: currentAttempt(e), grade }))
                 : undefined
             }
-            onStudy={data.hasStudy ? (e) => setStudying(e.id) : undefined}
-            materials={(e) => counts.get(examKey(e.title)) ?? 0}
+            onStudy={onStudy}
+            materials={materials}
             onResult={changeExam}
             onEdit={(e, values) => run(() => store.updateExam(e.id, values))}
             onDelete={removeExam}
@@ -343,9 +332,9 @@ export default function App() {
 
           <CalendarButton exams={data.exams.filter((e) => e.member_id === me.id)} />
         </>
-      ) : (
-        <Leaderboard stats={stats} meId={me.id} />
       )}
+
+      {tab === 'classifica' && <Leaderboard stats={stats} meId={me.id} />}
 
       {studyExam && (
         <StudyPanel
@@ -361,6 +350,15 @@ export default function App() {
           version={loaded}
         />
       )}
+
+      <nav className="tabbar" aria-label="Sezioni">
+        {TABS.map(([id, icon, label]) => (
+          <button key={id} className={tab === id ? 'active' : ''} aria-current={tab === id ? 'page' : undefined} onClick={() => goTo(id)}>
+            <span aria-hidden="true">{icon}</span>
+            {label}
+          </button>
+        ))}
+      </nav>
 
       {bar}
 

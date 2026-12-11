@@ -19,14 +19,14 @@ describe('App in modalità demo', () => {
     type('PIN', '1234')
     type('Ripeti il PIN', '1234')
     click('Entra')
-    await screen.findByText('Hai studiato oggi?')
+    await screen.findByRole('button', { name: /Inizia a studiare/ })
 
     fireEvent.click(screen.getByTitle('Cambia persona'))
     click(/Anna/) // si risceglie dall'elenco
     await screen.findByText('Inserisci il tuo PIN')
-    expect(screen.queryByText('Hai studiato oggi?')).toBeNull()
+    expect(screen.queryByRole('button', { name: /Inizia a studiare/ })).toBeNull()
     type('PIN', '1234')
     click('Entra')
-    await screen.findByText('Hai studiato oggi?')
+    await screen.findByRole('button', { name: /Inizia a studiare/ })
   })
 })
