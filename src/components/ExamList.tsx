@@ -103,14 +103,17 @@ export function ExamList({ exams, members, meId, showPast, hasGrades, onResult, 
                   </div>
                   {mine && (
                     <div className="exam-actions">
-                      <button
-                        className="icon"
-                        title={e.done ? 'Segna come da fare' : 'Passato! 🎉'}
-                        onClick={() => toggle(e)}
-                      >
-                        {e.done ? <UndoIcon /> : <CheckIcon />}
-                        {e.done ? 'Ripristina' : 'Superato'}
-                      </button>
+                      {/* Prima del giorno d'esame non c'è niente da segnare */}
+                      {(e.done || n <= 0) && (
+                        <button
+                          className="icon"
+                          title={e.done ? 'Segna come da fare' : 'Passato! 🎉'}
+                          onClick={() => toggle(e)}
+                        >
+                          {e.done ? <UndoIcon /> : <CheckIcon />}
+                          {e.done ? 'Ripristina' : 'Superato'}
+                        </button>
+                      )}
                       <button className="icon" title="Modifica" onClick={() => setEditing(e.id)}>
                         <PencilIcon />
                         Modifica

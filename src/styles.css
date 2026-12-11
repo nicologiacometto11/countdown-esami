@@ -254,10 +254,9 @@ input, select, .custom-min input { font-size: 16px; }
 input[type='date'] { -webkit-appearance: none; appearance: none; min-width: 0; min-height: 49px; }
 input[type='date']::-webkit-date-and-time-value { text-align: left; }
 
-.filters { flex-wrap: nowrap; }
-.filter-chips { flex: 1; min-width: 0; display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; }
-.filter-chips::-webkit-scrollbar { display: none; }
-.filter-chips .chip { flex-shrink: 0; white-space: nowrap; }
+/* Tutte le persone visibili: vanno a capo, niente scorrimento nascosto */
+.filter-chips { display: contents; }
+.filter-chips .chip { white-space: nowrap; }
 .calendar { align-self: center; margin-top: 4px; }
 
 @media (max-width: 420px) {

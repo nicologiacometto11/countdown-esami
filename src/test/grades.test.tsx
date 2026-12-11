@@ -71,7 +71,7 @@ describe('ExamForm', () => {
 describe('ExamList', () => {
   it('quando segni un esame come passato chiede CFU e voto', () => {
     const onResult = vi.fn()
-    const e = exam({ done: false, cfu: null })
+    const e = exam({ done: false, cfu: null, date: toDay() })
     render(<ExamList hasGrades exams={[e]} members={new Map()} meId="m1" showPast={false} onResult={onResult} onEdit={() => {}} onDelete={() => {}} />)
     fireEvent.click(screen.getByTitle('Passato! 🎉'))
     type('CFU', '12')

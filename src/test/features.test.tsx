@@ -122,3 +122,19 @@ describe('pulsanti degli esami', () => {
     expect(screen.getAllByRole('button').map((b) => b.textContent)).toEqual(names)
   })
 })
+
+describe('"Superato" solo dal giorno dell’esame', () => {
+  const list = (e: Exam) =>
+    render(<ExamList hasGrades exams={[e]} members={new Map()} meId="m1" showPast onResult={() => {}} onEdit={() => {}} onDelete={() => {}} />)
+  const superato = () => screen.queryByRole('button', { name: 'Superato' })
+
+  it('non c’è su un esame futuro', () => {
+    list(exam({ date: addDays(toDay(), 34) }))
+    expect(superato()).toBeNull()
+    expect(screen.getByRole('button', { name: 'Modifica' })).toBeTruthy()
+  })
+  it('c’è il giorno dell’esame e dopo', () => {
+    list(exam({ date: toDay() }))
+    expect(superato()).toBeTruthy()
+  })
+})
