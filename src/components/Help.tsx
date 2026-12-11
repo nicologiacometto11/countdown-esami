@@ -14,7 +14,7 @@ const seen = () => {
 /** Tutto quello che si può fare. Va aggiornata insieme alle funzioni. */
 const SECTIONS: [title: string, points: string[]][] = [
   [
-    '🏠 Come è fatta l’app 🆕',
+    '🏠 Come è fatta l’app',
     [
       'In basso ci sono tre schermate: Oggi, Esami e Classifica.',
       'Oggi: il tuo prossimo esame col tasto per ripassare, lo studio, i CFU, i prossimi esami del gruppo e il podio.',
@@ -48,7 +48,7 @@ const SECTIONS: [title: string, points: string[]][] = [
       'Flashcard: tocca per girare, poi “La sapevo” o “Non la sapevo”. Quelle sbagliate tornano prima e vedi quante ne hai da ripassare oggi.',
       'Mappa: tocca un ramo per aprirlo o chiuderlo.',
       'Crea solo chi ha l’esame. Gli altri vedono sulla scheda quanti materiali ci sono e possono usarli; esami con lo stesso nome li condividono.',
-      '🆕 Negli esami passati i materiali restano e si possono usare (“Materiali di studio”), ma non se ne creano di nuovi.',
+      'Negli esami passati i materiali restano e si possono usare (“Materiali di studio”), ma non se ne creano di nuovi.',
       'Li elimina solo chi li ha creati; se elimini l’esame, spariscono con lui.',
     ],
   ],
@@ -80,6 +80,7 @@ const SECTIONS: [title: string, points: string[]][] = [
     '🔥 Studio e serie',
     [
       '“▶ Inizia a studiare” fa partire il timer, “■ Ho finito” aggiunge il tempo a oggi. Va avanti anche se chiudi l’app.',
+      '🆕 Se non riesce a salvare (per esempio senza rete) il timer si ferma e il tempo resta lì: tocca “Riprova a salvare”.',
       '“Segna a mano”: 30 min, 1h, 2h, 3h (impostano il totale del giorno).',
       'Oppure “Dalle / Alle” e Aggiungi: calcola la durata e la somma a quanto già segnato. Massimo 18 ore al giorno.',
       '“Segna ieri” se te ne sei dimenticato.',
@@ -115,6 +116,7 @@ const SECTIONS: [title: string, points: string[]][] = [
     [
       'Mettila sulla schermata Home: in Safari tocca Condividi → “Aggiungi alla schermata Home”.',
       'Si apre anche senza rete con gli ultimi dati scaricati; per fare modifiche serve la connessione.',
+      '🆕 Se un esame non si salva, il modulo resta aperto con quello che hai scritto.',
       'I dati si aggiornano da soli su tutti i telefoni. Quando esce una versione nuova compare “Aggiorna”, con una riga su cosa c’è di nuovo.',
     ],
   ],

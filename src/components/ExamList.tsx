@@ -25,7 +25,7 @@ interface Props {
   onStudy?: (e: Exam) => void
   /** quanti materiali di studio ci sono per quell'esame */
   materials?: (e: Exam) => number
-  onEdit: (e: Exam, values: ExamValues) => void
+  onEdit: (e: Exam, values: ExamValues) => unknown
   onDelete: (e: Exam) => void
 }
 
@@ -93,9 +93,9 @@ export function ExamList({ exams, members, meId, showPast, hasGrades, onResult, 
                       initial={e}
                       passed={e.done}
                       hasGrades={hasGrades}
-                      onSave={(values) => {
-                        onEdit(e, values)
-                        setEditing(null)
+                      onSave={async (values) => {
+                        // Se non si salva, il modulo resta aperto con quello che hai scritto
+                        if ((await onEdit(e, values)) !== false) setEditing(null)
                       }}
                       onCancel={() => setEditing(null)}
                     />

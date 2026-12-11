@@ -31,6 +31,8 @@ export function Onboarding({ members, onPick, onCreate }: Props) {
   const submit = async (e: React.FormEvent) => {
     e.preventDefault()
     if (!name.trim()) return
+    const same = (n: string) => n.trim().toLowerCase() === name.trim().toLowerCase()
+    if (members.some((m) => same(m.name))) return setError('Esiste già qualcuno con questo nome')
     setBusy(true)
     setError(null)
     try {

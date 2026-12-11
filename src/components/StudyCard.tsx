@@ -8,8 +8,9 @@ interface Props {
   me: Member
   logs: StudyLog[]
   streak: number
-  onLog: (day: string, minutes: number) => Promise<void>
-  onUnlog: (day: string) => Promise<void>
+  /** false = non salvato */
+  onLog: (day: string, minutes: number) => Promise<boolean | void>
+  onUnlog: (day: string) => Promise<unknown>
 }
 
 const clock = (ms: number) => {
@@ -24,14 +25,17 @@ export function StudyCard(props: Props) {
   const key = `countdown-esami:timer:${me.id}`
   const [start, setStart] = useState(() => Number(localStorage.getItem(key)) || null)
   const [now, setNow] = useState(Date.now)
+  // Ora di "Ho finito" se il salvataggio è fallito: il timer resta fermo lì
+  const [end, setEnd] = useState(() => Number(localStorage.getItem(`${key}:end`)) || null)
+  const [busy, setBusy] = useState(false)
   const [manual, setManual] = useState(false)
 
   useEffect(() => {
-    if (!start) return
+    if (!start || end) return
     setNow(Date.now())
     const tick = setInterval(() => setNow(Date.now()), 1000)
     return () => clearInterval(tick)
-  }, [start])
+  }, [start, end])
 
   const today = toDay()
   const minutesOf = (day: string) => capMinutes(logs.find((l) => l.member_id === me.id && l.day === day)?.minutes ?? 0)
@@ -44,13 +48,25 @@ export function StudyCard(props: Props) {
     setStart(at)
   }
 
-  const stop = (keep: boolean) => {
-    const minutes = Math.round((Date.now() - start!) / 60_000)
+  const stop = async (keep: boolean) => {
+    const stopped = end ?? Date.now()
+    const minutes = Math.round((stopped - start!) / 60_000)
     // conta per il giorno in cui si è cominciato
     const day = toDay(new Date(start!))
+    if (keep && minutes > 0) {
+      setBusy(true)
+      const saved = await onLog(day, capMinutes(minutesOf(day) + minutes))
+      setBusy(false)
+      if (saved === false) {
+        localStorage.setItem(`${key}:end`, String(stopped))
+        setEnd(stopped)
+        return
+      }
+    }
     localStorage.removeItem(key)
+    localStorage.removeItem(`${key}:end`)
+    setEnd(null)
     setStart(null)
-    if (keep && minutes > 0) onLog(day, capMinutes(minutesOf(day) + minutes))
   }
 
   return (
@@ -75,12 +91,12 @@ export function StudyCard(props: Props) {
       {start ? (
         <>
           <div className="timer" role="timer">
-            {clock(now - start)}
+            {clock((end ?? now) - start)}
           </div>
-          <button className="primary full" onClick={() => stop(true)}>
-            ■ Ho finito
+          <button className="primary full" disabled={busy} onClick={() => stop(true)}>
+            {end ? 'Riprova a salvare' : '■ Ho finito'}
           </button>
-          <button className="link muted small" onClick={() => stop(false)}>
+          <button className="link muted small" disabled={busy} onClick={() => stop(false)}>
             Annulla senza segnare
           </button>
         </>

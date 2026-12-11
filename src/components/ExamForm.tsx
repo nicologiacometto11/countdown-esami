@@ -3,7 +3,8 @@ import { ExamEditor, type ExamValues } from './ExamEditor'
 
 interface Props {
   hasGrades: boolean
-  onAdd: (exam: ExamValues) => Promise<void>
+  /** false = non salvato: il modulo resta aperto */
+  onAdd: (exam: ExamValues) => Promise<boolean | void>
 }
 
 export function ExamForm({ hasGrades, onAdd }: Props) {
@@ -31,8 +32,7 @@ export function ExamForm({ hasGrades, onAdd }: Props) {
       passed={mode === 'passed'}
       hasGrades={hasGrades}
       onSave={async (values) => {
-        await onAdd(values)
-        setMode(null)
+        if ((await onAdd(values)) !== false) setMode(null)
       }}
       onCancel={() => setMode(null)}
     />

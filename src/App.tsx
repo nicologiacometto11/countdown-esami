@@ -76,8 +76,9 @@ export default function App() {
       setOffline(false)
       setError(null)
     } catch (e) {
-      // Con una copia salvata si va avanti con quella, dicendo che non è aggiornata
-      if (readSnapshot()) setOffline(true)
+      // Senza rete si va avanti con la copia salvata. Un errore del database ha un codice
+      // e va detto: non è "sei offline"
+      if (readSnapshot() && !(e as { code?: string }).code) setOffline(true)
       else setError(e instanceof Error ? e.message : 'Errore di connessione')
     }
   }, [])
@@ -92,16 +93,19 @@ export default function App() {
     }
   }, [refresh])
 
+  /** false = non salvato: chi chiama tiene da parte quello che l'utente ha scritto */
   const run = async (fn: () => Promise<unknown>) => {
     try {
       await fn()
       await refresh()
+      return true
     } catch (e) {
       setError(
         !navigator.onLine
           ? 'Sei offline: la modifica non è stata salvata'
           : e instanceof Error ? e.message : 'Qualcosa è andato storto',
       )
+      return false
     }
   }
 
@@ -125,19 +129,21 @@ export default function App() {
     })
   }
 
-  const changeExam = (e: Exam, patch: ExamPatch) => {
+  const changeExam = async (e: Exam, patch: ExamPatch) => {
     const message = describeChange(e, patch)
     const previous = previousValues(e, patch)
-    if (message) show({ message, undo: () => run(() => store.updateExam(e.id, previous)) })
-    return run(() => store.updateExam(e.id, patch))
+    const saved = await run(() => store.updateExam(e.id, patch))
+    if (saved && message) show({ message, undo: () => run(() => store.updateExam(e.id, previous)) })
+    return saved
   }
 
-  const changeStudy = (memberId: string, day: string, minutes: number | null) => {
+  const changeStudy = async (memberId: string, day: string, minutes: number | null) => {
     const before = data?.logs.find((l) => l.member_id === memberId && l.day === day)?.minutes
     const set = (m: number | null | undefined) =>
       run(() => (m == null ? store.unlogStudy(memberId, day) : store.logStudy(memberId, day, m)))
-    show({ message: minutes === null ? 'Studio tolto' : 'Studio segnato', undo: () => set(before) })
-    return set(minutes)
+    const saved = await set(minutes)
+    if (saved) show({ message: minutes === null ? 'Studio tolto' : 'Studio segnato', undo: () => set(before) })
+    return saved
   }
 
   const membersById = useMemo(
@@ -214,6 +220,12 @@ export default function App() {
     setTab(next)
     window.scrollTo?.(0, 0)
   }
+  // Da "Oggi" si arriva agli esami in arrivo di tutti, qualunque cosa si stesse guardando prima
+  const seeExams = () => {
+    setShowPast(false)
+    setFilter('all')
+    goTo('esami')
+  }
   const onStudy = data.hasStudy ? (e: Exam) => setStudying(e.id) : undefined
   const materials = (e: Exam) => counts.get(examKey(e.title)) ?? 0
 
@@ -259,7 +271,7 @@ export default function App() {
           stats={stats}
           onStudy={onStudy}
           materials={materials}
-          onExams={() => goTo('esami')}
+          onExams={seeExams}
           onBoard={() => goTo('classifica')}
           alerts={
             <>
@@ -303,6 +315,7 @@ export default function App() {
             onAdd={(exam) => {
               // Mostra la vista in cui finisce l'esame appena aggiunto
               setShowPast(exam.done)
+              if (filter !== me.id) setFilter('all')
               return run(() => store.addExam({ ...exam, member_id: me.id }))
             }}
           />

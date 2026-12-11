@@ -21,12 +21,12 @@ const card = (onLog = vi.fn(async () => {}), minutes = 0) => {
 const wait = (min: number) => act(() => void vi.advanceTimersByTime(min * 60_000))
 
 describe('timer di studio', () => {
-  it('parte, conta e alla fine somma i minuti a quelli di oggi', () => {
+  it('parte, conta e alla fine somma i minuti a quelli di oggi', async () => {
     const { onLog } = card(undefined, 30)
     click(/Inizia a studiare/)
     wait(45)
     expect(screen.getByRole('timer').textContent).toBe('0:45:00')
-    click(/Ho finito/)
+    await act(async () => click(/Ho finito/))
     expect(onLog).toHaveBeenCalledWith('2026-12-11', 75)
     expect(screen.queryByRole('timer')).toBeNull()
   })

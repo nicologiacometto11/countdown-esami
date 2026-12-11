@@ -7,8 +7,8 @@ interface Props {
   me: Member
   logs: StudyLog[]
   streak: number
-  onLog: (day: string, minutes: number) => Promise<void>
-  onUnlog: (day: string) => Promise<void>
+  onLog: (day: string, minutes: number) => Promise<unknown>
+  onUnlog: (day: string) => Promise<unknown>
 }
 
 const PRESETS = [30, 60, 120, 180]

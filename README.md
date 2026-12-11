@@ -33,7 +33,7 @@ React + Vite + TypeScript, dati condivisi su **Supabase** (Postgres + realtime).
 - ❔ Guida a tutte le funzioni: si apre la prima volta e poi dal "?" in alto (`src/components/Help.tsx`, da aggiornare insieme alle funzioni)
 - 🧠 Studia con l'AI, gratis e fai da te: l'app prepara il prompt, tu lo usi nel tuo Claude/ChatGPT col PDF degli appunti e incolli la risposta. Diventa un quiz, delle flashcard (ripasso a scatole di Leitner) o una mappa, visibili a tutti e condivisi tra esami con lo stesso nome; li crea solo chi ha l'esame. L'app non chiama nessuna AI
 - ⚡ Aggiornamenti in tempo reale tra i telefoni di tutti
-- 📴 Si apre anche senza rete, con gli ultimi dati scaricati (le modifiche richiedono la connessione)
+- 📴 Si apre anche senza rete, con gli ultimi dati scaricati (le modifiche richiedono la connessione: se un salvataggio fallisce, il timer di studio e il modulo restano lì per riprovare)
 - 🔄 Quando esce una versione nuova l'app lo dice, con una riga sulle novità (`public/novita.txt`, da aggiornare a ogni rilascio)
 
 La streak non si azzera a mezzanotte: se ieri hai studiato e oggi non ancora, vale fino a fine giornata.
