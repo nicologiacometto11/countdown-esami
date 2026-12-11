@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { readFileSync } from 'node:fs'
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { CfuProgress } from '../components/CfuProgress'
@@ -166,5 +167,16 @@ describe('libretto', () => {
     expect(text).not.toContain('Da fare')
     click('Chiudi')
     expect(screen.queryByRole('dialog')).toBeNull()
+  })
+})
+
+describe('niente zoom su iPhone', () => {
+  it('aprendo il modulo non si apre da sola la tastiera', () => {
+    render(<ExamForm hasGrades onAdd={vi.fn()} />)
+    click('+ Aggiungi un esame')
+    expect(document.activeElement).not.toBe(screen.getByLabelText('Materia'))
+  })
+  it('Safari non ingrandisce da solo quando si tocca un campo', () => {
+    expect(readFileSync('index.html', 'utf8')).toMatch(/name="viewport"[^>]*maximum-scale=1/)
   })
 })

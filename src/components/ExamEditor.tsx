@@ -64,7 +64,6 @@ export function ExamEditor({ heading, initial, passed, hasGrades, onSave, onCanc
     <form className="card exam-form" onSubmit={submit}>
       <h3>{heading}</h3>
       <input
-        autoFocus
         aria-label="Materia"
         placeholder="Materia (es. Basi di dati)"
         value={title}
