@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { readFileSync } from 'node:fs'
-import { cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { Notifications } from '../components/Notifications'
 import { createPush, type Push, type PushState } from '../lib/push'
@@ -35,6 +35,21 @@ describe('riquadro delle notifiche', () => {
     vi.mocked(push.disable).mockImplementation(async () => void (state = 'off'))
     click('Spegni')
     await screen.findByRole('button', { name: 'Attiva' })
+  })
+  it('"Mandata!" scompare dopo 10 secondi', async () => {
+    vi.useFakeTimers()
+    try {
+      render(<Notifications memberId="m" push={fake('on')} />)
+      await act(async () => {})
+      await act(async () => click('Mandami una prova'))
+      expect(screen.queryByText(/Mandata/)).toBeTruthy()
+      act(() => void vi.advanceTimersByTime(9_900))
+      expect(screen.queryByText(/Mandata/)).toBeTruthy()
+      act(() => void vi.advanceTimersByTime(200))
+      expect(screen.queryByText(/Mandata/)).toBeNull()
+    } finally {
+      vi.useRealTimers()
+    }
   })
   it('se qualcosa non riesce lo dice', async () => {
     render(<Notifications memberId="m" push={fake('on', { test: async () => Promise.reject(new Error('x')) })} />)

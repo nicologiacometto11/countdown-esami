@@ -12,6 +12,13 @@ export function Notifications({ memberId, push }: Props) {
   const [busy, setBusy] = useState(false)
   const [note, setNote] = useState('')
 
+  // La conferma se ne va da sola; gli errori restano
+  useEffect(() => {
+    if (!note.startsWith('Mandata')) return
+    const timer = setTimeout(() => setNote(''), 10_000)
+    return () => clearTimeout(timer)
+  }, [note])
+
   useEffect(() => {
     let alive = true
     push
