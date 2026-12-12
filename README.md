@@ -34,6 +34,7 @@ React + Vite + TypeScript, dati condivisi su **Supabase** (Postgres + realtime).
 - 🧠 Studia con l'AI, gratis e fai da te: l'app prepara il prompt, tu lo usi nel tuo Claude/ChatGPT col PDF degli appunti e incolli la risposta. Diventa un quiz, delle flashcard (ripasso a scatole di Leitner) o una mappa, visibili a tutti e condivisi tra esami con lo stesso nome; li crea solo chi ha l'esame. L'app non chiama nessuna AI
 - ⚡ Aggiornamenti in tempo reale tra i telefoni di tutti
 - 🔔 Notifiche sul telefono: vigilia dell’esame, com’è andata, serie a rischio, amici che superano un esame (configurazione: `supabase/notifiche.sql` e la funzione in `supabase/functions/notifiche/`)
+- 💾 Copia di sicurezza ogni notte dentro Supabase, ultime 30 (`supabase/backup.sql`, lì è scritto anche come ripristinare)
 - 📴 Si apre anche senza rete, con gli ultimi dati scaricati (le modifiche richiedono la connessione: se un salvataggio fallisce, il timer di studio e il modulo restano lì per riprovare)
 - 🔄 Quando esce una versione nuova l'app lo dice, con una riga sulle novità (`public/novita.txt`, da aggiornare a ogni rilascio)
 
