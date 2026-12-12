@@ -63,8 +63,6 @@ Senza configurazione parte in **modalità demo** (dati salvati solo nel browser)
    ```
 5. `npm run dev` → il badge "demo" sparisce
 
-> ⚠️ Il PIN protegge solo l'ingresso nell'app: il database resta leggibile e scrivibile da chiunque abbia il link e sappia usare le API. Va bene tra amici, non metterci dati sensibili.
->
 > PIN dimenticato? Nell'SQL Editor: `delete from member_pins where member_id = (select id from members where name = 'Nome');`
 
 ## Pubblicarla online (GitHub Pages)
