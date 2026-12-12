@@ -69,8 +69,9 @@ async function file(request) {
 
 // Notifiche spedite da supabase/functions/notifiche
 self.addEventListener('push', (event) => {
-  const { title, body, tag } = event.data.json()
-  event.waitUntil(self.registration.showNotification(title, { body, tag, icon: PAGE + 'icon-192.png' }))
+  // Il messaggio fa da titolo: sotto, iPhone scrive già "from Esami"
+  const { body, tag } = event.data.json()
+  event.waitUntil(self.registration.showNotification(body, { tag, icon: PAGE + 'icon-192.png' }))
 })
 
 self.addEventListener('notificationclick', (event) => {

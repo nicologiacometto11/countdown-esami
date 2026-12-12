@@ -113,13 +113,14 @@ describe('service worker', () => {
     return { self, emit }
   }
 
-  it('mostra la notifica arrivata', async () => {
+  it('il messaggio fa da titolo: iPhone aggiunge già il nome dell’app', async () => {
     const { self, emit } = load()
     await emit('push', { data: { json: () => ({ title: 'Countdown Esami', body: 'Domani hai Fisica', tag: 't' }) } })
     expect(self.registration.showNotification).toHaveBeenCalledWith(
-      'Countdown Esami',
-      expect.objectContaining({ body: 'Domani hai Fisica', tag: 't' }),
+      'Domani hai Fisica',
+      expect.not.objectContaining({ body: expect.anything() }),
     )
+    expect(self.registration.showNotification).toHaveBeenCalledWith('Domani hai Fisica', expect.objectContaining({ tag: 't' }))
   })
   it('al tocco apre l’app, o torna a quella già aperta', async () => {
     const close = vi.fn()
