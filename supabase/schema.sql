@@ -31,8 +31,7 @@ create table if not exists study_logs (
 create index if not exists exams_date_idx on exams(date);
 create index if not exists study_logs_member_day_idx on study_logs(member_id, day);
 
--- App privata tra amici, senza login: chiunque abbia l'URL e la anon key
--- può leggere e scrivere. Va bene per un gruppo di amici, non per dati sensibili.
+-- Regole di accesso per l'app (senza login)
 alter table members enable row level security;
 alter table exams enable row level security;
 alter table study_logs enable row level security;

@@ -36,7 +36,7 @@ export interface Store {
   subscribe(cb: () => void): () => void
 }
 
-/** Il database è aperto: un materiale rovinato si salta invece di rompere il pannello. */
+/** Un materiale rovinato si salta invece di rompere il pannello. */
 function readable(sets: StudySet[]): StudySet[] {
   return sets.flatMap((s) => {
     const content = cleanContent(s.kind, s.content)

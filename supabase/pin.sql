@@ -1,7 +1,7 @@
 -- Countdown Esami — PIN a 4 cifre
 -- Incolla tutto in Supabase → SQL Editor → Run (dopo schema.sql). Si può rieseguire.
 --
--- Il PIN protegge l'ingresso nell'app: le altre tabelle restano aperte come prima.
+-- Il PIN protegge l'ingresso nell'app.
 -- PIN dimenticato? Cancellalo e al prossimo ingresso se ne sceglie uno nuovo:
 --   delete from member_pins where member_id = (select id from members where name = 'Nome');
 
