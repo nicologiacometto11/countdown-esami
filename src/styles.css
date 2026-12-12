@@ -612,3 +612,6 @@ button, input, select { touch-action: manipulation; }
 .error.banner { position: sticky; top: calc(env(safe-area-inset-top) + 8px); z-index: 20; background: color-mix(in srgb, var(--hot) 14%, var(--card)); box-shadow: var(--shadow); }
 /* Le "g" di "Oggi!" non devono finire sopra la data */
 .hero-count b { margin-bottom: .12em; }
+
+/* Riquadro delle notifiche */
+.notify { display: flex; flex-direction: column; gap: 10px; }

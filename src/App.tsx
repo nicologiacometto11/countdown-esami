@@ -8,6 +8,7 @@ import { Home } from './components/Home'
 import { GroupNews } from './components/GroupNews'
 import { HowDidItGo } from './components/HowDidItGo'
 import { Leaderboard, type MemberStats } from './components/Leaderboard'
+import { Notifications } from './components/Notifications'
 import { Onboarding } from './components/Onboarding'
 import { PeopleFilter } from './components/PeopleFilter'
 import { PinGate } from './components/PinGate'
@@ -21,6 +22,7 @@ import { isUpcoming } from './lib/exams'
 import { describeChange, previousValues } from './lib/changes'
 import { career } from './lib/grades'
 import { readSnapshot, saveSnapshot } from './lib/offline'
+import { createPush } from './lib/push'
 import { examKey } from './lib/studySets'
 import { cleanTitle } from './lib/title'
 import { getMe, setMe, store, type ExamPatch } from './lib/store'
@@ -38,6 +40,7 @@ const TABS: [Tab, string, string][] = [
 // Fuori dal componente: devono restare le stesse funzioni a ogni render
 const hasPin = (id: string) => store.hasPin(id)
 const enterPin = (id: string, pin: string) => store.enterPin(id, pin)
+const push = createPush(store)
 
 export default function App() {
   // Si parte dall'ultima copia salvata: l'app si apre subito, anche senza rete
@@ -298,6 +301,7 @@ export default function App() {
               {winners && (
                 <WeekWinner winners={winners} members={membersById} meId={me.id} onOpen={() => goTo('classifica')} />
               )}
+              <Notifications key={`push-${me.id}`} memberId={me.id} push={push} />
             </>
           }
           progress={

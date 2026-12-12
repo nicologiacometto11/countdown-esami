@@ -1,0 +1,77 @@
+// Cosa mandare, a chi e quando. Nessun accesso a rete o database: si prova con `npm test`.
+
+export interface Input {
+  members: { id: string; name: string }[]
+  exams: {
+    id: string
+    member_id: string
+    title: string
+    date: string
+    done: boolean
+    attempts: { date: string }[] | null
+    passed_at: string | null
+  }[]
+  logs: { member_id: string; day: string; minutes: number }[]
+}
+
+export interface Notice {
+  /** identifica l'avviso: con la stessa chiave non si rimanda */
+  key: string
+  to: string[]
+  body: string
+}
+
+/** Giorno (AAAA-MM-GG) e ora in Italia, qualunque sia il fuso del server. */
+export function italy(now: Date) {
+  const parts = new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Europe/Rome',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    hour: '2-digit',
+    hourCycle: 'h23',
+  }).formatToParts(now)
+  const get = (type: string) => parts.find((p) => p.type === type)!.value
+  return { day: `${get('year')}-${get('month')}-${get('day')}`, hour: Number(get('hour')) }
+}
+
+const shift = (day: string, n: number) => new Date(Date.parse(day) + n * 864e5).toISOString().slice(0, 10)
+
+export function plan(now: Date, { members, exams, logs }: Input): Notice[] {
+  const { day: today, hour } = italy(now)
+  const notices: Notice[] = []
+  const names = new Map(members.map((m) => [m.id, m.name]))
+  const others = (id: string) => members.filter((m) => m.id !== id).map((m) => m.id)
+  const add = (key: string, to: string[], body: string) => to.length && notices.push({ key, to, body })
+
+  for (const e of exams) {
+    // "non passato" alla data di oggi = data ancora da decidere
+    const open = !e.done && !e.attempts?.some((a) => a.date === e.date)
+
+    if (open && hour >= 18 && e.date === shift(today, 1)) {
+      add(`vigilia:${e.id}:${e.date}`, [e.member_id], `Domani hai ${e.title}`)
+      add(`vigilia-altri:${e.id}:${e.date}`, others(e.member_id), `${names.get(e.member_id)} domani ha ${e.title}`)
+    }
+    if (open && hour >= 21 && e.date === shift(today, -1)) {
+      add(`esito:${e.id}:${e.date}`, [e.member_id], `Com’è andata ${e.title}?`)
+    }
+    if (e.done && e.passed_at) {
+      // due minuti per toccare "Annulla"; dopo un giorno non è più una notizia
+      const age = now.getTime() - Date.parse(e.passed_at)
+      if (age >= 2 * 60_000 && age < 864e5) {
+        add(`superato:${e.id}`, others(e.member_id), `${names.get(e.member_id)} ha superato ${e.title} 🎉`)
+      }
+    }
+  }
+
+  if (hour >= 20) {
+    const studied = (id: string, day: string) => logs.some((l) => l.member_id === id && l.day === day && l.minutes > 0)
+    for (const { id } of members) {
+      if (studied(id, shift(today, -1)) && !studied(id, today)) {
+        add(`serie:${id}:${today}`, [id], 'Studia oggi per non perdere la serie 🔥')
+      }
+    }
+  }
+
+  return notices
+}

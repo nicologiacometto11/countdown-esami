@@ -67,6 +67,23 @@ async function file(request) {
   return res
 }
 
+// Notifiche spedite da supabase/functions/notifiche
+self.addEventListener('push', (event) => {
+  const { title, body, tag } = event.data.json()
+  event.waitUntil(self.registration.showNotification(title, { body, tag, icon: PAGE + 'icon-192.png' }))
+})
+
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close()
+  event.waitUntil(
+    (async () => {
+      const open = await self.clients.matchAll({ type: 'window', includeUncontrolled: true })
+      const app = open.find((c) => c.url.startsWith(PAGE))
+      return app ? app.focus() : self.clients.openWindow(PAGE)
+    })(),
+  )
+})
+
 self.addEventListener('fetch', (event) => {
   const { request } = event
   if (request.method !== 'GET') return

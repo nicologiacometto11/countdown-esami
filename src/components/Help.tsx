@@ -112,6 +112,14 @@ const SECTIONS: [title: string, points: string[]][] = [
     ],
   ],
   [
+    '🔔 Notifiche sul telefono 🆕',
+    [
+      'Serve l’app sulla schermata Home. Poi in “Oggi” tocca “Attiva” e “Mandami una prova”.',
+      'Alle 18 il giorno prima di un esame (tuo o di un amico), alle 21 del giorno dopo “Com’è andata?”, alle 20 se la serie è a rischio, e quando un amico supera un esame (senza voto).',
+      'Un “non passato” non avvisa nessuno. Con “Spegni” smetti di riceverle.',
+    ],
+  ],
+  [
     '📱 Sul telefono',
     [
       'Mettila sulla schermata Home: in Safari tocca Condividi → “Aggiungi alla schermata Home”.',

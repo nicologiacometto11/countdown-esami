@@ -27,6 +27,11 @@ export interface Store {
   deleteStudySet(id: string): Promise<void>
   /** Aggiorna solo i campi passati */
   saveProgress(p: Pick<StudyProgress, 'set_id' | 'member_id'> & Partial<StudyProgress>): Promise<void>
+  /** false finché supabase/notifiche.sql non è stato eseguito */
+  pushReady(): Promise<boolean>
+  savePush(memberId: string, sub: PushSubscriptionJSON): Promise<void>
+  deletePush(endpoint: string): Promise<void>
+  testPush(endpoint: string): Promise<void>
   /** Chiama cb quando i dati cambiano (anche da altri dispositivi). Ritorna l'unsubscribe. */
   subscribe(cb: () => void): () => void
 }
@@ -111,6 +116,21 @@ export function supabaseStore(client: SupabaseClient): Store {
 
   return {
     mode: 'supabase',
+    async pushReady() {
+      const res = await client.rpc('push_ready')
+      if (res.error?.code === 'PGRST202') return false
+      return check(res) as boolean
+    },
+    async savePush(memberId, sub) {
+      check(await client.rpc('save_push', { p_member: memberId, p_endpoint: sub.endpoint, p_p256dh: sub.keys?.p256dh, p_auth: sub.keys?.auth }))
+    },
+    async deletePush(endpoint) {
+      check(await client.rpc('delete_push', { p_endpoint: endpoint }))
+    },
+    async testPush(endpoint) {
+      const { error } = await client.functions.invoke('notifiche', { body: { test: endpoint } })
+      if (error) throw error
+    },
     async load() {
       const [members, exams, logs, social, study] = await Promise.all([
         loadAll<Member>('members', 'id,name,emoji,color'),
@@ -249,6 +269,13 @@ function demoStore(): Store {
 
   return {
     mode: 'demo',
+    // le notifiche le spedisce il server: in demo non c'è
+    async pushReady() {
+      return false
+    },
+    async savePush() {},
+    async deletePush() {},
+    async testPush() {},
     async load() {
       const s = read()
       s.exams.sort((a, b) => a.date.localeCompare(b.date))
