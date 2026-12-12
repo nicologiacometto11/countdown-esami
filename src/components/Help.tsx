@@ -79,7 +79,8 @@ const SECTIONS: [title: string, points: string[]][] = [
   [
     '🔥 Studio e serie',
     [
-      '“▶ Inizia a studiare” fa partire il timer, “■ Ho finito” aggiunge il tempo a oggi. Va avanti anche se chiudi l’app.',
+      '“▶ Inizia a studiare” fa partire il timer, “■ Ho finito” lo ferma. Va avanti anche se chiudi l’app.',
+      '🆕 Prima di segnarlo ti chiede “Hai studiato davvero…?”: se l’avevi dimenticato acceso, tocca “No, correggo” e scrivi le ore giuste.',
       '🆕 Se non riesce a salvare (per esempio senza rete) il timer si ferma e il tempo resta lì: tocca “Riprova a salvare”.',
       '“Segna a mano”: 30 min, 1h, 2h, 3h (impostano il totale del giorno).',
       'Oppure “Dalle / Alle” e Aggiungi: calcola la durata e la somma a quanto già segnato. Massimo 18 ore al giorno.',

@@ -52,6 +52,7 @@ describe('salvataggio fallito: non si perde niente', () => {
     const log = vi.spyOn(store, 'logStudy').mockImplementationOnce(offline).mockResolvedValue()
     await open()
     click('■ Ho finito')
+    click('Sì, segna')
     const retry = await screen.findByRole('button', { name: 'Riprova a salvare' })
     expect(localStorage.getItem(TIMER)).toBe(String(start))
     expect(screen.getByRole('timer').textContent).toBe('1:20:00')

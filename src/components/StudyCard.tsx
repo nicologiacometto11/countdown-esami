@@ -25,9 +25,12 @@ export function StudyCard(props: Props) {
   const key = `countdown-esami:timer:${me.id}`
   const [start, setStart] = useState(() => Number(localStorage.getItem(key)) || null)
   const [now, setNow] = useState(Date.now)
-  // Ora di "Ho finito" se il salvataggio è fallito: il timer resta fermo lì
+  // Ora di "Ho finito": il timer resta fermo lì finché il tempo non è confermato e salvato
   const [end, setEnd] = useState(() => Number(localStorage.getItem(`${key}:end`)) || null)
+  // Tempo corretto a mano, se quello del timer non è vero
+  const [fix, setFix] = useState<{ h: string; m: string } | null>(null)
   const [busy, setBusy] = useState(false)
+  const [failed, setFailed] = useState(false)
   const [manual, setManual] = useState(false)
 
   useEffect(() => {
@@ -48,26 +51,56 @@ export function StudyCard(props: Props) {
     setStart(at)
   }
 
-  const stop = async (keep: boolean) => {
-    const stopped = end ?? Date.now()
-    const minutes = Math.round((stopped - start!) / 60_000)
-    // conta per il giorno in cui si è cominciato
-    const day = toDay(new Date(start!))
-    if (keep && minutes > 0) {
-      setBusy(true)
-      const saved = await onLog(day, capMinutes(minutesOf(day) + minutes))
-      setBusy(false)
-      if (saved === false) {
-        localStorage.setItem(`${key}:end`, String(stopped))
-        setEnd(stopped)
-        return
-      }
-    }
+  const timed = start ? Math.round(((end ?? now) - start) / 60_000) : 0
+  const chosen = fix ? (Number(fix.h) || 0) * 60 + (Number(fix.m) || 0) : timed
+
+  const clear = () => {
     localStorage.removeItem(key)
     localStorage.removeItem(`${key}:end`)
-    setEnd(null)
     setStart(null)
+    setEnd(null)
+    setFix(null)
+    setFailed(false)
   }
+
+  const finish = () => {
+    const at = Date.now()
+    // meno di un minuto: niente da confermare
+    if (Math.round((at - start!) / 60_000) === 0) return clear()
+    localStorage.setItem(`${key}:end`, String(at))
+    setEnd(at)
+  }
+
+  const resume = () => {
+    localStorage.removeItem(`${key}:end`)
+    setEnd(null)
+    setFix(null)
+    setFailed(false)
+  }
+
+  const save = async () => {
+    // conta per il giorno in cui si è cominciato
+    const day = toDay(new Date(start!))
+    setBusy(true)
+    const saved = await onLog(day, capMinutes(minutesOf(day) + chosen))
+    setBusy(false)
+    if (saved === false) setFailed(true)
+    else clear()
+  }
+
+  const field = (label: string, name: 'h' | 'm', max: number) => (
+    <label className="small">
+      {label}
+      <input
+        type="number"
+        inputMode="numeric"
+        min={0}
+        max={max}
+        value={fix![name]}
+        onChange={(e) => setFix({ ...fix!, [name]: e.target.value })}
+      />
+    </label>
+  )
 
   return (
     <section className="card focus">
@@ -93,10 +126,39 @@ export function StudyCard(props: Props) {
           <div className="timer" role="timer">
             {clock((end ?? now) - start)}
           </div>
-          <button className="primary full" disabled={busy} onClick={() => stop(true)}>
-            {end ? 'Riprova a salvare' : '■ Ho finito'}
-          </button>
-          <button className="link muted small" disabled={busy} onClick={() => stop(false)}>
+          {!end ? (
+            <button className="primary full" onClick={finish}>
+              ■ Ho finito
+            </button>
+          ) : (
+            <div className="confirm">
+              {fix ? (
+                <>
+                  <p>Quanto hai studiato davvero?</p>
+                  <div className="confirm-fields">
+                    {field('Ore', 'h', 18)}
+                    {field('Minuti', 'm', 59)}
+                  </div>
+                </>
+              ) : (
+                <p>Hai studiato davvero {formatMinutes(timed)}?</p>
+              )}
+              <button className="primary full" disabled={busy || chosen <= 0} onClick={save}>
+                {failed ? 'Riprova a salvare' : fix ? 'Segna' : 'Sì, segna'}
+              </button>
+              <div className="chips">
+                {!fix && (
+                  <button className="chip" disabled={busy} onClick={() => setFix({ h: String(Math.floor(timed / 60)), m: String(timed % 60) })}>
+                    No, correggo
+                  </button>
+                )}
+                <button className="chip ghost" disabled={busy} onClick={resume}>
+                  Torna al timer
+                </button>
+              </div>
+            </div>
+          )}
+          <button className="link muted small" disabled={busy} onClick={clear}>
             Annulla senza segnare
           </button>
         </>
