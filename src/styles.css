@@ -581,7 +581,8 @@ button, input, select { touch-action: manipulation; }
 .timer { text-align: center; font-size: 3.4rem; font-weight: 900; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
 .focus .primary { min-height: 50px; font-size: 1.02rem; }
 .focus-foot { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin: -6px 0; }
-.focus .link { margin: 0; align-self: center; }
+.focus .link { margin: 0; align-self: center; flex-shrink: 0; }
+.focus-foot .risk { color: var(--warm); font-weight: 800; line-height: 1.3; }
 .manual { border-top: 1px solid var(--line); padding-top: 12px; }
 .manual .study-today { border: 0; box-shadow: none; background: none; padding: 0; }
 .manual .streak-big { display: none; }

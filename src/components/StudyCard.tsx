@@ -42,6 +42,8 @@ export function StudyCard(props: Props) {
 
   const today = toDay()
   const minutesOf = (day: string) => capMinutes(logs.find((l) => l.member_id === me.id && l.day === day)?.minutes ?? 0)
+  // la serie si perde a mezzanotte: lo si dice subito, senza dover aprire "Segna a mano"
+  const atRisk = !minutesOf(today) && streak > 0 && minutesOf(addDays(today, -1)) > 0
   const week = Array.from({ length: 7 }, (_, i) => addDays(weekStart(today), i))
   const weekTotal = week.reduce((sum, d) => sum + minutesOf(d), 0)
 
@@ -168,7 +170,13 @@ export function StudyCard(props: Props) {
             ▶ Inizia a studiare
           </button>
           <div className="focus-foot">
-            <span className="small">{minutesOf(today) ? `✅ Oggi ${formatMinutes(minutesOf(today))}` : 'Oggi ancora niente'}</span>
+            {atRisk ? (
+              <span className="small risk">
+                ⚠️ Studia oggi per non perdere la serie di {streak} {streak === 1 ? 'giorno' : 'giorni'}
+              </span>
+            ) : (
+              <span className="small">{minutesOf(today) ? `✅ Oggi ${formatMinutes(minutesOf(today))}` : 'Oggi ancora niente'}</span>
+            )}
             <button className="link muted small" aria-expanded={manual} onClick={() => setManual(!manual)}>
               {manual ? 'Chiudi' : 'Segna a mano'}
             </button>
