@@ -75,6 +75,7 @@ const SECTIONS: [title: string, points: string[]][] = [
     [
       'In “Oggi” la barra dei CFU mostra a che punto sei con la laurea. Toccala per aprire il Libretto: CFU fatti e mancanti, media ed esami per anno accademico.',
       '🆕 Il voto di partenza alla laurea è media ponderata × 115 / 30, più 0,02 per ogni CFU con lode. La discussione vale al massimo 5 punti.',
+      '🆕 Per chiuderlo tocca la ✕ oppure trascinalo verso il basso.',
       'In fondo al Libretto puoi cambiare i CFU totali del corso (di partenza 180).',
     ],
   ],

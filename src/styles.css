@@ -425,6 +425,8 @@ button, input, select { touch-action: manipulation; }
 .sheet-head h3 { margin: 0; }
 .sheet-close { width: 44px; height: 44px; margin-right: -8px; color: var(--muted); font-size: 1.1rem; }
 .sheet.libretto { max-height: 92vh; max-height: 92dvh; }
+.grabber { width: 40px; height: 5px; margin: -6px auto 8px; border-radius: 99px; background: var(--muted); opacity: .45; }
+.libretto .sheet-close { width: 52px; height: 52px; font-size: 1.6rem; }
 .libretto .sheet-head h3 { font-size: 1.6rem; font-weight: 900; letter-spacing: -.02em; }
 .ring { position: relative; width: 184px; margin: 8px auto 0; }
 .ring svg { display: block; width: 100%; overflow: visible; transform: rotate(-90deg); }

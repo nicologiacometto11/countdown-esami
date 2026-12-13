@@ -4,6 +4,7 @@ import { isPartial } from '../lib/examType'
 import { academicYear, career, degreeMark, formatAverage, formatGrade, LODE } from '../lib/grades'
 import type { Exam } from '../lib/types'
 import { useScrollLock } from '../lib/useScrollLock'
+import { useSwipeClose } from '../lib/useSwipeClose'
 
 interface Props {
   /** i miei esami */
@@ -18,6 +19,7 @@ interface Props {
 
 export function Libretto({ exams, cfu, total, text, onTotal, onClose }: Props) {
   useScrollLock(true)
+  const sheet = useSwipeClose<HTMLDivElement>(onClose)
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose()
     window.addEventListener('keydown', onKey)
@@ -37,7 +39,8 @@ export function Libretto({ exams, cfu, total, text, onTotal, onClose }: Props) {
 
   return (
     <div className="sheet-back" onClick={(e) => e.target === e.currentTarget && onClose()}>
-      <div className="sheet card libretto" role="dialog" aria-modal="true" aria-label="Libretto">
+      <div ref={sheet} className="sheet card libretto" role="dialog" aria-modal="true" aria-label="Libretto">
+        <div className="grabber" aria-hidden="true" />
         <div className="sheet-head">
           <h3>Libretto</h3>
           <button className="sheet-close" aria-label="Chiudi" onClick={onClose}>
