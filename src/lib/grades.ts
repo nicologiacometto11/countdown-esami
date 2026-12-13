@@ -24,6 +24,20 @@ export function career(exams: Exam[]): { average: number | null; cfu: number } {
   return { average: graded ? weighted / graded : null, cfu }
 }
 
+/**
+ * Voto di partenza alla laurea: media ponderata × 115 / 30, più 0,02 per ogni CFU con lode.
+ * La discussione aggiunge al massimo 5 punti; oltre 110 non si va.
+ */
+export function degreeMark(exams: Exam[]): { base: number; max: number } | null {
+  const { average } = career(exams)
+  if (average === null) return null
+  const lode = exams
+    .filter((e) => e.done && !isPartial(e.notes) && e.notes !== PASS && e.grade === LODE)
+    .reduce((sum, e) => sum + (e.cfu ?? 0), 0)
+  const base = (average * 115) / 30 + 0.02 * lode
+  return { base: Math.min(110, base), max: Math.min(110, base + 5) }
+}
+
 /** "2024/25": l'anno accademico comincia a ottobre. */
 export function academicYear(date: string): string {
   const [year, month] = date.split('-').map(Number)

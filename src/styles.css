@@ -424,17 +424,35 @@ button, input, select { touch-action: manipulation; }
 .sheet-head { display: flex; justify-content: space-between; align-items: center; }
 .sheet-head h3 { margin: 0; }
 .sheet-close { width: 44px; height: 44px; margin-right: -8px; color: var(--muted); font-size: 1.1rem; }
-.totals { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 10px 0 4px; }
-.totals div { display: flex; flex-direction: column; align-items: center; padding: 10px 4px; border-radius: 14px;
-  background: var(--card-2); font-size: .72rem; font-weight: 700; color: var(--muted); text-align: center; }
-.totals b { font-size: 1.5rem; color: var(--text); font-variant-numeric: tabular-nums; }
-.record { list-style: none; margin: 0; padding: 0; }
-.record li { display: flex; align-items: center; gap: 10px; padding: 8px 4px; border-bottom: 1px solid var(--line); }
-.record span { flex: 1; min-width: 0; display: flex; flex-direction: column; font-weight: 700; }
+.sheet.libretto { max-height: 92vh; max-height: 92dvh; }
+.libretto .sheet-head h3 { font-size: 1.6rem; font-weight: 900; letter-spacing: -.02em; }
+.ring { position: relative; width: 184px; margin: 8px auto 0; }
+.ring svg { display: block; width: 100%; overflow: visible; transform: rotate(-90deg); }
+.ring circle { fill: none; stroke: var(--card-2); stroke-width: 11; }
+.ring circle.ring-done { stroke: var(--me); stroke-linecap: round; filter: drop-shadow(0 0 6px color-mix(in srgb, var(--me) 55%, transparent)); }
+.ring div { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.ring b { font-size: 2.6rem; line-height: 1; font-weight: 900; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+.ring span { margin-top: 4px; font-size: .8rem; font-weight: 700; color: var(--muted); }
+.ring-left { margin: 8px 0 0; text-align: center; font-size: .9rem; font-weight: 700; }
+.totals { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 16px 0 0; }
+.totals div { display: flex; flex-direction: column; align-items: center; padding: 12px 4px 10px; border-radius: 22px;
+  background: var(--card-2); border: 1px solid var(--line); font-size: .7rem; font-weight: 700; color: var(--muted); text-align: center; }
+.totals b { font-size: 1.45rem; color: var(--text); font-variant-numeric: tabular-nums; }
+.year { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin: 22px 8px 8px; }
+.year h4 { margin: 0; font-size: .85rem; font-weight: 800; }
+.year span { font-size: .78rem; font-weight: 700; color: var(--muted); }
+.record { list-style: none; margin: 0; padding: 0 14px; border-radius: 24px; background: var(--card-2); border: 1px solid var(--line); }
+.record li { display: flex; align-items: center; gap: 14px; padding: 12px 0; }
+.record li + li { border-top: 1px solid var(--line); }
+.record span { flex: 1; min-width: 0; display: flex; flex-direction: column; font-weight: 700; overflow-wrap: anywhere; }
 .record small { font-weight: 500; color: var(--muted); }
-.record b { font-size: 1.15rem; }
-.degree { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 16px; font-size: .9rem; font-weight: 700; }
-.degree input { width: 90px; text-align: center; }
+.record .grade { flex-shrink: 0; width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center;
+  font-size: 1.05rem; font-weight: 900; font-variant-numeric: tabular-nums;
+  background: color-mix(in srgb, var(--me) 22%, transparent); border: 1.5px solid color-mix(in srgb, var(--me) 60%, transparent); }
+.record .grade.lode { background: color-mix(in srgb, #ffc53d 28%, transparent); border-color: #ffc53d; }
+.record .grade.pass { background: transparent; border-color: var(--line); color: var(--muted); }
+.degree { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 22px; padding: 0 8px; font-size: .82rem; font-weight: 700; color: var(--muted); }
+.degree input { width: 76px; text-align: center; color: var(--text); }
 
 /* Griglia delle puntate: 18…30L */
 .bet-grid { flex-basis: 100%; display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; animation: pop .2s ease-out; }

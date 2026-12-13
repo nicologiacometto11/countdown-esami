@@ -5,7 +5,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { ExamForm } from '../components/ExamForm'
 import { ExamList } from '../components/ExamList'
 import { addDays, toDay } from '../lib/dates'
-import { career, formatAverage } from '../lib/grades'
+import { career, degreeMark, formatAverage } from '../lib/grades'
 import { supabaseStore } from '../lib/store'
 import type { Exam } from '../lib/types'
 
@@ -94,5 +94,21 @@ describe('database non ancora aggiornato con voti.sql', () => {
     const data = await supabaseStore(createClient('http://fake.local', 'key', { global: { fetch } })).load()
     expect(data.hasGrades).toBe(false)
     expect(data.exams).toHaveLength(1)
+  })
+})
+
+describe('voto di laurea', () => {
+  const e = (grade: number | null, cfu: number) => ({ id: `${grade}-${cfu}`, member_id: 'm', title: 'x', date: '2026-01-10', notes: null, done: true, cfu, grade, attempts: [] })
+  it('media ponderata × 115 / 30, più 0,02 per ogni CFU con lode; la discussione aggiunge al massimo 5', () => {
+    // media (30×12 + 24×12) / 24 = 27 → 103,5 + 0,02×12 = 103,74
+    const d = degreeMark([e(31, 12), e(24, 12), e(null, 6)])!
+    expect(d.base).toBeCloseTo(103.74, 5)
+    expect(d.max).toBeCloseTo(108.74, 5)
+  })
+  it('non supera 110', () => {
+    expect(degreeMark([e(31, 12)])).toEqual({ base: 110, max: 110 })
+  })
+  it('senza voti non c’è', () => {
+    expect(degreeMark([e(null, 6)])).toBeNull()
   })
 })
