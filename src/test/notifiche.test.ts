@@ -11,12 +11,16 @@ const input = (over: Partial<Input> = {}): Input => ({ members, exams: [], logs:
 const texts = (time: string, data: Partial<Input>) => plan(at(time), input(data)).map((n) => [n.to, n.body])
 
 describe('vigilia, alle 18', () => {
-  it('a chi ha l’esame e agli altri, con testi diversi', () => {
+  it('a chi ha l’esame alle 18, agli altri alle 18:30', () => {
     expect(texts('17:59', { exams: [exam()] })).toEqual([])
-    expect(texts('18:00', { exams: [exam()] })).toEqual([
+    expect(texts('18:00', { exams: [exam()] })).toEqual([[['n'], 'Domani hai Fisica']])
+    expect(texts('18:29', { exams: [exam()] })).toEqual([[['n'], 'Domani hai Fisica']])
+    expect(texts('18:30', { exams: [exam()] })).toEqual([
       [['n'], 'Domani hai Fisica'],
       [['g', 'm'], 'Nicolò domani ha Fisica'],
     ])
+    // passate le 19 si recupera tutto, anche ai minuti "bassi"
+    expect(texts('19:05', { exams: [exam()] })).toHaveLength(2)
   })
   it('non per esami dati, di altri giorni o con la data da decidere', () => {
     const exams = [
@@ -29,7 +33,8 @@ describe('vigilia, alle 18', () => {
   it('conta l’ora italiana anche d’estate', () => {
     const summer = input({ exams: [exam({ date: '2027-07-02' })] })
     expect(plan(new Date('2027-07-01T15:59:00Z'), summer)).toEqual([])
-    expect(plan(new Date('2027-07-01T16:00:00Z'), summer)).toHaveLength(2)
+    expect(plan(new Date('2027-07-01T16:00:00Z'), summer)).toHaveLength(1)
+    expect(plan(new Date('2027-07-01T16:30:00Z'), summer)).toHaveLength(2)
   })
 })
 
@@ -76,7 +81,7 @@ describe('serie a rischio, alle 20', () => {
 
 it('ogni avviso ha una chiave stabile, per non ripeterlo', () => {
   const data = input({ exams: [exam()] })
-  expect(plan(at('18:00'), data).map((n) => n.key)).toEqual(plan(at('23:55'), data).map((n) => n.key))
+  expect(plan(at('18:30'), data).map((n) => n.key)).toEqual(plan(at('23:55'), data).map((n) => n.key))
   // se l'esame viene spostato è un avviso nuovo
   const moved = input({ exams: [exam({ date: '2026-12-14' })] })
   expect(plan(new Date('2026-12-13T18:00:00+01:00'), moved)[0].key).not.toBe(plan(at('18:00'), data)[0].key)

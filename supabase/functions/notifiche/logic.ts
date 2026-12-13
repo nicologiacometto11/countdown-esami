@@ -29,16 +29,23 @@ export function italy(now: Date) {
     month: '2-digit',
     day: '2-digit',
     hour: '2-digit',
+    minute: '2-digit',
     hourCycle: 'h23',
   }).formatToParts(now)
   const get = (type: string) => parts.find((p) => p.type === type)!.value
-  return { day: `${get('year')}-${get('month')}-${get('day')}`, hour: Number(get('hour')) }
+  return {
+    day: `${get('year')}-${get('month')}-${get('day')}`,
+    hour: Number(get('hour')),
+    minute: Number(get('minute')),
+  }
 }
 
 const shift = (day: string, n: number) => new Date(Date.parse(day) + n * 864e5).toISOString().slice(0, 10)
 
 export function plan(now: Date, { members, exams, logs }: Input): Notice[] {
-  const { day: today, hour } = italy(now)
+  const { day: today, hour, minute } = italy(now)
+  // I promemoria degli altri mezz'ora dopo il proprio, per non accavallarli
+  const othersTurn = hour > 18 || (hour === 18 && minute >= 30)
   const notices: Notice[] = []
   const names = new Map(members.map((m) => [m.id, m.name]))
   const others = (id: string) => members.filter((m) => m.id !== id).map((m) => m.id)
@@ -50,7 +57,9 @@ export function plan(now: Date, { members, exams, logs }: Input): Notice[] {
 
     if (open && hour >= 18 && e.date === shift(today, 1)) {
       add(`vigilia:${e.id}:${e.date}`, [e.member_id], `Domani hai ${e.title}`)
-      add(`vigilia-altri:${e.id}:${e.date}`, others(e.member_id), `${names.get(e.member_id)} domani ha ${e.title}`)
+      if (othersTurn) {
+        add(`vigilia-altri:${e.id}:${e.date}`, others(e.member_id), `${names.get(e.member_id)} domani ha ${e.title}`)
+      }
     }
     if (open && hour >= 21 && e.date === shift(today, -1)) {
       add(`esito:${e.id}:${e.date}`, [e.member_id], `Com’è andata ${e.title}?`)
