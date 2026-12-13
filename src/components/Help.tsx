@@ -19,6 +19,7 @@ const SECTIONS: [title: string, points: string[]][] = [
       'In basso ci sono tre schermate: Oggi, Esami e Classifica.',
       'Oggi: il tuo prossimo esame col tasto per ripassare, lo studio, i CFU, i prossimi esami del gruppo e il podio.',
       'Esami: la lista completa, dove aggiungi, modifichi e scommetti.',
+      '🆕 Nuovo look “liquid glass”: superfici di vetro e, in basso, la goccia che scivola sulla schermata scelta. Segue il tema chiaro o scuro del telefono.',
     ],
   ],
   [

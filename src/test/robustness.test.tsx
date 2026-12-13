@@ -124,6 +124,16 @@ describe('quello che si cerca si vede', () => {
   })
 })
 
+describe('barra in basso', () => {
+  it('dice allo stile su quale scheda far scivolare la goccia', async () => {
+    await open()
+    const nav = screen.getByRole('navigation', { name: 'Sezioni' })
+    expect(nav.style.getPropertyValue('--tab')).toBe('0')
+    tab('Classifica')
+    expect(nav.style.getPropertyValue('--tab')).toBe('2')
+  })
+})
+
 describe('profili', () => {
   it('non si può creare un doppione cambiando solo le maiuscole', async () => {
     const onCreate = vi.fn()

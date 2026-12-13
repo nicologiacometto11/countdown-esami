@@ -378,7 +378,11 @@ export default function App() {
         />
       )}
 
-      <nav className="tabbar" aria-label="Sezioni">
+      <nav
+        className="tabbar"
+        aria-label="Sezioni"
+        style={{ '--tab': TABS.findIndex(([id]) => id === tab) } as React.CSSProperties}
+      >
         {TABS.map(([id, icon, label]) => (
           <button key={id} className={tab === id ? 'active' : ''} aria-current={tab === id ? 'page' : undefined} onClick={() => goTo(id)}>
             <span aria-hidden="true">{icon}</span>

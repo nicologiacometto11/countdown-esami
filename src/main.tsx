@@ -4,6 +4,7 @@ import App from './App'
 import { InstallHint } from './components/InstallHint'
 import { UpdateNotice } from './components/UpdateNotice'
 import './styles.css'
+import './glass.css'
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
