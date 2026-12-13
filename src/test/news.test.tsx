@@ -1,12 +1,13 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, screen } from '@testing-library/react'
-import { afterEach, describe, expect, it } from 'vitest'
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { GroupNews } from '../components/GroupNews'
 import { addDays, toDay } from '../lib/dates'
 import type { Exam } from '../lib/types'
 
 afterEach(() => {
   cleanup()
+  vi.useRealTimers()
   localStorage.clear()
 })
 
@@ -77,5 +78,48 @@ describe('notizie del gruppo', () => {
     unmount()
     news(exams)
     expect(lines()).toHaveLength(0)
+  })
+})
+
+describe('le notizie scorrono da sole', () => {
+  /** la pillola con un finto scorrimento largo 300 */
+  function pill(n: number) {
+    vi.useFakeTimers()
+    const { container } = news([...Array(n)].map((_, i) => exam(String(i), `E${i}`, 0)))
+    const list = container.querySelector('ul')!
+    Object.defineProperty(list, 'clientWidth', { value: 300 })
+    const scrollTo = vi.fn(({ left }: { left: number }) => {
+      list.scrollLeft = left
+      fireEvent.scroll(list)
+    })
+    list.scrollTo = scrollTo as never
+    const wait = (ms: number) => act(() => void vi.advanceTimersByTime(ms))
+    return { container, list, scrollTo, wait }
+  }
+
+  it('ogni 3 secondi passa alla successiva, e dopo l’ultima torna alla prima', () => {
+    const { container, scrollTo, wait } = pill(3)
+    wait(2900)
+    expect(scrollTo).not.toHaveBeenCalled()
+    wait(100)
+    expect(container.textContent).toContain('2/3')
+    wait(3000)
+    expect(container.textContent).toContain('3/3')
+    wait(3000)
+    expect(container.textContent).toContain('1/3')
+  })
+  it('con il dito sopra sta ferma, e riparte quando lo togli', () => {
+    const { list, scrollTo, wait } = pill(2)
+    fireEvent.touchStart(list)
+    wait(10000)
+    expect(scrollTo).not.toHaveBeenCalled()
+    fireEvent.touchEnd(list)
+    wait(3000)
+    expect(scrollTo).toHaveBeenCalledTimes(1)
+  })
+  it('con una sola notizia non si muove niente', () => {
+    const { scrollTo, wait } = pill(1)
+    wait(10000)
+    expect(scrollTo).not.toHaveBeenCalled()
   })
 })

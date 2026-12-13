@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { currentAttempt, resultOf, winners } from '../lib/bets'
 import { daysUntil, toDay } from '../lib/dates'
 import { formatGrade } from '../lib/grades'
@@ -32,6 +32,8 @@ interface Props {
 export function GroupNews({ exams, bets = [], members, meId }: Props) {
   const [closed, setClosed] = useState(readClosed)
   const [page, setPage] = useState(0)
+  const [held, setHeld] = useState(false)
+  const list = useRef<HTMLUListElement>(null)
 
   const recent = (date: string, days: number) => {
     const n = daysUntil(date)
@@ -89,6 +91,17 @@ export function GroupNews({ exams, bets = [], members, meId }: Props) {
     .filter((item) => !closed.includes(item.id))
     .sort((a, b) => b.date.localeCompare(a.date))
 
+  // Ogni 3 secondi passa alla notizia dopo; con il dito sopra sta ferma
+  const count = news.length
+  useEffect(() => {
+    if (count < 2 || held) return
+    const next = setInterval(() => {
+      const el = list.current
+      el?.scrollTo?.({ left: ((page + 1) % count) * el.clientWidth, behavior: 'smooth' })
+    }, 3000)
+    return () => clearInterval(next)
+  }, [page, held, count])
+
   if (news.length === 0) return null
 
   const closeAll = () => {
@@ -100,7 +113,13 @@ export function GroupNews({ exams, bets = [], members, meId }: Props) {
   // Una pillola sola: le notizie si sfogliano di lato, la ✕ le chiude tutte
   return (
     <div className="news">
-      <ul onScroll={(e) => setPage(Math.round(e.currentTarget.scrollLeft / (e.currentTarget.clientWidth || 1)))}>
+      <ul
+        ref={list}
+        onTouchStart={() => setHeld(true)}
+        onTouchEnd={() => setHeld(false)}
+        onTouchCancel={() => setHeld(false)}
+        onScroll={(e) => setPage(Math.round(e.currentTarget.scrollLeft / (e.currentTarget.clientWidth || 1)))}
+      >
         {news.map(({ id, owner, text }) => {
           const m = members.get(owner)
           return (
