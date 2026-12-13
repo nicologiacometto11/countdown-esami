@@ -44,6 +44,7 @@ describe('barra Annulla', () => {
   it('eliminare non chiede conferma, nasconde subito e si può annullare', async () => {
     await open()
     await click('Esami')
+    await click('Altre azioni')
     await click('Elimina')
     expect(window.confirm).not.toHaveBeenCalled()
     expect(screen.queryByText('Fisica')).toBeNull()
@@ -56,6 +57,7 @@ describe('barra Annulla', () => {
   it('dopo 5 secondi la barra sparisce e l’esame è cancellato', async () => {
     await open()
     await click('Esami')
+    await click('Altre azioni')
     await click('Elimina')
     await wait(4500)
     expect(undo()).toBeTruthy()
@@ -66,6 +68,7 @@ describe('barra Annulla', () => {
   it('se chiudi l’app prima, l’eliminazione vale lo stesso', async () => {
     await open()
     await click('Esami')
+    await click('Altre azioni')
     await click('Elimina')
     act(() => void window.dispatchEvent(new Event('pagehide')))
     await wait(10)

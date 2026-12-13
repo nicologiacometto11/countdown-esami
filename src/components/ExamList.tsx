@@ -33,6 +33,8 @@ export function ExamList({ exams, members, meId, showPast, hasGrades, onResult, 
   // Esame di cui si stanno inserendo CFU e voto
   const [passing, setPassing] = useState<string | null>(null)
   const [editing, setEditing] = useState<string | null>(null)
+  // esame con Modifica ed Elimina aperti (dietro "⋯")
+  const [menu, setMenu] = useState<string | null>(null)
 
   const toggle = (e: Exam) => {
     if (e.done) onResult(e, { done: false, cfu: e.cfu, grade: null })
@@ -108,6 +110,16 @@ export function ExamList({ exams, members, meId, showPast, hasGrades, onResult, 
                   className={`exam ${undated ? '' : urgency(n)} ${e.done ? 'done' : ''}`}
                   style={{ '--c': m?.color ?? '#888' } as React.CSSProperties}
                 >
+                  {mine && (
+                    <button
+                      className="more"
+                      aria-label="Altre azioni"
+                      aria-expanded={menu === e.id}
+                      onClick={() => setMenu(menu === e.id ? null : e.id)}
+                    >
+                      ⋯
+                    </button>
+                  )}
                   <div className="countdown">
                     <span className="days">{big}</span>
                     <span className="label">{small}</span>
@@ -148,7 +160,7 @@ export function ExamList({ exams, members, meId, showPast, hasGrades, onResult, 
                   {onBet && e.notes !== PASS && (
                     <Bets exam={e} bets={bets} members={members} meId={meId} onBet={(grade) => onBet(e, grade)} />
                   )}
-                  {mine && (
+                  {mine && (menu === e.id || e.done || (n <= 0 && !undated)) && (
                     <div className="exam-actions">
                       {/* Prima del giorno d'esame non c'è niente da segnare */}
                       {(e.done || (n <= 0 && !undated)) && (
@@ -161,14 +173,25 @@ export function ExamList({ exams, members, meId, showPast, hasGrades, onResult, 
                           {e.done ? 'Ripristina' : 'Superato'}
                         </button>
                       )}
-                      <button className="icon" title="Modifica" onClick={() => setEditing(e.id)}>
-                        <PencilIcon />
-                        Modifica
-                      </button>
-                      <button className="icon" title="Elimina" onClick={() => onDelete(e)}>
-                        <TrashIcon />
-                        Elimina
-                      </button>
+                      {menu === e.id && (
+                        <>
+                          <button
+                            className="icon"
+                            title="Modifica"
+                            onClick={() => {
+                              setMenu(null)
+                              setEditing(e.id)
+                            }}
+                          >
+                            <PencilIcon />
+                            Modifica
+                          </button>
+                          <button className="icon" title="Elimina" onClick={() => onDelete(e)}>
+                            <TrashIcon />
+                            Elimina
+                          </button>
+                        </>
+                      )}
                     </div>
                   )}
                   {/* Si crea solo sui propri esami ancora da dare; altrove il pulsante c'è se esiste già qualcosa */}

@@ -58,7 +58,6 @@ export function Leaderboard({ stats, meId }: Props) {
               {s.nextExam
                 ? `Prossimo: ${s.nextExam.title} · ${countdownLabel(daysUntil(s.nextExam.date)).toLowerCase()}`
                 : 'Nessun esame in programma'}
-              {s.upcomingCount > 1 && ` (+${s.upcomingCount - 1})`}
             </div>
             {s.average !== null && (
               <div className="small">

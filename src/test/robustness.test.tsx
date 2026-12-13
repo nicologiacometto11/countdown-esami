@@ -80,6 +80,7 @@ describe('salvataggio fallito: non si perde niente', () => {
     const onEdit = vi.fn().mockResolvedValue(false)
     const members = new Map(snapshot.members.map((m) => [m.id, m]))
     render(<ExamList hasGrades exams={[snapshot.exams[0]]} members={members} meId="m1" showPast={false} onResult={() => {}} onEdit={onEdit} onDelete={() => {}} />)
+    click('Altre azioni')
     click('Modifica')
     type('Materia', 'Greco')
     click('Salva')

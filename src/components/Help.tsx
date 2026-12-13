@@ -38,7 +38,7 @@ const SECTIONS: [title: string, points: string[]][] = [
       'Idoneità ✓: per gli esami senza voto (inglese, laboratori…). Contano nei CFU, non nella media.',
       'Parziale / esonero: ha countdown, voto e scommesse ma non dà CFU e non entra in media. I CFU mettili solo sull’esame che chiude la materia.',
       'I nomi si sistemano da soli: niente emoji né tutto maiuscolo.',
-      'Con Modifica ed Elimina cambi i tuoi esami (quelli degli altri non si toccano).',
+      '🆕 Modifica ed Elimina ora stanno dietro “⋯”, in alto a destra sui tuoi esami (quelli degli altri non si toccano).',
     ],
   ],
   [

@@ -91,6 +91,7 @@ describe('esame con data da decidere', () => {
     const onEdit = vi.fn()
     const e = failed({ member_id: 'me' })
     render(<ExamList hasGrades exams={[e]} members={members} meId="me" showPast={false} onResult={() => {}} onEdit={onEdit} onDelete={() => {}} />)
+    click('Altre azioni')
     click('Modifica')
     expect((screen.getByLabelText('Data') as HTMLInputElement).value).toBe('')
     click('Salva')

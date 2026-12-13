@@ -59,6 +59,7 @@ describe('modifica esame', () => {
   const edit = (e: Exam) => {
     const onEdit = vi.fn()
     render(<ExamList hasGrades exams={[e]} members={new Map()} meId="m1" showPast={isPast(e)} onResult={() => {}} onEdit={onEdit} onDelete={() => {}} />)
+    fireEvent.click(screen.getByRole('button', { name: 'Altre azioni' }))
     fireEvent.click(screen.getByTitle('Modifica'))
     return onEdit
   }
@@ -114,10 +115,11 @@ describe('icona sul telefono', () => {
 
 describe('pulsanti degli esami', () => {
   it.each([
-    [false, ['Superato', 'Modifica', 'Elimina']],
-    [true, ['Ripristina', 'Modifica', 'Elimina']],
+    [false, ['⋯', 'Superato', 'Modifica', 'Elimina']],
+    [true, ['⋯', 'Ripristina', 'Modifica', 'Elimina']],
   ])('hanno il nome scritto (esame superato: %s)', (done, names) => {
     render(<ExamList hasGrades exams={[exam({ done })]} members={new Map()} meId="m1" showPast={isPast(exam({ done }))} onResult={() => {}} onEdit={() => {}} onDelete={() => {}} />)
+    fireEvent.click(screen.getByRole('button', { name: 'Altre azioni' }))
     expect(screen.getAllByRole('button').map((b) => b.textContent)).toEqual(names)
   })
 })
@@ -130,6 +132,7 @@ describe('"Superato" solo dal giorno dell’esame', () => {
   it('non c’è su un esame futuro', () => {
     list(exam({ date: addDays(toDay(), 34) }))
     expect(superato()).toBeNull()
+    fireEvent.click(screen.getByRole('button', { name: 'Altre azioni' }))
     expect(screen.getByRole('button', { name: 'Modifica' })).toBeTruthy()
   })
   it('c’è il giorno dell’esame e dopo', () => {
