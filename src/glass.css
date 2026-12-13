@@ -2,57 +2,49 @@
    Liquid glass. Sta sopra styles.css: per tornare indietro basta togliere
    l'import in main.tsx.
    La sfocatura (costosa sul telefono) si usa solo su ciò che galleggia sopra
-   il contenuto; le schede sono vetro traslucido su uno sfondo già sfumato.
+   il contenuto; le schede sono vetro traslucido su uno sfondo grafite calmo.
    ========================================================================== */
 
 :root {
-  --bg: #090a12;
-  --card: rgb(255 255 255 / .065);
+  --bg: #101115;
+  --bg-light: #2b2d35; /* la luce in alto */
+  --card: rgb(255 255 255 / .06);
   --card-2: rgb(255 255 255 / .09);
   --line: rgb(255 255 255 / .11);
-  --muted: #a3a9bd;
+  --muted: #a4a8b6;
   --radius: 28px;
 
   /* riflesso sul bordo alto, filo di luce tutto attorno */
-  --edge: inset 0 1px 0 rgb(255 255 255 / .2), inset 0 0 0 .5px rgb(255 255 255 / .08);
-  --shadow: var(--edge), 0 14px 34px -18px rgb(0 0 0 / .8);
-  --float: rgb(28 30 44 / .58);
+  --edge: inset 0 1px 0 rgb(255 255 255 / .24), inset 0 0 0 .5px rgb(255 255 255 / .13), inset 0 -1px 0 rgb(255 255 255 / .05);
+  --shadow: var(--edge), 0 16px 34px -18px rgb(0 0 0 / .85);
+  --float: rgb(40 42 52 / .56);
   --float-line: rgb(255 255 255 / .16);
-  --sheet: rgb(22 24 36 / .84);
+  --sheet: rgb(28 29 36 / .86);
   --frost: blur(28px) saturate(180%);
   --spring: cubic-bezier(.3, 1.5, .5, 1);
-  --aurora-a: #6d5dfc66;
-  --aurora-b: #14b8c84d;
-  --aurora-me: 42%;
 }
 @media (prefers-color-scheme: light) {
   :root {
-    --bg: #e9ecf6;
-    --card: rgb(255 255 255 / .58);
+    --bg: #dfe1e8;
+    --bg-light: #fdfdfd;
+    --card: rgb(255 255 255 / .6);
     --card-2: rgb(108 112 145 / .11);
     --line: rgb(40 44 80 / .1);
     --muted: #565a6b;
     --edge: inset 0 1px 0 #fff, inset 0 0 0 .5px rgb(255 255 255 / .85);
-    --shadow: var(--edge), 0 14px 32px -20px rgb(40 44 100 / .45);
+    /* sul chiaro serve anche un filo scuro fuori, o il vetro si confonde col fondo */
+    --shadow: var(--edge), 0 0 0 .5px rgb(30 34 60 / .09), 0 14px 30px -18px rgb(30 34 70 / .4);
     --float: rgb(255 255 255 / .6);
     --float-line: rgb(255 255 255 / .9);
     --sheet: rgb(248 249 253 / .95);
-    --aurora-a: #8b7bff59;
-    --aurora-b: #38d0e04d;
-    --aurora-me: 34%;
   }
 }
 
-/* ---------- Sfondo: macchie di luce nel tuo colore, ferme ---------- */
+/* ---------- Sfondo: grafite, con una luce morbida in alto ---------- */
 body { background: transparent; }
 .app::before, .onboarding::before, .loading::before {
   content: ''; position: fixed; inset: -10vh -10vw; z-index: -1; pointer-events: none;
-  background:
-    radial-gradient(55% 38% at 12% 10%, color-mix(in srgb, var(--me) var(--aurora-me), transparent), transparent 70%),
-    radial-gradient(50% 34% at 95% 32%, var(--aurora-a), transparent 70%),
-    radial-gradient(60% 36% at 20% 74%, var(--aurora-b), transparent 70%),
-    radial-gradient(55% 34% at 90% 94%, color-mix(in srgb, var(--me) var(--aurora-me), transparent), transparent 70%),
-    var(--bg);
+  background: radial-gradient(120% 70% at 50% 0%, var(--bg-light), var(--bg));
 }
 
 /* ---------- Schede di vetro ---------- */
