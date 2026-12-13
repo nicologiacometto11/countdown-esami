@@ -31,6 +31,7 @@ interface Props {
 /** Esiti delle mie scommesse (30 giorni), esami superati dagli amici (5 giorni, senza voto) e richieste di consolazione (3 giorni). */
 export function GroupNews({ exams, bets = [], members, meId }: Props) {
   const [closed, setClosed] = useState(readClosed)
+  const [page, setPage] = useState(0)
 
   const recent = (date: string, days: number) => {
     const n = daysUntil(date)
@@ -57,15 +58,16 @@ export function GroupNews({ exams, bets = [], members, meId }: Props) {
         const date = e.attempts?.[attempt]?.date ?? passedDay(e)
         if (result === null || !mine || !recent(date, 30)) continue
         const best = winners(placed, result)
-        const got = `${name(e.member_id)} ha preso ${formatGrade(result)} in ${e.title}`
-        const points = mine.grade === result ? '+3 punti' : '+1 punto'
+        // corte: stanno nella pillola senza diventare alta
+        const got = `${name(e.member_id)}: ${formatGrade(result)} in ${e.title}`
+        const points = mine.grade === result ? '+3' : '+1'
         items.push({
           id: `bet:${e.id}:${attempt}`,
           date,
           owner: e.member_id,
           text: best.includes(mine)
-            ? `🔮 Hai vinto la scommessa! ${got}, tu avevi detto ${formatGrade(mine.grade)}. ${points}`
-            : `🔮 ${got}: vince ${best.map((b) => name(b.member_id)).join(' e ')} (${formatGrade(best[0].grade)})`,
+            ? `🔮 Hai vinto! ${got} · ${points}`
+            : `🔮 ${got} · vince ${best.map((b) => name(b.member_id)).join(' e ')} (${formatGrade(best[0].grade)})`,
         })
       }
       // L'esito della scommessa dice già che l'esame è andato
@@ -86,31 +88,38 @@ export function GroupNews({ exams, bets = [], members, meId }: Props) {
     })
     .filter((item) => !closed.includes(item.id))
     .sort((a, b) => b.date.localeCompare(a.date))
-    .slice(0, 3)
 
   if (news.length === 0) return null
 
-  const close = (id: string) => {
-    const next = [...closed, id]
+  const closeAll = () => {
+    const next = [...closed, ...news.map((n) => n.id)]
     localStorage.setItem(KEY, JSON.stringify(next))
     setClosed(next)
   }
 
+  // Una pillola sola: le notizie si sfogliano di lato, la ✕ le chiude tutte
   return (
-    <ul className="news">
-      {news.map(({ id, owner, text }) => {
-        const m = members.get(owner)
-        return (
-          <li key={id} style={{ '--c': m?.color } as React.CSSProperties}>
-            <span>
-              {m?.emoji} {text}
-            </span>
-            <button aria-label="Chiudi" onClick={() => close(id)}>
-              ✕
-            </button>
-          </li>
-        )
-      })}
-    </ul>
+    <div className="news">
+      <ul onScroll={(e) => setPage(Math.round(e.currentTarget.scrollLeft / (e.currentTarget.clientWidth || 1)))}>
+        {news.map(({ id, owner, text }) => {
+          const m = members.get(owner)
+          return (
+            <li key={id} style={{ '--c': m?.color } as React.CSSProperties}>
+              <span>
+                {m?.emoji} {text}
+              </span>
+            </li>
+          )
+        })}
+      </ul>
+      {news.length > 1 && (
+        <span className="news-count">
+          {Math.min(page + 1, news.length)}/{news.length}
+        </span>
+      )}
+      <button aria-label="Chiudi" onClick={closeAll}>
+        ✕
+      </button>
+    </div>
   )
 }

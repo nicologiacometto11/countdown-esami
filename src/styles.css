@@ -332,11 +332,17 @@ button, input, select { touch-action: manipulation; }
   width: auto; height: 38px; background: var(--card-2); color: var(--text); opacity: 1; font-size: .85rem; font-weight: 700; }
 
 /* Notizie del gruppo */
-.news { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
-.news li { display: flex; align-items: center; gap: 8px; padding: 6px 6px 6px 14px; border-radius: 16px; font-size: .92rem;
-  background: color-mix(in srgb, var(--c) 16%, var(--card)); border: 1px solid color-mix(in srgb, var(--c) 40%, transparent); animation: pop .25s ease-out; }
-.news span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
-.news button { width: 36px; height: 36px; flex-shrink: 0; color: var(--muted); }
+.news { display: flex; align-items: center; gap: 6px; padding-right: 4px; border-radius: 999px;
+  background: var(--card); border: 1px solid var(--line); animation: pop .25s ease-out; }
+.news ul { flex: 1; min-width: 0; display: flex; margin: 0; padding: 0; list-style: none;
+  overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none; }
+.news ul::-webkit-scrollbar { display: none; }
+.news li { flex: 0 0 100%; scroll-snap-align: start; scroll-snap-stop: always; display: flex; align-items: center; min-height: 48px;
+  padding: 8px 8px 8px 16px; border-radius: 999px; font-size: .9rem; line-height: 1.35;
+  background: color-mix(in srgb, var(--c) 18%, transparent); }
+.news li span { min-width: 0; overflow-wrap: anywhere; }
+.news-count { font-size: .72rem; font-weight: 800; color: var(--muted); font-variant-numeric: tabular-nums; }
+.news button { width: 40px; height: 44px; flex-shrink: 0; color: var(--muted); }
 
 .custom-min { flex-wrap: wrap; align-items: center; }
 

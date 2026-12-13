@@ -67,22 +67,22 @@ describe('esito delle scommesse in cima', () => {
 
   it('se vinci te lo dice, con i punti, al posto del semplice "ha superato"', () => {
     const text = news([bet('me', 27), bet('m', 24)])
-    expect(text).toContain('Hai vinto la scommessa! Giulia ha preso 28 in Reti, tu avevi detto 27. +1 punto')
+    expect(text).toContain('Hai vinto! Giulia: 28 in Reti · +1')
     expect(text).not.toContain('ha superato')
   })
   it('se indovini sono 3 punti', () => {
-    expect(news([bet('me', 28)])).toContain('+3 punti')
+    expect(news([bet('me', 28)])).toContain('· +3')
   })
   it('se perdi dice chi ha vinto', () => {
-    expect(news([bet('me', 20), bet('m', 27)])).toContain('Giulia ha preso 28 in Reti: vince Marco (27)')
+    expect(news([bet('me', 20), bet('m', 27)])).toContain('Giulia: 28 in Reti · vince Marco (27)')
   })
   it('vale anche per un voto rifiutato', () => {
     const rejected = exam({ done: false, grade: null, date: addDays(toDay(), 30), attempts: [{ date: addDays(toDay(), -3), grade: 22 }] })
-    expect(news([bet('me', 22)], [rejected])).toContain('ha preso 22 in Reti')
+    expect(news([bet('me', 22)], [rejected])).toContain('Giulia: 22 in Reti')
   })
   it('chi non ha scommesso vede solo la notizia normale', () => {
     const text = news([bet('m', 27)])
     expect(text).toContain('Giulia ha superato Reti')
-    expect(text).not.toContain('scommessa')
+    expect(text).not.toContain('🔮')
   })
 })

@@ -46,9 +46,28 @@ describe('notizie del gruppo', () => {
     ])
     expect(container.textContent).toBe('')
   })
-  it('ne mostra al massimo 3', () => {
-    news([1, 2, 3, 4, 5].map((i) => exam(String(i), `E${i}`, i)))
-    expect(lines()).toHaveLength(3)
+  it('in una pillola sola si possono sfogliare tutte, con il contatore', () => {
+    const { container } = news([1, 2, 3, 4, 5, 6, 7, 8].map((i) => exam(String(i), `E${i}`, 0)))
+    expect(lines()).toHaveLength(8)
+    expect(container.textContent).toContain('1/8')
+    const list = container.querySelector('ul')!
+    Object.defineProperty(list, 'clientWidth', { value: 300 })
+    list.scrollLeft = 900
+    fireEvent.scroll(list)
+    expect(container.textContent).toContain('4/8')
+  })
+  it('con una sola notizia niente contatore', () => {
+    const { container } = news([exam('1', 'Reti', 1)])
+    expect(container.textContent).not.toContain('1/1')
+  })
+  it('la ✕ le chiude tutte, e non tornano', () => {
+    const exams = [exam('1', 'Reti', 1), exam('2', 'Basi', 2)]
+    const first = news(exams)
+    fireEvent.click(screen.getByRole('button', { name: 'Chiudi' }))
+    expect(lines()).toHaveLength(0)
+    first.unmount()
+    news(exams)
+    expect(lines()).toHaveLength(0)
   })
   it('una notizia chiusa non torna', () => {
     const exams = [exam('1', 'Reti', 1)]
