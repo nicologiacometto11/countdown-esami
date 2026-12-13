@@ -661,7 +661,6 @@ button, input, select { touch-action: manipulation; }
 .studying { display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 8px 16px 8px 10px; border-radius: 999px;
   background: color-mix(in srgb, var(--c) 14%, var(--card)); border: 1px solid color-mix(in srgb, var(--c) 40%, transparent);
   font-size: .9rem; line-height: 1.35; animation: pop .25s ease-out; }
-.studying small { font-size: .8rem; color: var(--muted); }
 .studying-faces { display: flex; flex-shrink: 0; }
 .studying-faces span { width: 34px; height: 34px; display: grid; place-items: center; border-radius: 50%; font-size: 1.05rem;
   background: color-mix(in srgb, var(--c) 35%, var(--card)); border: 2px solid var(--c); animation: breathe 2s ease-in-out infinite; }

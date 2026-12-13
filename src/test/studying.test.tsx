@@ -22,10 +22,10 @@ const now = (...rows: [string, number][]) =>
   render(<StudyingNow studying={rows.map(([member_id, m]) => ({ member_id, started_at: ago(m) }))} members={members} meId="me" />)
 
 describe('chi sta studiando', () => {
-  it('uno: nome e da quanto', () => {
+  it('uno: solo il nome, senza da quanto', () => {
     const { container } = now(['g', 42])
     expect(container.textContent).toContain('Giulia sta studiando')
-    expect(container.textContent).toContain('da 42 min')
+    expect(container.textContent).not.toMatch(/\d|da /)
   })
   it('più persone insieme', () => {
     expect(now(['g', 5], ['m', 9]).container.textContent).toContain('Giulia e Marco stanno studiando')
