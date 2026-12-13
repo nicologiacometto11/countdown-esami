@@ -30,6 +30,8 @@ export interface Exam {
   grade: number | null // 31 = 30 e lode
   /** voti rifiutati; manca finché tentativi-scommesse.sql non è stato eseguito */
   attempts?: Attempt[]
+  /** quando è stato segnato superato; manca finché notifiche.sql non è stato eseguito */
+  passed_at?: string | null
 }
 
 export interface StudyLog {

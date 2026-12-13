@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { currentAttempt, resultOf, winners } from '../lib/bets'
-import { daysUntil } from '../lib/dates'
+import { daysUntil, toDay } from '../lib/dates'
 import { formatGrade } from '../lib/grades'
 import type { Bet, Exam, Member } from '../lib/types'
 
@@ -28,16 +28,22 @@ interface Props {
   meId: string
 }
 
-/** Esiti delle mie scommesse, ed esami superati dagli amici negli ultimi 7 giorni (senza voto). */
+/** Esiti delle mie scommesse (30 giorni), esami superati dagli amici (5 giorni, senza voto) e richieste di consolazione (3 giorni). */
 export function GroupNews({ exams, bets = [], members, meId }: Props) {
   const [closed, setClosed] = useState(readClosed)
 
-  const recent = (date: string, days = 7) => {
+  const recent = (date: string, days: number) => {
     const n = daysUntil(date)
     return n <= 0 && n >= -days
   }
 
   const name = (id: string) => members.get(id)?.name ?? '?'
+
+  // Se il voto arriva tardi, la notizia parte da quando viene segnato, non dal giorno dell'esame
+  const passedDay = (e: Exam) => {
+    const marked = e.passed_at ? toDay(new Date(e.passed_at)) : e.date
+    return marked > e.date ? marked : e.date
+  }
 
   const news: Item[] = exams
     .filter((e) => e.member_id !== meId)
@@ -48,7 +54,7 @@ export function GroupNews({ exams, bets = [], members, meId }: Props) {
         const result = resultOf(e, attempt)
         const placed = bets.filter((b) => b.exam_id === e.id && b.attempt === attempt)
         const mine = placed.find((b) => b.member_id === meId)
-        const date = e.attempts?.[attempt]?.date ?? e.date
+        const date = e.attempts?.[attempt]?.date ?? passedDay(e)
         if (result === null || !mine || !recent(date, 30)) continue
         const best = winners(placed, result)
         const got = `${name(e.member_id)} ha preso ${formatGrade(result)} in ${e.title}`
@@ -64,13 +70,13 @@ export function GroupNews({ exams, bets = [], members, meId }: Props) {
       }
       // L'esito della scommessa dice già che l'esame è andato
       const betOnThis = items.some((i) => i.id === `bet:${e.id}:${currentAttempt(e)}`)
-      if (e.done && recent(e.date) && !betOnThis) {
-        items.push({ id: e.id, date: e.date, owner: e.member_id, text: <>
+      if (e.done && recent(passedDay(e), 5) && !betOnThis) {
+        items.push({ id: e.id, date: passedDay(e), owner: e.member_id, text: <>
           <b>{name(e.member_id)}</b> ha superato <b>{e.title}</b> 🎉
         </> })
       }
       // Un "non passato" compare solo se chi l'ha dato ha chiesto di essere consolato
-      const comfort = e.attempts?.find((a) => a.console && recent(a.date))
+      const comfort = e.attempts?.find((a) => a.console && recent(a.date, 3))
       if (comfort) {
         items.push({ id: `${e.id}:${comfort.date}`, date: comfort.date, owner: e.member_id, text: <>
           <b>{name(e.member_id)}</b> cerca consolazione dopo <b>{e.title}</b> 🍺

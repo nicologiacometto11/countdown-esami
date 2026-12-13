@@ -77,12 +77,12 @@ export function supabaseStore(client: SupabaseClient): Store {
 
   /** Le colonne dipendono da quali file SQL sono già stati eseguiti: si prova dalla più completa. */
   const loadExams = async () => {
-    const levels = [`${BASE},cfu,grade,attempts`, `${BASE},cfu,grade`, BASE]
+    const levels = [`${BASE},cfu,grade,attempts,passed_at`, `${BASE},cfu,grade,attempts`, `${BASE},cfu,grade`, BASE]
     for (let i = 0; ; i++) {
       try {
         const exams = await loadAll<Exam>('exams', levels[i])
-        hasAttempts = i === 0
-        hasGrades = i <= 1
+        hasAttempts = i <= 1
+        hasGrades = i <= 2
         return exams
       } catch (e) {
         // 42703 = colonna inesistente
@@ -307,7 +307,10 @@ function demoStore(): Store {
     },
     async updateExam(examId, patch) {
       const s = read()
-      s.exams = s.exams.map((e) => (e.id === examId ? { ...e, ...patch } : e))
+      // come il database: si ricorda quando un esame viene segnato superato
+      const stamp = (e: Exam) =>
+        patch.done === undefined || patch.done === e.done ? {} : { passed_at: patch.done ? new Date().toISOString() : null }
+      s.exams = s.exams.map((e) => (e.id === examId ? { ...e, ...patch, ...stamp(e) } : e))
       write(s)
     },
     async deleteExam(examId) {

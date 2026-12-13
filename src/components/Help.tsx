@@ -112,6 +112,7 @@ const SECTIONS: [title: string, points: string[]][] = [
     '🔔 Avvisi e calendario',
     [
       'Notizie del gruppo in cima a “Oggi”: chi ha superato un esame (senza voto), chi vuole essere consolato, come sono finite le tue scommesse. Si chiudono con ✕.',
+      '🆕 “Ha superato” resta 5 giorni da quando viene segnato (anche se il voto arriva tardi), “cerca consolazione” 3 giorni, le scommesse 30. Se ne vedono al massimo 3.',
       '“📅 Metti i miei esami nel calendario” (in fondo alla lista): promemoria il giorno prima alle 18. Se cambi una data, ripremilo.',
       'Hai sbagliato a eliminare o a segnare qualcosa? Hai 5 secondi per toccare “Annulla”.',
     ],
