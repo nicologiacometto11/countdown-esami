@@ -54,6 +54,13 @@ export interface Snapshot {
   hasStudy?: boolean
   /** quali materiali esistono e a quale esame sono legati (il contenuto si scarica aprendoli) */
   studySets?: Pick<StudySet, 'id' | 'exam_id'>[]
+  /** chi ha il timer acceso; vuoto finché supabase/studiando.sql non è stato eseguito */
+  studying?: Studying[]
+}
+
+export interface Studying {
+  member_id: string
+  started_at: string
 }
 
 /* ---------- Studia con l'AI ---------- */

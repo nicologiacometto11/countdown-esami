@@ -656,3 +656,15 @@ button, input, select { touch-action: manipulation; }
 .confirm-fields { display: flex; gap: 10px; }
 .confirm-fields label { flex: 1; display: flex; flex-direction: column; gap: 4px; }
 .confirm-fields input { text-align: center; font-size: 1.3rem; }
+
+/* Chi sta studiando adesso */
+.studying { display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 8px 16px 8px 10px; border-radius: 999px;
+  background: color-mix(in srgb, var(--c) 14%, var(--card)); border: 1px solid color-mix(in srgb, var(--c) 40%, transparent);
+  font-size: .9rem; line-height: 1.35; animation: pop .25s ease-out; }
+.studying small { font-size: .8rem; color: var(--muted); }
+.studying-faces { display: flex; flex-shrink: 0; }
+.studying-faces span { width: 34px; height: 34px; display: grid; place-items: center; border-radius: 50%; font-size: 1.05rem;
+  background: color-mix(in srgb, var(--c) 35%, var(--card)); border: 2px solid var(--c); animation: breathe 2s ease-in-out infinite; }
+.studying-faces span + span { margin-left: -8px; }
+@keyframes breathe { 50% { box-shadow: 0 0 0 5px color-mix(in srgb, var(--c) 25%, transparent); } }
+@media (prefers-reduced-motion: reduce) { .studying-faces span { animation: none; } }

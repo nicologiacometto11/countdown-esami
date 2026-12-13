@@ -8,6 +8,7 @@ React + Vite + TypeScript, dati condivisi su **Supabase** (Postgres + realtime).
 
 - 🏠 Menu in basso: **Oggi** (prossimo esame, studio, CFU, esami in arrivo, podio), **Esami** (lista completa) e **Classifica**
 - ⏱️ Timer di studio, che va avanti anche ad app chiusa
+- 🟢 Chi sta studiando adesso, in cima a “Oggi” (`supabase/studiando.sql`)
 - 👤 Scegli il tuo nome (o aggiungiti) con un PIN di 4 cifre; il dispositivo se lo ricorda. Emoji e colore sono unici per persona
 - 🗓️ Esami di tutti, raggruppati per mese, colorati per urgenza (verde da 14 giorni in su, giallo sotto i 14, arancione sotto i 7, rosso pulsante negli ultimi 3), con il colore e la faccina di chi lo dà
 - ➕ "Esame già dato" per inserire subito quelli passati, con CFU e voto
@@ -107,6 +108,7 @@ supabase/pin.sql        PIN a 4 cifre
 supabase/voti.sql       CFU e voti
 supabase/tentativi-scommesse.sql  voti rifiutati e scommesse
 supabase/studio-ai.sql  materiali di studio e progressi
+supabase/studiando.sql  chi sta studiando adesso
 supabase/limite.sql     (facoltativo) massimo 18 ore anche nel database
 ```
 

@@ -83,6 +83,7 @@ const SECTIONS: [title: string, points: string[]][] = [
     '🔥 Studio e serie',
     [
       '🆕 Se ieri hai studiato e oggi ancora no, sotto il pulsante compare in arancione “Studia oggi per non perdere la serie”.',
+      '🆕 Mentre il timer va, gli amici vedono in cima a “Oggi” che stai studiando. Sparisce quando tocchi “Ho finito” (o dopo 6 ore, se l’hai dimenticato).',
       '“▶ Inizia a studiare” fa partire il timer, “■ Ho finito” lo ferma. Va avanti anche se chiudi l’app.',
       '🆕 Prima di segnarlo ti chiede “Hai studiato davvero…?”: se l’avevi dimenticato acceso, tocca “No, correggo” e scrivi le ore giuste.',
       '🆕 Se non riesce a salvare (per esempio senza rete) il timer si ferma e il tempo resta lì: tocca “Riprova a salvare”.',

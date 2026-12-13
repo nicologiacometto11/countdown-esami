@@ -11,6 +11,8 @@ interface Props {
   /** false = non salvato */
   onLog: (day: string, minutes: number) => Promise<boolean | void>
   onUnlog: (day: string) => Promise<unknown>
+  /** il timer è partito (istante d'inizio) o si è fermato (null): per farlo sapere agli altri */
+  onStudying?: (since: number | null) => Promise<void>
 }
 
 const clock = (ms: number) => {
@@ -21,7 +23,7 @@ const clock = (ms: number) => {
 
 /** Serie, settimana e timer. Il timer salva solo l'ora d'inizio: va avanti anche ad app chiusa. */
 export function StudyCard(props: Props) {
-  const { me, logs, streak, onLog } = props
+  const { me, logs, streak, onLog, onStudying } = props
   const key = `countdown-esami:timer:${me.id}`
   const [start, setStart] = useState(() => Number(localStorage.getItem(key)) || null)
   const [now, setNow] = useState(Date.now)
@@ -32,6 +34,21 @@ export function StudyCard(props: Props) {
   const [busy, setBusy] = useState(false)
   const [failed, setFailed] = useState(false)
   const [manual, setManual] = useState(false)
+
+  // Gli amici vedono che sto studiando finché il timer va. Il segno ":shared" resta se togliere
+  // non riesce (senza rete): si riprova alla prossima apertura
+  const running = start && !end ? start : null
+  useEffect(() => {
+    if (!onStudying) return
+    const shared = `${key}:shared`
+    if (running) {
+      localStorage.setItem(shared, 'si')
+      onStudying(running).catch(() => {})
+    } else if (localStorage.getItem(shared)) {
+      onStudying(null).then(() => localStorage.removeItem(shared)).catch(() => {})
+    }
+    // onStudying cambia a ogni render: conta solo quando il timer parte o si ferma
+  }, [running, key]) // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     if (!start || end) return

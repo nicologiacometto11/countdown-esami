@@ -1,6 +1,6 @@
 import { createClient, type SupabaseClient } from '@supabase/supabase-js'
 import { cleanContent } from './studyParse'
-import type { Bet, Exam, Member, Snapshot, StudyLog, StudyProgress, StudySet } from './types'
+import type { Bet, Exam, Member, Snapshot, StudyLog, Studying, StudyProgress, StudySet } from './types'
 
 export type ExamResult = Pick<Exam, 'done' | 'cfu' | 'grade'>
 export type ExamPatch = Partial<Omit<Exam, 'id' | 'member_id'>>
@@ -21,6 +21,8 @@ export interface Store {
   placeBet(bet: Omit<Bet, 'id'>): Promise<void>
   logStudy(memberId: string, day: string, minutes: number): Promise<void>
   unlogStudy(memberId: string, day: string): Promise<void>
+  /** Timer acceso dall'istante `since`; null = fermo */
+  setStudying(memberId: string, since: number | null): Promise<void>
   /** Materiali di studio di questi esami, con i progressi di chi guarda. Si scaricano solo quando servono */
   loadStudy(examIds: string[], memberId: string): Promise<{ sets: StudySet[]; progress: StudyProgress[] }>
   addStudySet(set: Omit<StudySet, 'id' | 'created_at'>): Promise<StudySet>
@@ -114,6 +116,13 @@ export function supabaseStore(client: SupabaseClient): Store {
     }
   }
 
+  const loadStudying = async () => {
+    const res = await client.from('studying').select('member_id,started_at')
+    // la tabella non esiste ancora
+    if (['PGRST205', '42P01'].includes(res.error?.code ?? '')) return []
+    return check(res) as Studying[]
+  }
+
   return {
     mode: 'supabase',
     async pushReady() {
@@ -132,15 +141,16 @@ export function supabaseStore(client: SupabaseClient): Store {
       if (error) throw error
     },
     async load() {
-      const [members, exams, logs, social, study] = await Promise.all([
+      const [members, exams, logs, social, study, studying] = await Promise.all([
         loadAll<Member>('members', 'id,name,emoji,color'),
         loadExams(),
         loadAll<StudyLog>('study_logs', 'id,member_id,day,minutes'),
         loadBets(),
         loadStudyIndex(),
+        loadStudying(),
       ])
       exams.sort((a, b) => a.date.localeCompare(b.date))
-      return { members, exams, logs, hasGrades, hasAttempts, ...social, ...study }
+      return { members, exams, logs, hasGrades, hasAttempts, studying, ...social, ...study }
     },
     async addMember(m) {
       const res = await client.from('members').insert(m).select('id,name,emoji,color').single()
@@ -180,6 +190,13 @@ export function supabaseStore(client: SupabaseClient): Store {
     },
     async unlogStudy(member_id, day) {
       check(await client.from('study_logs').delete().eq('member_id', member_id).eq('day', day))
+    },
+    async setStudying(member_id, since) {
+      const res =
+        since === null
+          ? await client.from('studying').delete().eq('member_id', member_id)
+          : await client.from('studying').upsert({ member_id, started_at: new Date(since).toISOString() }, { onConflict: 'member_id' })
+      if (!['PGRST205', '42P01'].includes(res.error?.code ?? '')) check(res)
     },
     async loadStudy(examIds, memberId) {
       const res = await client
@@ -221,6 +238,10 @@ export function supabaseStore(client: SupabaseClient): Store {
         .channel('countdown-esami-study')
         .on('postgres_changes', { event: '*', schema: 'public', table: 'study_sets' }, cb)
         .subscribe()
+      const nowChannel = client
+        .channel('countdown-esami-now')
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'studying' }, cb)
+        .subscribe()
       // Rete di sicurezza se il realtime non è attivo
       const timer = setInterval(cb, 30_000)
       return () => {
@@ -228,6 +249,7 @@ export function supabaseStore(client: SupabaseClient): Store {
         client.removeChannel(channel)
         client.removeChannel(betsChannel)
         client.removeChannel(studyChannel)
+        client.removeChannel(nowChannel)
       }
     },
   }
@@ -332,6 +354,12 @@ function demoStore(): Store {
       const existing = s.logs.find((l) => l.member_id === member_id && l.day === day)
       if (existing) existing.minutes = minutes
       else s.logs.push({ id: id(), member_id, day, minutes })
+      write(s)
+    },
+    async setStudying(member_id, since) {
+      const s = read()
+      const others = (s.studying ?? []).filter((x) => x.member_id !== member_id)
+      s.studying = since === null ? others : [...others, { member_id, started_at: new Date(since).toISOString() }]
       write(s)
     },
     async unlogStudy(member_id, day) {

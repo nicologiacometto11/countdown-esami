@@ -14,6 +14,7 @@ import { PeopleFilter } from './components/PeopleFilter'
 import { PinGate } from './components/PinGate'
 import { StudyPanel } from './components/StudyPanel'
 import { StudyCard } from './components/StudyCard'
+import { StudyingNow } from './components/StudyingNow'
 import { useUndo } from './components/UndoBar'
 import { WeekWinner } from './components/WeekWinner'
 import { bestStreak, computeStreak, toDay, weekStart } from './lib/dates'
@@ -278,6 +279,7 @@ export default function App() {
           onBoard={() => goTo('classifica')}
           alerts={
             <>
+              <StudyingNow studying={data.studying ?? []} members={membersById} meId={me.id} />
               <GroupNews key={`news-${me.id}`} exams={data.exams} bets={data.bets} members={membersById} meId={me.id} />
               <HowDidItGo
                 exams={data.exams.filter((e) => e.member_id === me.id)}
@@ -297,6 +299,10 @@ export default function App() {
                 streak={myStats?.streak ?? 0}
                 onLog={(day, min) => changeStudy(me.id, day, min)}
                 onUnlog={(day) => changeStudy(me.id, day, null)}
+                onStudying={async (since) => {
+                  await store.setStudying(me.id, since)
+                  await refresh()
+                }}
               />
               {winners && (
                 <WeekWinner winners={winners} members={membersById} meId={me.id} onOpen={() => goTo('classifica')} />
