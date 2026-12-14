@@ -306,10 +306,10 @@ export default function App() {
                   await refresh()
                 }}
               />
-              <StudyHistory key={`history-${me.id}`} logs={data.logs.filter((l) => l.member_id === me.id)} color={me.color} />
               {winners && (
                 <WeekWinner winners={winners} members={membersById} meId={me.id} onOpen={() => goTo('classifica')} />
               )}
+              <StudyHistory key={`history-${me.id}`} logs={data.logs.filter((l) => l.member_id === me.id)} color={me.color} />
             </>
           }
           progress={
