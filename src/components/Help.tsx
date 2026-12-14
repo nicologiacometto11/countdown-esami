@@ -123,6 +123,7 @@ const SECTIONS: [title: string, points: string[]][] = [
   [
     '🔔 Notifiche sul telefono 🆕',
     [
+      '🆕 Una settimana prima di un tuo esame, alle 18: “Tra una settimana hai…”. Solo per i tuoi.',
       '🆕 La domenica alle 19 arriva il riassunto: ore studiate, giorni di fila e posto nel gruppo.',
       'Serve l’app sulla schermata Home. Poi in “Oggi” tocca “Attiva” e “Mandami una prova”.',
       'Il giorno prima di un esame: alle 18 per i tuoi, alle 18:30 per quelli degli amici. Poi alle 21 del giorno dopo “Com’è andata?”, alle 20 se la serie è a rischio, e quando un amico supera un esame (senza voto).',

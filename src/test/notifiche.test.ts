@@ -114,3 +114,21 @@ describe('riassunto della domenica, alle 19', () => {
     expect(n.body).toBe('Questa settimana: 45 min di studio, sei 1° nel gruppo')
   })
 })
+
+describe('una settimana prima, alle 18', () => {
+  const week = exam({ date: '2026-12-19', title: 'Reti' })
+  it('solo a chi ha l’esame', () => {
+    expect(texts('17:59', { exams: [week] })).toEqual([])
+    expect(texts('18:00', { exams: [week] })).toEqual([[['n'], 'Tra una settimana hai Reti']])
+    expect(texts('19:00', { exams: [week] })).toHaveLength(1)
+  })
+  it('non a 6 o 8 giorni, né per esami già dati o con la data da decidere', () => {
+    const exams = [
+      exam({ date: '2026-12-18' }),
+      exam({ id: 'b', date: '2026-12-20' }),
+      exam({ id: 'c', date: '2026-12-19', done: true }),
+      exam({ id: 'd', date: '2026-12-19', attempts: [{ date: '2026-12-19' }] }),
+    ]
+    expect(texts('19:00', { exams })).toEqual([])
+  })
+})

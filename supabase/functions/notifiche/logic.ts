@@ -63,6 +63,9 @@ export function plan(now: Date, { members, exams, logs }: Input): Notice[] {
         add(`vigilia-altri:${e.id}:${e.date}`, others(e.member_id), `${names.get(e.member_id)} domani ha ${e.title}`)
       }
     }
+    if (open && hour >= 18 && e.date === shift(today, 7)) {
+      add(`tra7:${e.id}:${e.date}`, [e.member_id], `Tra una settimana hai ${e.title}`)
+    }
     if (open && hour >= 21 && e.date === shift(today, -1)) {
       add(`esito:${e.id}:${e.date}`, [e.member_id], `Com’è andata ${e.title}?`)
     }
