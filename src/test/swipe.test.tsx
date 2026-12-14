@@ -45,6 +45,14 @@ describe('libretto: si chiude trascinandolo giù', () => {
     drag(sheet, 250, 100)
     expect(screen.queryByRole('dialog')).not.toBeNull()
   })
+  it('di lato (per scorrere il calendario) non chiude', () => {
+    const sheet = open()
+    vi.spyOn(performance, 'now').mockReturnValue(1000)
+    fireEvent.touchStart(sheet, { touches: [{ clientX: 300, clientY: 100 }] })
+    fireEvent.touchMove(sheet, { touches: [{ clientX: 60, clientY: 260 }] })
+    fireEvent.touchEnd(sheet, { touches: [] })
+    expect(screen.queryByRole('dialog')).not.toBeNull()
+  })
   it('verso l’alto scorre normalmente', () => {
     const sheet = open()
     drag(sheet, -250, 100)

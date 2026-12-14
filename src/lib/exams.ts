@@ -16,5 +16,7 @@ export const isPast = (e: Exam) => e.done || (!isUndated(e) && daysUntil(e.date)
 /** Cancella l'ultimo tentativo segnato (per sbaglio) e riporta l'esame a quella data. */
 export function undoLastAttempt(e: Exam) {
   const attempts = e.attempts ?? []
+  // niente da annullare: si lascia tutto com'è
+  if (!attempts.length) return { attempts, date: e.date, done: e.done, grade: e.grade }
   return { attempts: attempts.slice(0, -1), date: attempts[attempts.length - 1].date, done: false, grade: null }
 }

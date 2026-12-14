@@ -16,6 +16,7 @@ export function useSwipeClose<T extends HTMLElement>(onClose: () => void) {
     const el = ref.current
     if (!el) return
     let from: number | null = null
+    let fromX = 0
     let since = 0
     let dy = 0
 
@@ -28,6 +29,7 @@ export function useSwipeClose<T extends HTMLElement>(onClose: () => void) {
     const start = (e: TouchEvent) => {
       if (e.touches.length !== 1 || el.scrollTop > 0) return
       from = e.touches[0].clientY
+      fromX = e.touches[0].clientX
       since = performance.now()
       dy = 0
       el.style.transition = 'none'
@@ -35,8 +37,8 @@ export function useSwipeClose<T extends HTMLElement>(onClose: () => void) {
     const move = (e: TouchEvent) => {
       if (from === null) return
       dy = e.touches[0].clientY - from
-      // verso l'alto è uno scorrimento: si lascia fare al browser
-      if (dy <= 0 && !el.style.transform) return reset()
+      // verso l'alto o di lato è uno scorrimento: si lascia fare al browser
+      if (!el.style.transform && (dy <= 0 || Math.abs(e.touches[0].clientX - fromX) > dy)) return reset()
       e.preventDefault()
       el.style.transform = `translateY(${Math.max(0, dy)}px)`
     }

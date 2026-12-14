@@ -1,5 +1,6 @@
 import { addDays, countdownLabel, daysUntil, formatDate, parseDay, toDay, weekStart } from '../lib/dates'
 import { formatAverage } from '../lib/grades'
+import { byRank } from '../lib/ranking'
 import type { Exam, Member } from '../lib/types'
 import { formatMinutes } from './StudyToday'
 
@@ -25,9 +26,7 @@ export function Leaderboard({ stats, meId }: Props) {
   const today = toDay()
   // Lunedì → domenica
   const week = Array.from({ length: 7 }, (_, i) => addDays(weekStart(today), i))
-  const sorted = [...stats].sort(
-    (a, b) => b.streak - a.streak || b.weekMinutes - a.weekMinutes || a.member.name.localeCompare(b.member.name),
-  )
+  const sorted = [...stats].sort(byRank)
   const medals = ['🥇', '🥈', '🥉']
   const initial = (d: string) => 'DLMMGVS'[parseDay(d).getDay()]
 

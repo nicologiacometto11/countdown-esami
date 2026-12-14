@@ -14,6 +14,7 @@ import { PeopleFilter } from './components/PeopleFilter'
 import { PinGate } from './components/PinGate'
 import { StudyPanel } from './components/StudyPanel'
 import { StudyCard } from './components/StudyCard'
+import { StudyHistory } from './components/StudyHistory'
 import { StudyingNow } from './components/StudyingNow'
 import { useUndo } from './components/UndoBar'
 import { WeekWinner } from './components/WeekWinner'
@@ -304,6 +305,7 @@ export default function App() {
                   await refresh()
                 }}
               />
+              <StudyHistory key={`history-${me.id}`} logs={data.logs.filter((l) => l.member_id === me.id)} color={me.color} />
               {winners && (
                 <WeekWinner winners={winners} members={membersById} meId={me.id} onOpen={() => goTo('classifica')} />
               )}

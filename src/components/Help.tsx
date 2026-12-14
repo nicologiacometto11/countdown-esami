@@ -88,6 +88,7 @@ const SECTIONS: [title: string, points: string[]][] = [
       '🆕 Prima di segnarlo ti chiede “Hai studiato davvero…?”: se l’avevi dimenticato acceso, tocca “No, correggo” e scrivi le ore giuste.',
       '🆕 Se non riesce a salvare (per esempio senza rete) il timer si ferma e il tempo resta lì: tocca “Riprova a salvare”.',
       '“Segna a mano”: 30 min, 1h, 2h, 3h (impostano il totale del giorno).',
+      '🆕 “📅 I tuoi giorni di studio”: un quadratino per giorno, più acceso dove hai studiato di più. Vista Mese o Anno; tocca un giorno per vedere le ore.',
       'Oppure “Dalle / Alle” e Aggiungi: calcola la durata e la somma a quanto già segnato. Massimo 18 ore al giorno.',
       '“Segna ieri” se te ne sei dimenticato.',
       'La serie conta i giorni di fila: se oggi non hai ancora studiato, hai tempo fino a mezzanotte.',
@@ -122,6 +123,7 @@ const SECTIONS: [title: string, points: string[]][] = [
   [
     '🔔 Notifiche sul telefono 🆕',
     [
+      '🆕 La domenica alle 19 arriva il riassunto: ore studiate, giorni di fila e posto nel gruppo.',
       'Serve l’app sulla schermata Home. Poi in “Oggi” tocca “Attiva” e “Mandami una prova”.',
       'Il giorno prima di un esame: alle 18 per i tuoi, alle 18:30 per quelli degli amici. Poi alle 21 del giorno dopo “Com’è andata?”, alle 20 se la serie è a rischio, e quando un amico supera un esame (senza voto).',
       'Un “non passato” non avvisa nessuno. Con “Spegni” smetti di riceverle.',

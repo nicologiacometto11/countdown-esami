@@ -86,3 +86,31 @@ it('ogni avviso ha una chiave stabile, per non ripeterlo', () => {
   const moved = input({ exams: [exam({ date: '2026-12-14' })] })
   expect(plan(new Date('2026-12-13T18:00:00+01:00'), moved)[0].key).not.toBe(plan(at('18:00'), data)[0].key)
 })
+
+describe('riassunto della domenica, alle 19', () => {
+  // il 13 dicembre 2026 è domenica
+  const sunday = (time: string) => new Date(`2026-12-13T${time}:00+01:00`)
+  const log = (member_id: string, day: string, minutes: number) => ({ member_id, day, minutes })
+  const logs = [
+    log('n', '2026-12-11', 300), log('n', '2026-12-12', 210), log('n', '2026-12-13', 30), // 9h, 3 di fila
+    log('g', '2026-12-07', 60), log('g', '2026-12-09', 45), log('g', '2026-12-10', 30), log('g', '2026-12-11', 30), log('g', '2026-12-12', 30), log('g', '2026-12-13', 30), // 5 di fila
+    log('m', '2026-12-06', 600), // la settimana prima
+  ]
+  const recap = (date: Date) => plan(date, input({ logs })).filter((n) => n.key.startsWith('settimana:'))
+
+  it('ore, serie e posto nel gruppo, come in Classifica; niente a chi non ha studiato', () => {
+    expect(recap(sunday('18:59'))).toEqual([])
+    expect(recap(sunday('19:00')).map((n) => [n.to, n.body])).toEqual([
+      [['g'], 'Questa settimana: 3h 45m di studio, 5 giorni di fila, sei 1° nel gruppo'],
+      [['n'], 'Questa settimana: 9h di studio, 3 giorni di fila, sei 2° nel gruppo'],
+    ])
+  })
+  it('solo la domenica, una volta a settimana', () => {
+    expect(recap(at('19:00'))).toEqual([])
+    expect(recap(sunday('21:00')).map((n) => n.key)).toContain('settimana:n:2026-12-07')
+  })
+  it('senza serie non la nomina', () => {
+    const [n] = plan(sunday('19:00'), input({ logs: [log('n', '2026-12-08', 45)] })).filter((x) => x.key.startsWith('settimana:'))
+    expect(n.body).toBe('Questa settimana: 45 min di studio, sei 1° nel gruppo')
+  })
+})

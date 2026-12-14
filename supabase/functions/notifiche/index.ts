@@ -60,7 +60,23 @@ Deno.serve(async (req: Request) => {
     }
 
     const now = new Date()
-    const since = new Date(Date.parse(italy(now).day) - 2 * 864e5).toISOString().slice(0, 10)
+    const { day, hour } = italy(now)
+    const since = new Date(Date.parse(day) - 2 * 864e5).toISOString().slice(0, 10)
+
+    // La domenica sera il riassunto conta la serie, che può essere lunga: servono tutti i giorni,
+    // a pagine perché il database ne dà al massimo 1000 alla volta
+    const loadLogs = async () => {
+      const columns = 'member_id,day,minutes'
+      if (hour < 19 || new Date(Date.parse(day)).getUTCDay() !== 0) {
+        return rows(db.from('study_logs').select(columns).gte('day', since))
+      }
+      const all: unknown[] = []
+      for (;;) {
+        const page = await rows(db.from('study_logs').select(columns).order('day').order('member_id').range(all.length, all.length + 999))
+        all.push(...page)
+        if (page.length < 1000) return all
+      }
+    }
     const [members, recent, passed, logs] = await Promise.all([
       rows<{ id: string; name: string }>(db.from('members').select('id,name')),
       rows<{ id: string }>(db.from('exams').select('id,member_id,title,date,done,attempts,passed_at').gte('date', since)),
@@ -68,7 +84,7 @@ Deno.serve(async (req: Request) => {
         db.from('exams').select('id,member_id,title,date,done,attempts,passed_at')
           .gte('passed_at', new Date(now.getTime() - 864e5).toISOString()),
       ),
-      rows(db.from('study_logs').select('member_id,day,minutes').gte('day', since)),
+      loadLogs(),
     ])
     const exams = [...new Map([...recent, ...passed].map((e) => [e.id, e])).values()]
     const notices = plan(now, { members, exams, logs } as Parameters<typeof plan>[1])

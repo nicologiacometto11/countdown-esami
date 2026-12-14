@@ -2,6 +2,7 @@ import type { ReactNode } from 'react'
 import { countdownLabel, daysUntil, formatDate, urgency } from '../lib/dates'
 import { isExamType } from '../lib/examType'
 import { isUndated, isUpcoming } from '../lib/exams'
+import { byRank } from '../lib/ranking'
 import type { Exam, Member } from '../lib/types'
 import type { MemberStats } from './Leaderboard'
 
@@ -29,7 +30,7 @@ export function Home({ me, exams, members, stats, onStudy, materials, onExams, o
   const soon = upcoming.filter((e) => e !== next).slice(0, 4)
   const n = next ? daysUntil(next.date) : 0
   const ready = next ? materials(next) : 0
-  const ranking = [...stats].sort((a, b) => b.streak - a.streak || b.weekMinutes - a.weekMinutes)
+  const ranking = [...stats].sort(byRank)
 
   return (
     <>
