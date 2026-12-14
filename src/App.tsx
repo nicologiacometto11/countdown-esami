@@ -246,6 +246,7 @@ export default function App() {
         </div>
         <div className="top-actions">
           <Help />
+          <Notifications key={`push-${me.id}`} memberId={me.id} push={push} />
           <button
             className="me-btn"
             title="Cambia persona"
@@ -309,7 +310,6 @@ export default function App() {
               {winners && (
                 <WeekWinner winners={winners} members={membersById} meId={me.id} onOpen={() => goTo('classifica')} />
               )}
-              <Notifications key={`push-${me.id}`} memberId={me.id} push={push} />
             </>
           }
           progress={

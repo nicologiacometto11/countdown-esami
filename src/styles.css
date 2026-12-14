@@ -701,3 +701,9 @@ button, input, select { touch-action: manipulation; }
 .year-grid .heat { width: 18px; height: 18px; border-radius: 5px; }
 .history-day { margin: 14px 0 0; text-align: center; font-size: .9rem; font-weight: 700; }
 .history-day::first-letter { text-transform: uppercase; }
+
+/* Campanella delle notifiche, accanto alla faccina */
+.bell { position: relative; font-size: 1rem; }
+.bell.off::after { content: ''; position: absolute; top: 3px; right: 3px; width: 9px; height: 9px; border-radius: 50%; background: var(--hot); }
+.sheet.notify > p { margin: 10px 0 14px; line-height: 1.45; }
+.sheet.notify .later { display: block; margin: 6px auto 0; }

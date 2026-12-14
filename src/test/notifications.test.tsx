@@ -8,6 +8,7 @@ import { store, type Store } from '../lib/store'
 
 afterEach(() => {
   cleanup()
+  localStorage.clear()
   vi.unstubAllGlobals()
 })
 
@@ -21,13 +22,27 @@ const fake = (state: PushState, over: Partial<Push> = {}): Push => ({
 })
 const click = (name: string) => fireEvent.click(screen.getByRole('button', { name }))
 
-describe('riquadro delle notifiche', () => {
-  it('spente: si attivano con un tocco e poi si possono provare e spegnere', async () => {
+/** la campanella in alto, poi il pannello */
+const bell = async () => {
+  fireEvent.click(await screen.findByRole('button', { name: /^Notifiche/ }))
+  return screen.getByRole('dialog', { name: 'Notifiche' })
+}
+const popup = () => screen.queryByRole('dialog', { name: 'Attiva le notifiche' })
+const show = (push: Push) => {
+  localStorage.setItem('countdown-esami:guide-seen', 'si')
+  return render(<Notifications memberId="m" push={push} />)
+}
+
+describe('campanella in alto', () => {
+  it('spente: si attivano dal pannello e poi si possono provare e spegnere', async () => {
     let state: PushState = 'off'
     const push = fake('off', { state: async () => state })
     vi.mocked(push.enable).mockImplementation(async () => void (state = 'on'))
-    render(<Notifications memberId="m" push={push} />)
-    fireEvent.click(await screen.findByRole('button', { name: 'Attiva' }))
+    show(push)
+    await vi.waitFor(() => expect(popup()).toBeTruthy())
+    click('Non ora')
+    await bell()
+    click('Attiva')
     expect(push.enable).toHaveBeenCalledWith('m')
     await screen.findByText(/Notifiche attive/)
     click('Mandami una prova')
@@ -35,12 +50,15 @@ describe('riquadro delle notifiche', () => {
     vi.mocked(push.disable).mockImplementation(async () => void (state = 'off'))
     click('Spegni')
     await screen.findByRole('button', { name: 'Attiva' })
+    click('Chiudi')
+    expect(screen.queryByRole('dialog')).toBeNull()
   })
   it('"Mandata!" scompare dopo 10 secondi', async () => {
     vi.useFakeTimers()
     try {
-      render(<Notifications memberId="m" push={fake('on')} />)
+      show(fake('on'))
       await act(async () => {})
+      click('Notifiche attive')
       await act(async () => click('Mandami una prova'))
       expect(screen.queryByText(/Mandata/)).toBeTruthy()
       act(() => void vi.advanceTimersByTime(9_900))
@@ -52,23 +70,70 @@ describe('riquadro delle notifiche', () => {
     }
   })
   it('se qualcosa non riesce lo dice', async () => {
-    render(<Notifications memberId="m" push={fake('on', { test: async () => Promise.reject(new Error('x')) })} />)
-    fireEvent.click(await screen.findByRole('button', { name: 'Mandami una prova' }))
+    show(fake('on', { test: async () => Promise.reject(new Error('x')) }))
+    await bell()
+    click('Mandami una prova')
     await screen.findByText(/Non è andata/)
-  })
-  it('spiega cosa fare su iPhone dal browser, e se sono bloccate', async () => {
-    render(<Notifications memberId="m" push={fake('install')} />)
-    await screen.findByText(/schermata Home/)
-    cleanup()
-    render(<Notifications memberId="m" push={fake('denied')} />)
-    await screen.findByText(/bloccate/)
   })
   it('non compare finché il database non è pronto', async () => {
     const ready = vi.fn(async () => false)
-    const { container } = render(<Notifications memberId="m" push={fake('off', { ready })} />)
+    const { container } = show(fake('off', { ready }))
     await vi.waitFor(() => expect(ready).toHaveBeenCalled())
     await Promise.resolve()
     expect(container.textContent).toBe('')
+  })
+})
+
+describe('avviso all’apertura, per chi non le ha attive', () => {
+  it('compare a ogni apertura, e “Attiva” lo chiude accendendole', async () => {
+    const first = show(fake('off'))
+    await vi.waitFor(() => expect(popup()).toBeTruthy())
+    click('Non ora')
+    expect(popup()).toBeNull()
+    first.unmount()
+    let state: PushState = 'off'
+    const push = fake('off', { state: async () => state })
+    vi.mocked(push.enable).mockImplementation(async () => void (state = 'on'))
+    show(push)
+    await vi.waitFor(() => expect(popup()).toBeTruthy())
+    click('Attiva')
+    await vi.waitFor(() => expect(popup()).toBeNull())
+  })
+  it('non a chi le ha già', async () => {
+    show(fake('on'))
+    await screen.findByRole('button', { name: 'Notifiche attive' })
+    expect(popup()).toBeNull()
+  })
+  it('spiega cosa fare su iPhone dal browser, e se sono bloccate', async () => {
+    show(fake('install'))
+    await screen.findByText(/schermata Home/)
+    cleanup()
+    show(fake('denied'))
+    await screen.findByText(/bloccate/)
+  })
+  it('non sopra la guida del primo accesso', async () => {
+    render(<Notifications memberId="m" push={fake('off')} />)
+    await screen.findByRole('button', { name: /^Notifiche/ })
+    expect(popup()).toBeNull()
+  })
+  it('torna riaprendo l’app dopo mezz’ora, non dopo un attimo', async () => {
+    show(fake('off'))
+    await vi.waitFor(() => expect(popup()).toBeTruthy())
+    click('Non ora')
+    const now = vi.spyOn(Date, 'now').mockReturnValue(0)
+    const visible = (v: string) => {
+      Object.defineProperty(document, 'visibilityState', { value: v, configurable: true })
+      act(() => void document.dispatchEvent(new Event('visibilitychange')))
+    }
+    visible('hidden')
+    now.mockReturnValue(60_000)
+    visible('visible')
+    expect(popup()).toBeNull()
+    visible('hidden')
+    now.mockReturnValue(60_000 + 31 * 60_000)
+    visible('visible')
+    expect(popup()).toBeTruthy()
+    now.mockRestore()
   })
 })
 

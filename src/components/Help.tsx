@@ -125,7 +125,7 @@ const SECTIONS: [title: string, points: string[]][] = [
     [
       '🆕 Una settimana prima di un tuo esame, alle 18: “Tra una settimana hai…”. Solo per i tuoi.',
       '🆕 La domenica alle 19 arriva il riassunto: ore studiate, giorni di fila e posto nel gruppo.',
-      'Serve l’app sulla schermata Home. Poi in “Oggi” tocca “Attiva” e “Mandami una prova”.',
+      '🆕 Serve l’app sulla schermata Home. Poi tocca la 🔔 in alto, accanto alla tua faccina: “Attiva” e “Mandami una prova”. Finché non le attivi, te lo ricorda a ogni apertura.',
       'Il giorno prima di un esame: alle 18 per i tuoi, alle 18:30 per quelli degli amici. Poi alle 21 del giorno dopo “Com’è andata?”, alle 20 se la serie è a rischio, e quando un amico supera un esame (senza voto).',
       'Un “non passato” non avvisa nessuno. Con “Spegni” smetti di riceverle.',
     ],
