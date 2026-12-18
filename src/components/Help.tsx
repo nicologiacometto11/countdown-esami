@@ -116,7 +116,7 @@ const SECTIONS: [title: string, points: string[]][] = [
       'Notizie del gruppo in cima a “Oggi”: chi ha superato un esame (senza voto), chi vuole essere consolato, come sono finite le tue scommesse.',
       '🆕 Le notizie stanno in una pillola sola: scorrono da sole ogni 3 secondi (o di lato col dito), la ✕ le chiude insieme.',
       '“Ha superato” resta 5 giorni da quando viene segnato (anche se il voto arriva tardi), “cerca consolazione” 3 giorni, le scommesse 30.',
-      '“📅 Metti i miei esami nel calendario” (in fondo alla lista): promemoria il giorno prima alle 18. Se cambi una data, ripremilo.',
+      '“📅 Metti i miei esami nel calendario” (in fondo alla lista): scegli con la spunta quali aggiungere (di partenza sono tutti), poi “Aggiungi”. Promemoria il giorno prima alle 18. Se cambi una data, ripremilo.',
       'Hai sbagliato a eliminare o a segnare qualcosa? Hai 5 secondi per toccare “Annulla”.',
     ],
   ],

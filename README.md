@@ -18,7 +18,7 @@ React + Vite + TypeScript, dati condivisi su **Supabase** (Postgres + realtime).
 - 📊 Linea dei CFU verso la laurea: toccandola si apre il libretto (percentuale e CFU mancanti, media, esami per anno accademico da ottobre a settembre, totale del corso). Si chiude anche trascinandolo giù
 - 🎓 Voto di partenza alla laurea: media ponderata × 115 / 30, più 0,02 per ogni CFU con lode; con la discussione fino a 5 punti in più (massimo 110)
 - 📱 Si aggiunge alla schermata Home e si apre come un'app (su iPhone un avviso spiega come)
-- 📅 I tuoi esami nel calendario del telefono, con un promemoria il giorno prima alle 18
+- 📅 I tuoi esami nel calendario del telefono, scegliendo con la spunta quali aggiungere, con un promemoria il giorno prima alle 18
 - 🎉 In cima le notizie del gruppo, in una pillola sola che scorre da sé ogni 3 secondi: chi ha superato un esame (5 giorni, senza voto), chi vuole essere consolato (3 giorni), come sono finite le tue scommesse (30 giorni)
 - 🔁 Voto rifiutato o non passato: resta lo storico dei tentativi. Dopo un "non passato" scegli il nuovo appello o lo lasci con data da decidere. Un tentativo segnato per sbaglio si può annullare. Nessun annuncio al gruppo, a meno di toccare "Fammi consolare"
 - 🔮 Scommesse sul voto degli amici (si punta fino a due giorni prima; segrete fino al giorno dell'esame): 1 punto al più vicino, 3 se indovini. In cima all'app ti avvisa se hai vinto

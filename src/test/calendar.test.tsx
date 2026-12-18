@@ -46,30 +46,65 @@ describe('file del calendario', () => {
 })
 
 describe('pulsante calendario', () => {
-  it('scarica solo gli esami ancora da dare', async () => {
+  const future = addDays(toDay(), 5)
+  const exams = [
+    exam({ id: '1', title: 'Futuro', date: future }),
+    exam({ id: '2', title: 'Fatto', date: future, done: true }),
+    exam({ id: '3', title: 'Vecchio', date: addDays(toDay(), -5) }),
+    exam({ id: '4', title: 'Più avanti', date: addDays(toDay(), 30) }),
+  ]
+  const open = () => {
+    render(<CalendarButton exams={exams} />)
+    fireEvent.click(screen.getByRole('button', { name: /nel calendario/ }))
+  }
+  const box = (name: string) => screen.getByRole('checkbox', { name: new RegExp(name) }) as HTMLInputElement
+  const download = () => {
     let blob: Blob | undefined
     URL.createObjectURL = vi.fn((b) => ((blob = b as Blob), 'blob:x'))
     URL.revokeObjectURL = vi.fn()
     const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {})
-    const future = addDays(toDay(), 5)
-    render(
-      <CalendarButton
-        exams={[
-          exam({ id: '1', title: 'Futuro', date: future }),
-          exam({ id: '2', title: 'Fatto', date: future, done: true }),
-          exam({ id: '3', title: 'Vecchio', date: addDays(toDay(), -5) }),
-        ]}
-      />,
-    )
-    fireEvent.click(screen.getByRole('button'))
-    expect(click).toHaveBeenCalled()
-    const text = await new Promise<string>((resolve) => {
-      const reader = new FileReader()
-      reader.onload = () => resolve(reader.result as string)
-      reader.readAsText(blob!)
-    })
+    return {
+      click,
+      text: () =>
+        new Promise<string>((resolve) => {
+          const reader = new FileReader()
+          reader.onload = () => resolve(reader.result as string)
+          reader.readAsText(blob!)
+        }),
+    }
+  }
+
+  it('prima di aggiungere fa scegliere: tutti spuntati, solo quelli ancora da dare', () => {
+    open()
+    expect(screen.getAllByRole('checkbox')).toHaveLength(2)
+    expect(box('Futuro').checked && box('Più avanti').checked).toBe(true)
+    expect(screen.queryByText(/Fatto|Vecchio/)).toBeNull()
+    expect(screen.getByRole('button', { name: 'Aggiungi 2 esami' })).toBeTruthy()
+  })
+  it('scarica solo quelli spuntati', async () => {
+    const file = download()
+    open()
+    expect(file.click).not.toHaveBeenCalled()
+    fireEvent.click(box('Più avanti'))
+    fireEvent.click(screen.getByRole('button', { name: 'Aggiungi 1 esame' }))
+    expect(file.click).toHaveBeenCalled()
+    const text = await file.text()
     expect(text).toContain('Futuro')
-    expect(text).not.toMatch(/Fatto|Vecchio/)
+    expect(text).not.toMatch(/Più avanti|Fatto|Vecchio/)
+    expect(screen.queryByRole('dialog')).toBeNull()
+  })
+  it('senza nessuna spunta non si può aggiungere', () => {
+    open()
+    fireEvent.click(box('Futuro'))
+    fireEvent.click(box('Più avanti'))
+    expect((screen.getByRole('button', { name: 'Aggiungi 0 esami' }) as HTMLButtonElement).disabled).toBe(true)
+  })
+  it('si può chiudere senza aggiungere', () => {
+    const file = download()
+    open()
+    fireEvent.click(screen.getByRole('button', { name: 'Chiudi' }))
+    expect(screen.queryByRole('dialog')).toBeNull()
+    expect(file.click).not.toHaveBeenCalled()
   })
   it('non compare se non hai esami da dare', () => {
     render(<CalendarButton exams={[exam({ done: true })]} />)
